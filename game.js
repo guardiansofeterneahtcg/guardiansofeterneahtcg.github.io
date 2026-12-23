@@ -410,6 +410,24 @@ const css=`
 .grpc .gbtn{min-width:38px}.grpc .gstep{font:600 13px "Alegreya Sans",sans-serif;color:#d8c8a8;margin-left:auto}
 .grpbar{width:100%;height:8px;background:#0007;border:1px solid #000;cursor:pointer;position:relative}.grpbar i{position:absolute;left:0;top:0;bottom:0;background:#c9a13a}
 .gohand{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;opacity:.85;padding:3px 0}.gohand .gc{width:34px;height:48px}.gohand .gc .gcf i{display:none}.gohand .gc .gcf b{font-size:8px}
+@media(max-width:760px){
+#gm .gwin{width:100vw;height:100dvh;max-width:none;max-height:none;padding:4px;border-radius:0}
+#gm .wtop{padding:2px 4px 4px;gap:6px}#gm .wtop img{width:28px!important;height:28px!important}
+#gtitle{font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gm .wtop .gbtn{min-height:28px;padding:2px 8px;font-size:12px}
+.gside{max-height:36%!important}.ginfo{max-height:84px!important;font-size:13px;padding:6px}.ginfo h4{font-size:14px}
+.gflags{padding:4px 6px}.gctl{padding:5px;gap:4px}.gctl .gbtn.big{min-height:32px;font-size:13px}.gctl .gbtn{min-height:30px;font-size:12px}
+.glog{min-height:44px;font-size:12px}
+.ghand .gcard{width:58px!important;height:82px!important}.ghand{min-height:88px!important;padding:4px;position:sticky;bottom:-6px;z-index:6;box-shadow:0 -6px 10px #0008}
+.glane{max-width:68px}.glanes{gap:5px;padding:2px 0}
+.ghead{gap:3px;padding:3px;font-size:12px}.ghead .gg{font-size:13px}.ghp{width:56px!important}.gst{font-size:12px;padding:1px 4px}.gslot{width:44px!important;height:28px!important;font-size:9px!important}
+.gmid{min-height:18px!important;font-size:12px!important}
+.gside{max-height:32%!important}.glog{max-height:52px}
+.gsetup{padding:10px;gap:10px}.gsetup h3{font-size:15px}
+.gpick .gopt{width:calc(50% - 6px);min-width:0;padding:8px 4px;font-size:14px}.gpick .gopt img{height:56px}.gpick .gopt small{font-size:12px}
+.grpi{font-size:13px}.gpnote{width:220px}
+.gdbf .gbtn{font-size:12px;padding:2px 7px;min-height:28px}
+}
 @media(max-width:760px){.glane{max-width:92px}.gcf i{display:none}.gmid{min-height:22px;font-size:13px}.ghead{padding:3px}.gbody{flex-direction:column}.gside{width:auto;border-left:0;border-top:2px solid var(--edge);max-height:42%}.ginfo{max-height:none;min-height:0}.gslot{width:54px;height:36px}.ghand .gcard{width:70px;height:100px}.ghand{min-height:108px}.gg{min-width:0}.ghp{width:70px}}
 `;
 function build(){if($('gm'))return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);

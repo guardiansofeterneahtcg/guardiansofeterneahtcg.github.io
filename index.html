@@ -55,6 +55,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .store{display:none}
 .mob .slot.l{display:none}
 .mob .slot.r{left:0;right:auto}
+.book.mob{height:740px}.mob .slot,.mob .leaf{width:360px;height:740px}
+.mob .pg{font-size:16.5px;padding:26px 24px 36px}
 .pg{font:17px/1.38 Alegreya,Georgia,serif;position:absolute;inset:0;background:url(paper.png) #e9dab8;background-size:256px;image-rendering:pixelated;color:var(--ink);padding:30px 32px 40px;overflow:hidden;box-shadow:0 10px 24px #000a}
 .l .pg,.face.l .pg{border-radius:4px 0 0 4px;background-image:url(trim/c_tl.png),url(trim/c_bl.png),linear-gradient(90deg,#0000 88%,#5a3a1a55),radial-gradient(ellipse at 40% 50%,#0000 60%,#6b4a2244),url(paper.png);background-size:64px,64px,auto,auto,256px;background-position:4px 4px,4px calc(100% - 4px),0 0,0 0,0 0;background-repeat:no-repeat,no-repeat,repeat,repeat,repeat}
 .r .pg,.face.r .pg{border-radius:0 4px 4px 0;background-image:url(trim/c_tr.png),url(trim/c_br.png),linear-gradient(90deg,#5a3a1a66,#0000 12%),radial-gradient(ellipse at 60% 50%,#0000 60%,#6b4a2244),url(paper.png);background-size:64px,64px,auto,auto,256px;background-position:calc(100% - 4px) 4px,calc(100% - 4px) calc(100% - 4px),0 0,0 0,0 0;background-repeat:no-repeat,no-repeat,repeat,repeat,repeat}
@@ -93,6 +95,20 @@ button{font:inherit;cursor:pointer;color:inherit}
 <style>
 .side{display:flex;flex-direction:column;gap:8px}
 @media(max-width:900px){.side{display:grid;grid-template-columns:auto 1fr;align-items:start}.side .mm{grid-row:span 2}.side .dbrow{grid-column:2}}
+@media(max-width:700px){
+ .side{display:flex;flex-direction:column;align-items:stretch}
+ .side .dbrow{order:-1}
+ .dbrow .dbopen{flex-direction:row!important;justify-content:center;gap:8px!important;padding:10px 6px!important;font-size:16px!important}
+ .dbrow .dbopen img{width:32px;height:32px}
+ .side .mm{display:grid;grid-template-columns:112px 1fr;column-gap:10px;align-items:center;justify-items:stretch;text-align:left}
+ .side .mm .vinyl{grid-row:1/span 3;width:104px!important;height:104px!important}
+ .side .mm .vinyl button{width:104px!important;height:104px!important}
+ .side .mm .arm{scale:.52!important}
+ .side .mm .tunes{margin:0}
+ .tabs{grid-template-columns:repeat(6,1fr)!important}
+ .ptab{font-size:14px!important;padding:6px 4px!important}
+ .log{height:96px!important;font-size:14px!important}
+}
 .mm{padding:10px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .vinyl{position:relative;width:150px;height:150px}
 .mm button{width:150px;height:150px;border-radius:50%;padding:0;border:0;cursor:pointer;background:#000;position:relative;box-shadow:0 6px 14px #000b,0 0 0 2px #111;animation:spin 1.8s steps(22) infinite;animation-play-state:paused}
@@ -196,6 +212,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 
 .cover{background:url(trim/cover_frame.png) 0 0/100% 100% no-repeat,url(leather.png) 0 0/160px #5c1c16!important;color:#f3dfb0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:0;outline:none;padding:56px 54px!important;image-rendering:pixelated}
 .cover::before,.cover::after{display:none!important}
+.mob .cover{background:url(trim/cover_frame_m.png) 0 0/100% 100% no-repeat,url(leather.png) 0 0/160px #5c1c16!important;padding:60px 40px!important}
 .cover::before,.cover::after{content:"";position:absolute;width:26px;height:26px;background:#d9b158;box-shadow:inset -3px -3px 0 #8a6420,inset 3px 3px 0 #ffe6a0}
 .cover::before{top:8px;left:8px}.cover::after{bottom:8px;right:8px}
 .cover .lg{width:262px;max-width:100%;filter:drop-shadow(2px 3px 0 #000)}
@@ -701,8 +718,9 @@ document.addEventListener('mousemove',e=>{tip.style.left=e.clientX+14+'px';tip.s
 /* fit */
 const fit=()=>{const vw=$('view').clientWidth-24;const m=vw<700;
  if(m!=mob){mob=m;stage.classList.toggle('mob',mob);book.classList.toggle('mob',mob);if(booted)render()}
- const W=mob?440:880;const maxH=Math.max(360,innerHeight-260);const k=Math.min(vw/W,maxH/600,1.25);
- book.style.width=W+'px';stage.style.transform=`scale(${k})`;wrap.style.width=W*k+'px';wrap.style.height=600*k+'px'};
+ // phones get a taller, narrower page so the text stays a readable size
+ const W=mob?360:880,H=mob?740:600;const maxH=Math.max(360,innerHeight-260);const k=mob?Math.min(vw/W,1.2):Math.min(vw/W,maxH/600,1.25);
+ book.style.width=W+'px';stage.style.transform=`scale(${k})`;wrap.style.width=W*k+'px';wrap.style.height=H*k+'px'};
 const ro=new ResizeObserver(fit);ro.observe($('view'));
 const h=location.hash.slice(1),hi=P.findIndex(p=>p.k==h);if(hi>0)cur=hi;
 let booted=false;fit();render();booted=true;
