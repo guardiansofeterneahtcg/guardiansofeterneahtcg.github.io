@@ -272,6 +272,10 @@ G.aiNext=function(S){const i=S.act,A=G.legal(S),hard=S.diff=='hard';
   if(S.diff=='normal')v+=(rnd(S)-.5)*6;
   if(v>bv){bv=v;best=a}});
  return(best&&bv>(hard?.4:1.2))?best:{t:'end'}};
+// hint for the player whose turn it is: what a Hard opponent would do in their shoes (never changes S)
+G.hint=function(S){const pl=S.p[S.act];
+ if(S.phase=='setup'){const c=pl.hand.filter(c=>c.kind=='C'&&c.stars==1).sort((a,b)=>(b.pw+b.vg)-(a.pw+a.vg))[0];const l=pl.lanes.indexOf(null);return c&&l>=0?{t:'setup',card:c.id,lane:l}:{t:'setupDone'}}
+ if(S.phase!='main')return null;const s=clone(S);s.diff='hard';return G.aiNext(s)};
 G.DECKS=DECKS;G.defs=defs;
 window.GOEGame=G;
 })();
@@ -282,6 +286,9 @@ window.GOEGame=G;
 const G=window.GOEGame,$=id=>document.getElementById(id);
 const sfx=(n,v)=>{try{window.SFX&&window.SFX(n,v)}catch(e){}};
 let S=null,sel=null,mode=null,busy=false,seen={log:0},opts={you:'Ignar',diff:'normal'};
+let rec=null,rp=null,hintC={k:'',a:null},hintOpen=false,pig={turn:-1,since:99,n:0,timer:null};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let hintsOn=store.get('goe-hints',true);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ORB={Ignar:'fire',Kronesis:'water',Share:'share'};
 const orb=(k,big)=>`<img class="gorb" src="res/${k}${big?'_l':''}.png" alt="">`;
@@ -297,7 +304,24 @@ const css=`
 .gopt{width:170px;padding:10px 8px;background:#3a3024;border:2px solid var(--edge);box-shadow:inset 1px 1px 0 #5a4e3c;color:var(--or);text-shadow:1px 1px 0 #000;font:700 16px Cinzel,serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
 .gopt img{height:86px;image-rendering:pixelated}
 .gopt small{font:400 13px "Alegreya Sans",sans-serif;color:#d8c8a8}
-.gopt.on{background:#5a4528;outline:2px solid var(--yel)}
+.gopt.on{background:#5a4528;outline:2px solid var(--yel)}.gopt:disabled{opacity:.5;cursor:default}
+.gnewdk{border-style:dashed}
+.gask{position:absolute;inset:0;z-index:40;background:#000a;display:grid;place-items:center}.gask .panel{padding:16px 22px;max-width:360px;text-align:center;color:#f0e0c0;font:16px "Alegreya Sans",sans-serif}.gask p{margin:0 0 12px}.gask .panel>div{display:flex;gap:8px;justify-content:center}
+.gsel{background:#1c1610;border:2px solid var(--edge);color:#f0e0c0;font:14px "Alegreya Sans",sans-serif;padding:4px 6px}
+.gdb{flex:1;display:flex;min-height:0}
+.gdbl{flex:1;overflow:auto;padding:8px;min-width:0}
+.gdbf{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;position:sticky;top:-8px;background:#2b241c;padding:4px 0;z-index:2}.gdbf .gsel{flex:1;min-width:140px}.gdbf .gbtn.on,.gdland .gbtn.on{outline:2px solid var(--yel)}
+.gdbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.gdc{display:flex;flex-direction:column;gap:3px}.gdc .gc{aspect-ratio:440/635;height:auto}.gdc.in .gc{outline:2px solid var(--yel)}
+.gdcb{display:flex;align-items:center;justify-content:space-between;gap:2px}.gdcb .gbtn{min-height:24px;padding:0 8px}.gdcb b{font:700 13px "Alegreya Sans",sans-serif;color:#e8d8b8}
+.gdbr{width:290px;flex:none;border-left:2px solid var(--edge);padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto;color:#e8d8b8;font:14px "Alegreya Sans",sans-serif}
+.gdlab{display:flex;flex-direction:column;gap:3px;font-weight:700;color:var(--or)}
+.gdland{display:flex;flex-direction:column;gap:4px}.gdland .gbtn{justify-content:flex-start;display:flex;align-items:center;gap:4px}
+.gdcnt{font:700 18px Cinzel,serif;color:#ff8a6a}.gdcnt.ok{color:#7dff7d}.gdcnt small{display:block;font:12px "Alegreya Sans",sans-serif;color:#b9a888}
+.gdlist{flex:1;min-height:80px;overflow:auto;background:#0004;border:1px solid #000;padding:4px}
+.gdrow{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px solid #0006}.gdrow span{width:22px;color:var(--yel);font-weight:700}.gdrow b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gdrow i{font-style:normal;display:flex;align-items:center}.gdrow .gbtn{min-height:22px;padding:0 7px}
+.gdbt{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:760px){.gdb{flex-direction:column}.gdbr{width:auto;border-left:0;border-top:2px solid var(--edge);max-height:48%}.gdbg{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
 .gopt:hover{filter:brightness(1.15)}
 .gnote{font-size:13px;color:#b9a888;max-width:560px}
 .gmain{flex:1;min-width:0;display:flex;flex-direction:column;padding:6px;gap:4px;overflow:auto;position:relative}
@@ -366,37 +390,129 @@ const css=`
 .gpx{width:22px;height:22px;border:1px solid var(--edge);background:#5a160c;color:#ffd27a;font:700 12px sans-serif;cursor:pointer;padding:0}
 .gpop .gbtn{width:100%}.gpop .gtip{padding:0 2px;color:#e8d8b8}
 .gtip{font:12px "Alegreya Sans",sans-serif;color:#b9a888;padding:4px 8px}
+.ghint{outline:3px dashed #ffe14a!important;outline-offset:1px;animation:ghb .8s steps(2) infinite}
+@keyframes ghb{50%{outline-color:#ff8a1a}}
+#gm .gwin{position:relative}
+#ghl{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.gpig{position:absolute;width:72px;height:72px;image-rendering:pixelated}
+.gscr{position:absolute;width:48px;height:48px;image-rendering:pixelated;pointer-events:auto;cursor:pointer;filter:drop-shadow(2px 2px 0 #0008)}
+.gscr.land{animation:gsb 1.2s steps(2) infinite}@keyframes gsb{50%{transform:translateY(-3px)}}
+.gpnote{position:absolute;width:250px;padding:10px 12px 12px;pointer-events:auto;background:url(paper.png) #e9d9b0;background-size:256px;border:2px solid #6b4a24;box-shadow:3px 3px 0 #0008;color:#3a2412;font:15px/1.35 "Alegreya Sans",sans-serif;transform:rotate(-1.5deg)}
+.gpnote b{display:block;font:700 15px Cinzel,serif;color:#7a1a10;margin-bottom:3px}
+.gpnote .gpx{position:absolute;right:6px;top:6px}
+.gpnote small{display:block;margin-top:6px;color:#6a5030;font-size:12px}
+.gtog{display:flex;gap:6px;align-items:center;justify-content:center;font:600 14px "Alegreya Sans",sans-serif;color:#d8c8a8}
+.gtog .gbtn.on{outline:2px solid var(--yel)}
+.grps{width:min(560px,100%);display:flex;flex-direction:column;gap:5px}
+.grpi{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#0004;border:1px solid #000;box-shadow:inset 1px 1px 0 #5a4e3c;font:14px "Alegreya Sans",sans-serif;color:#e8d8b8;text-align:left}
+.grpi span{flex:1}.grpi i{font-style:normal;font-weight:700}.grpi i.w{color:#7dff7d}.grpi i.l{color:#ff7a6a}
+.grpc{display:flex;flex-wrap:wrap;gap:5px;align-items:center;width:100%}
+.grpc .gbtn{min-width:38px}.grpc .gstep{font:600 13px "Alegreya Sans",sans-serif;color:#d8c8a8;margin-left:auto}
+.grpbar{width:100%;height:8px;background:#0007;border:1px solid #000;cursor:pointer;position:relative}.grpbar i{position:absolute;left:0;top:0;bottom:0;background:#c9a13a}
+.gohand{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;opacity:.85;padding:3px 0}.gohand .gc{width:34px;height:48px}.gohand .gc .gcf i{display:none}.gohand .gc .gcf b{font-size:8px}
 @media(max-width:760px){.glane{max-width:92px}.gcf i{display:none}.gmid{min-height:22px;font-size:13px}.ghead{padding:3px}.gbody{flex-direction:column}.gside{width:auto;border-left:0;border-top:2px solid var(--edge);max-height:42%}.ginfo{max-height:none;min-height:0}.gslot{width:54px;height:36px}.ghand .gcard{width:70px;height:100px}.ghand{min-height:108px}.gg{min-width:0}.ghp{width:70px}}
 `;
 function build(){if($('gm'))return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const d=document.createElement('div');d.id='gm';d.setAttribute('aria-hidden','true');
  d.innerHTML=`<div class="panel win gwin" role="dialog" aria-label="Play a Match"><div class="wtop"><img class="px" src="ox/ic_sword.png" alt="" style="width:40px;height:40px"><h2 class="rs" id="gtitle">Play a Match</h2><button class="gbtn" id="gnew" style="display:none">New match</button><button class="x" id="gx" aria-label="Close">✕</button></div><div class="gbody" id="gbody"></div></div>`;
  document.body.appendChild(d);
- $('gx').onclick=close;$('gnew').onclick=()=>{if(!S||S.phase=='over'||confirmLeave())setupScreen()};
+ $('gx').onclick=close;$('gnew').onclick=()=>{if(!S||rp||S.phase=='over')setupScreen();else ask('Leave this match and start a new one?','Leave match',setupScreen)};
  d.addEventListener('click',e=>{if(e.target===d)close()});
- addEventListener('keydown',e=>{if(e.key=='Escape'&&d.classList.contains('on'))close()})}
-function confirmLeave(){return S&&S.phase!='over'?window.confirm('Leave this match and start over?'):true}
+ addEventListener('keydown',e=>{if(e.key=='Escape'&&d.classList.contains('on'))close();
+  if(rp&&d.classList.contains('on')){if(e.key=='ArrowRight'){e.preventDefault();rpGo(rp.k+1,true)}else if(e.key=='ArrowLeft'){e.preventDefault();rpGo(rp.k-1)}else if(e.key==' '){e.preventDefault();rpPlay()}}})}
+// in-page yes/no box (browser pop-ups are blocked inside some pages)
+function ask(msg,yes,cb){const w=document.querySelector('#gm .gwin');const old=$('gask');if(old)old.remove();
+ const d=document.createElement('div');d.id='gask';d.className='gask';
+ d.innerHTML=`<div class="panel"><p>${esc(msg)}</p><div><button class="gbtn big" id="gaskn">Cancel</button><button class="gbtn big" id="gasky">${esc(yes)}</button></div></div>`;
+ w.appendChild(d);sfx('open',.4);$('gaskn').onclick=()=>{d.remove();sfx('close',.4)};$('gasky').onclick=()=>{d.remove();cb()};$('gasky').focus()}
 function open(){build();$('gm').classList.add('on');$('gm').setAttribute('aria-hidden','false');if(!S)setupScreen();else render()}
-function close(){$('gm').classList.remove('on');$('gm').setAttribute('aria-hidden','true')}
+function close(){pigClear();rpStop();$('gm').classList.remove('on');$('gm').setAttribute('aria-hidden','true')}
 window.openMatch=open;
 // ---------------- setup screen ----------------
-function setupScreen(){S=null;sel=null;mode=null;$('gnew').style.display='none';$('gtitle').textContent='Play a Match';
- const deckOpt=(k,img,desc)=>`<button class="gopt ${opts.you==k?'on':''}" data-deck="${k}"><img src="${img}" alt="">${k}<small>${desc}</small></button>`;
+const STARTER={Ignar:['dbcut/troxbaby.png','Fire. Big hits, sparks and sacrifice.'],Kronesis:['dbcut/mermada.png','Ice and sea. Frost, Freeze and walls.']};
+function myDecks(){return store.get('goe-decks',[])}
+function dkKey(d){return 'deck:'+d.id}
+function dkCount(d){return d.list.reduce((a,[n,x])=>a+x,0)}
+function dkCont(d){return (G.defs()[d.land]||{}).cont||'Ignar'}
+function dkOk(d){const n=dkCount(d);return n>=34&&n<=54}
+function regDecks(){myDecks().forEach(d=>{G.DECKS[dkKey(d)]={land:d.land,list:d.list,name:d.name}})}
+function dname(k){if(G.DECKS[k]&&G.DECKS[k].name)return G.DECKS[k].name;const d=myDecks().find(x=>dkKey(x)==k);return d?d.name:k}
+function dkArt(d){const D=G.defs();for(const[n]of d.list){const x=D[n];if(x&&x.type=='Creature'&&x.art)return 'dbcut/'+x.art+'.png'}return STARTER[dkCont(d)][0]}
+function autoThem(){const k=opts.you;const c=STARTER[k]?k:dkCont(myDecks().find(x=>dkKey(x)==k)||{land:'Flare Peaks'});return c=='Ignar'?'Kronesis':'Ignar'}
+function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('gnew').style.display='none';$('gtitle').textContent='Play a Match';
+ const D=myDecks();if(!STARTER[opts.you]&&!D.some(d=>dkKey(d)==opts.you))opts.you='Ignar';
+ if(opts.them&&!STARTER[opts.them]&&!D.some(d=>dkKey(d)==opts.them))opts.them=null;
+ const deckOpt=(k,img,t,desc,ok)=>`<button class="gopt ${opts.you==k?'on':''}" data-deck="${k}" ${ok===false?'disabled title="Needs 34 to 54 cards"':''}><img src="${img}" alt="">${esc(t)}<small>${desc}</small></button>`;
  const dif=(k,t,desc)=>`<button class="gopt ${opts.diff==k?'on':''}" data-diff="${k}">${t}<small>${desc}</small></button>`;
+ const them=[['','Other starter'],['Ignar','Ignar starter'],['Kronesis','Kronesis starter']].concat(D.filter(dkOk).map(d=>[dkKey(d),d.name]));
+ const cur=D.find(d=>dkKey(d)==opts.you);
  $('gbody').innerHTML=`<div class="gsetup">
  <h3 class="rs">Choose your deck</h3>
- <div class="gpick">${deckOpt('Ignar','dbcut/troxbaby.png','Fire. Big hits, sparks and sacrifice.')}${deckOpt('Kronesis','dbcut/mermada.png','Ice and sea. Frost, Freeze and walls.')}</div>
+ <div class="gpick">${deckOpt('Ignar',STARTER.Ignar[0],'Ignar','Starter deck. '+STARTER.Ignar[1])}${deckOpt('Kronesis',STARTER.Kronesis[0],'Kronesis','Starter deck. '+STARTER.Kronesis[1])}
+ ${D.map(d=>deckOpt(dkKey(d),dkArt(d),d.name,`${esc(dkCont(d))} · ${dkCount(d)} cards${dkOk(d)?'':' (not ready)'}`)).join('')}
+ <button class="gopt gnewdk" id="gbuild"><img src="ox/ic_chest.png" alt="">Build a deck<small>Make your own from any cards.</small></button></div>
+ ${cur?`<div class="gtog"><button class="gbtn" id="gedit">Edit ${esc(cur.name)}</button><button class="gbtn" id="gdelc">Delete ${esc(cur.name)}</button></div>`:''}
  <h3 class="rs">Choose your opponent</h3>
  <div class="gpick">${dif('easy','Easy','Plays almost at random. Good for learning.')}${dif('normal','Normal','Makes solid plays, but misses tricks.')}${dif('hard','Hard','Thinks ahead about your next attack.')}</div>
+ <div class="gtog">Their deck:<select id="gthem" class="gsel">${them.map(([k,t])=>`<option value="${esc(k)}" ${(opts.them||'')==k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+ <div class="gtog"><img src="ox/pigeon1.png" alt="" style="width:48px;height:48px;image-rendering:pixelated" title="Mermus">Hints from Mermus the pigeon:<button class="gbtn ${hintsOn?'on':''}" data-hint="1">On</button><button class="gbtn ${hintsOn?'':'on'}" data-hint="0">Off</button></div>
  <button class="gbtn big" id="gstart">Start the match</button>
- <p class="gnote">The computer plays the other starter deck. Kronesis cards are still drafts, so their text may change. Both Guardians start at 15 Health.</p></div>`;
+ ${replayList()}
+ <p class="gnote">Kronesis cards are still drafts, so their text may change. Both Guardians start at 15 Health.</p></div>`;
  $('gbody').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{opts.you=b.dataset.deck;sfx('tab');setupScreen()});
  $('gbody').querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{opts.diff=b.dataset.diff;sfx('tab');setupScreen()});
+ $('gbody').querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>{setHints(b.dataset.hint=='1');setupScreen()});
+ $('gbody').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>watch(store.get('goe-replays',[])[+b.dataset.rp]));
+ $('gthem').onchange=e=>{opts.them=e.target.value||null;sfx('tab')};
+ $('gbuild').onclick=()=>builder(null);if($('gedit'))$('gedit').onclick=()=>builder(cur);if($('gdelc'))$('gdelc').onclick=()=>delDeck(cur);
  $('gstart').onclick=start}
-function start(){S=G.newGame({you:opts.you,diff:opts.diff});seen.log=0;sel=null;mode=null;$('gnew').style.display='';
- $('gtitle').textContent=`${opts.you} vs ${S.p[1].deckName} · ${opts.diff[0].toUpperCase()+opts.diff.slice(1)}`;
- $('gbody').innerHTML=`<div class="gmain" id="gmain"></div><div class="gside"><div class="ginfo" id="ginfo"></div><div class="gflags" id="gflags"></div><div class="gctl" id="gctl"></div><div class="glog" id="glog"></div></div>`;
- sfx('open');render()}
+// ---------------- deck builder ----------------
+let bd=null;
+const KORD={Creature:0,Action:1,Ring:2,Perma:3,Attachment:4};
+function pool(cont){const D=G.defs();return Object.values(D).filter(d=>d.type!='Landscape'&&(d.cont==cont||d.cont=='Share')&&!(d.type=='Creature'&&!(d.vg>0))).sort((a,b)=>(a.cont=='Share')-(b.cont=='Share')||KORD[a.type]-KORD[b.type]||a.stars-b.stars||a.name.localeCompare(b.name))}
+function builder(d){pigClear();S=null;$('gnew').style.display='none';
+ bd=d?JSON.parse(JSON.stringify(d)):{id:Date.now().toString(36),name:'My deck '+(myDecks().length+1),land:'Flare Peaks',list:[]};bd.q=bd.q||'';bd.f=bd.f||'';
+ $('gtitle').textContent=d?'Edit deck':'Build a deck';drawBuilder()}
+function delDeck(d){ask(`Delete “${d.name}”? This can’t be undone.`,'Delete deck',()=>{store.set('goe-decks',myDecks().filter(x=>x.id!=d.id));if(opts.you==dkKey(d))opts.you='Ignar';if(opts.them==dkKey(d))opts.them=null;sfx('close');setupScreen()})}
+function bcount(n){const e=bd.list.find(x=>x[0]==n);return e?e[1]:0}
+function badd(n,k){const e=bd.list.find(x=>x[0]==n);const c=e?e[1]:0,nc=Math.max(0,Math.min(2,c+k));if(nc==c){sfx('click',.3);return}
+ if(k>0&&dkCount(bd)>=54){sfx('click',.3);return}
+ if(e)e[1]=nc;else bd.list.push([n,nc]);bd.list=bd.list.filter(x=>x[1]>0);sfx(k>0?'pop':'tab',.5);drawBuilder()}
+function drawBuilder(){const D=G.defs(),cont=dkCont(bd),n=dkCount(bd);
+ const lands=Object.values(D).filter(x=>x.type=='Landscape');
+ const P=pool(cont).filter(c=>(!bd.f||c.type==bd.f)&&(!bd.q||(c.name+' '+c.text+' '+c.abil).toLowerCase().includes(bd.q.toLowerCase())));
+ const rows=bd.list.slice().sort((a,b)=>{const x=D[a[0]]||{},y=D[b[0]]||{};return KORD[x.type]-KORD[y.type]||x.stars-y.stars||a[0].localeCompare(b[0])});
+ const gb=$('gbody'),sc=gb.querySelector('.gdbl')?gb.querySelector('.gdbl').scrollTop:0;
+ gb.innerHTML=`<div class="gdb"><div class="gdbl"><div class="gdbf">
+  <input class="gsel" id="gq" placeholder="Search cards" value="${esc(bd.q)}">
+  ${['','Creature','Action','Ring','Perma','Attachment'].map(t=>`<button class="gbtn ${bd.f==t?'on':''}" data-f="${t}">${t?t+'s':'All'}</button>`).join('')}</div>
+  <div class="gdbg">${P.map(c=>{const k=bcount(c.name);return `<div class="gdc ${k?'in':''}" data-n="${esc(c.name)}" title="${esc(c.name+(c.text?': '+c.text:''))}"><div class="gc">${cardFace({name:c.name})}<span class="gcost">${c.stars}${orb(ORB[c.cont]||'share')}</span></div><div class="gdcb"><button class="gbtn" data-k="-1" aria-label="Remove one">−</button><b>${k}/2</b><button class="gbtn" data-k="1" aria-label="Add one">+</button></div></div>`}).join('')||'<p class="gtip">No cards match.</p>'}</div></div>
+ <div class="gdbr"><label class="gdlab">Deck name<input class="gsel" id="gdn" maxlength="28" value="${esc(bd.name)}"></label>
+  <div class="gdlab">Landscape<div class="gdland">${lands.map(l=>`<button class="gbtn ${bd.land==l.name?'on':''}" data-land="${esc(l.name)}">${orb(ORB[l.cont])} ${esc(l.name)}</button>`).join('')}</div></div>
+  <div class="gdcnt ${n>=34&&n<=54?'ok':''}">${n} cards <small>(34 to 54, up to 2 of each)</small></div>
+  <div class="gdlist">${rows.map(([nm,x])=>`<div class="gdrow"><span>${x}×</span><b title="${esc(nm)}">${esc(G.short(nm))}</b><i>${(D[nm]||{}).stars||0}${orb(ORB[(D[nm]||{}).cont]||'share')}</i><button class="gbtn" data-r="${esc(nm)}" aria-label="Remove one">−</button></div>`).join('')||'<p class="gtip">Click cards on the left to add them. Cards from your Landscape’s continent and Share cards can go in.</p>'}</div>
+  <div class="gdbt"><button class="gbtn" id="gdfill">Start from the ${cont} starter</button><button class="gbtn" id="gdclr">Clear</button>
+  ${myDecks().some(x=>x.id==bd.id)?'<button class="gbtn" id="gddel">Delete deck</button>':''}</div>
+  <div class="gdbt"><button class="gbtn" id="gdback">Back</button><button class="gbtn big" id="gdsave">Save deck</button></div></div></div>`;
+ gb.querySelector('.gdbl').scrollTop=sc;
+ gb.querySelectorAll('.gdc').forEach(e=>{const nm=e.dataset.n;e.querySelector('.gc').onclick=()=>badd(nm,1);e.oncontextmenu=ev=>{ev.preventDefault();badd(nm,-1)};e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>badd(nm,+b.dataset.k))});
+ gb.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>badd(b.dataset.r,-1));
+ gb.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{bd.f=b.dataset.f;sfx('tab');drawBuilder()});
+ gb.querySelectorAll('[data-land]').forEach(b=>b.onclick=()=>{bd.land=b.dataset.land;const c=dkCont(bd);bd.list=bd.list.filter(([nm])=>{const x=D[nm];return x&&(x.cont==c||x.cont=='Share')});sfx('tab');drawBuilder()});
+ const q=$('gq');q.oninput=()=>{bd.q=q.value;const pos=q.selectionStart;drawBuilder();const q2=$('gq');q2.focus();q2.setSelectionRange(pos,pos)};
+ $('gdn').oninput=e=>{bd.name=e.target.value};
+ $('gdfill').onclick=()=>{bd.list=JSON.parse(JSON.stringify(G.DECKS[cont].list)).map(([a,b])=>[a,Math.min(2,b)]);sfx('magic',.5);drawBuilder()};
+ $('gdclr').onclick=()=>{bd.list=[];drawBuilder()};
+ if($('gddel'))$('gddel').onclick=()=>delDeck(bd);
+ $('gdback').onclick=setupScreen;
+ $('gdsave').onclick=()=>{const L=myDecks(),o={id:bd.id,name:(bd.name||'My deck').trim().slice(0,28)||'My deck',land:bd.land,list:bd.list};const k=L.findIndex(x=>x.id==o.id);if(k>=0)L[k]=o;else L.push(o);store.set('goe-decks',L);if(dkOk(o))opts.you=dkKey(o);sfx('magic');setupScreen()}}
+function setHints(v){hintsOn=v;store.set('goe-hints',v);sfx('tab')}
+function replayList(){const L=store.get('goe-replays',[]);if(!L.length)return '';
+ return `<h3 class="rs">Your last matches</h3><div class="grps">${L.map((r,k)=>`<div class="grpi"><span>${esc(r.you)} vs ${esc(r.them)} · ${esc(r.diff[0].toUpperCase()+r.diff.slice(1))} · <i class="${r.res==0?'w':r.res==1?'l':''}">${r.res==0?'Won':r.res==1?'Lost':'Draw'}</i><br><small style="color:#b9a888">${esc(new Date(r.when).toLocaleDateString(undefined,{month:'short',day:'numeric'}))} · ${r.acts.length} moves</small></span><button class="gbtn" data-rp="${k}">Watch replay</button></div>`).join('')}</div>`}
+function start(){pigClear();pig.turn=-1;pig.since=99;pig.n=0;rpStop();rp=null;regDecks();const seed=((Math.random()*4e9)>>>0)||7;const them=opts.them||autoThem();S=G.newGame({you:opts.you,them,diff:opts.diff,seed});rec={v:2,when:Date.now(),you:dname(opts.you),them:dname(them),yk:opts.you,tk:them,decks:{[opts.you]:G.DECKS[opts.you],[them]:G.DECKS[them]},diff:opts.diff,seed,acts:[]};seen.log=0;sel=null;mode=null;$('gnew').style.display='';
+ $('gtitle').textContent=`${rec.you} vs ${rec.them} · ${opts.diff[0].toUpperCase()+opts.diff.slice(1)}`;
+ board();sfx('open');render()}
+function board(){$('gbody').innerHTML=`<div class="gmain" id="gmain"></div><div class="gside"><div class="ginfo" id="ginfo"></div><div class="gflags" id="gflags"></div><div class="gctl" id="gctl"></div><div class="glog" id="glog"></div></div>`}
 // ---------------- drawing ----------------
 const def=c=>G.defs()[c.name]||{};
 function cardFace(c,o){o=o||{};const d=def(c);let h='';
@@ -411,33 +527,37 @@ function creatureEl(i,c,lane){const p=G.pow(S,i,c),v=G.remV(S,i,c),mv=G.maxV(S,i
  if(sel&&sel.id==c.id)cls.push('sel');if(i==S.act&&i==0&&S.phase=='main'&&G.canAttack(S,0,c)&&!c.atk)cls.push('act');
  return `<div class="${cls.join(' ')}" data-id="${c.id}">${cardFace(c)}<div class="gfx">${fx.join('')}</div><div class="gbad"><span class="${pc}"><img src="ox/ic_sword.png" alt="">${p}</span><span class="${vc}"><img src="ox/ic_heart.png" alt="">${v}</span></div></div>`}
 function slot(pl,k,label,i){const c=pl[k];return `<div class="gslot ${c?'full':''}" data-slot="${k}" data-side="${i}" title="${c?esc(c.name+': '+(def(c).text||'')):label}">${c?esc(G.short(c.name)):label}</div>`}
-function head(i){const pl=S.p[i],k=ORB[pl.deckName];const hp=Math.max(0,pl.hp);
+function head(i){const pl=S.p[i],k=ORB[(G.defs()[pl.land]||{}).cont]||'share';const hp=Math.max(0,pl.hp);
  return `<div class="ghead"><div class="gg gface" data-face="${i}"><img src="ox/ic_helm.png" alt="">${i==0?'You':'Opponent'}<span class="ghp"><i style="width:${hp/15*100}%"></i><b>${hp} / 15</b></span></div>
  <span class="gst" title="Resources">${orb(k)}${pl.res}/9</span><span class="gst" title="Cards in deck"><img src="ox/ic_chest.png" alt="">${pl.deck.length}</span>${i==1?`<span class="gst" title="Cards in hand"><img src="ic/card.png" alt="">${pl.hand.length}</span>`:''}
  ${slot(pl,'ring','Ring',i)}<div class="gslot full" title="${esc(pl.land+': '+(G.defs()[pl.land]||{}).text)}">${esc(pl.land.replace(' Peaks',''))}</div>${slot(pl,'perma','Perma',i)}</div>`}
 function lanes(i){const pl=S.p[i];return `<div class="glanes">${pl.lanes.map((c,l)=>`<div class="glane" data-lane="${l}" data-side="${i}">${c?creatureEl(i,c,l):'empty'}</div>`).join('')}</div>`}
 function render(){if(!S)return;const me=S.p[0];
- const prompt=S.phase=='setup'?'Free setup: pick a 1★ creature from your hand, then an empty lane. Up to three.':S.phase=='over'?'':S.act==0?(mode=='move'?'Pick an empty lane to move to.':'Your turn.'):'Opponent is thinking…';
- $('gmain').innerHTML=`${head(1)}${lanes(1)}<div class="gmid">${esc(prompt)}</div>${lanes(0)}${head(0)}<div class="ghand" id="ghand">${me.hand.map(c=>{const cs=G.cost(S,0,c);const dim=S.phase=='main'&&(cs>me.res||me.plays>=2);
+ const prompt=rp?rpPrompt():S.phase=='setup'?'Free setup: pick a 1★ creature from your hand, then an empty lane. Up to three.':S.phase=='over'?'':S.act==0?(mode=='move'?'Pick an empty lane to move to.':'Your turn.'):'Opponent is thinking…';
+ $('gmain').innerHTML=`${rp?`<div class="gohand">${S.p[1].hand.map(c=>`<div class="gc" title="${esc(c.name)}">${cardFace(c)}</div>`).join('')}</div>`:''}${head(1)}${lanes(1)}<div class="gmid">${esc(prompt)}</div>${lanes(0)}${head(0)}<div class="ghand" id="ghand">${me.hand.map(c=>{const cs=G.cost(S,0,c);const dim=S.phase=='main'&&(cs>me.res||me.plays>=2);
   return `<div class="gcard"><div class="gc ${sel&&sel.id==c.id?'sel':''} ${dim?'dim':''}" data-hid="${c.id}">${cardFace(c)}<span class="gcost">${cs}${orb(ORB[def(c).cont]||'share')}</span></div></div>`}).join('')||'<span class="gtip">No cards in hand.</span>'}</div>`;
  // flags + controls
  const pl=me,my=S.act==0&&S.phase=='main';
  $('gflags').innerHTML=S.phase=='main'?`<span class="${pl.plays>=2?'used':'ok'}">Cards ${pl.plays}/2</span><span class="${pl.attacked?'used':'ok'}">Attack</span><span class="${pl.moved?'used':'ok'}">Move</span><span class="${pl.sold?'used':'ok'}">Sell</span>${pl.land=='Flare Peaks'?`<span class="${pl.flare?'used':'ok'}">Flare</span>`:''}`:'';
  const L=my?G.legal(S):[];
- $('gctl').innerHTML=S.phase=='setup'?`<button class="gbtn big" id="gdone">Done, start the match</button>`:S.phase=='main'?`<button class="gbtn big" id="gend" ${my?'':'disabled'}>End turn</button>${L.some(a=>a.t=='flare')?`<button class="gbtn" id="gflare" title="Flare Peaks: once per turn, lose 1 Health to gain 1 Resource">Flare: −1 Health → +1 ${orb('fire')}</button>`:''}`:`<button class="gbtn big" id="gagain">Play again</button>`;
+ if(rp){rpControls();info();flushLog();return}
+ $('gctl').innerHTML=S.phase=='setup'?`<button class="gbtn big" id="gdone">Done, start the match</button>`:S.phase=='main'?`<button class="gbtn big" id="gend" ${my?'':'disabled'}>End turn</button>${L.some(a=>a.t=='flare')?`<button class="gbtn" id="gflare" title="Flare Peaks: once per turn, lose 1 Health to gain 1 Resource">Flare: −1 Health → +1 ${orb('fire')}</button>`:''}`:`<button class="gbtn big" id="gagain">Play again</button><button class="gbtn big" id="gwatch">Watch replay</button>`;
+ if(S.phase!='over')$('gctl').insertAdjacentHTML('beforeend',`<button class="gbtn" id="ghtog" title="Every now and then Mermus the pigeon drops a hint scroll">Mermus hints: ${hintsOn?'On':'Off'}</button>`);
+ if($('ghtog'))$('ghtog').onclick=()=>{setHints(!hintsOn);if(!hintsOn)pigClear();render()};
+ if($('gwatch'))$('gwatch').onclick=()=>watch(rec);
  if($('gdone'))$('gdone').onclick=()=>{sel=null;doAct({t:'setupDone'})};
  if($('gend'))$('gend').onclick=()=>{sel=null;mode=null;doAct({t:'end'})};
  if($('gflare'))$('gflare').onclick=()=>doAct({t:'flare'});
  if($('gagain'))$('gagain').onclick=setupScreen;
- info();highlight();flushLog();
+ info();highlight();showHint();pigCheck();flushLog();
  if(S.phase=='over')overScreen();
  wire()}
 function overScreen(){const w=S.winner;const d=document.createElement('div');d.className='gover';
- d.innerHTML=`<div class="panel"><h3 class="rs">${w==0?'Victory!':w==1?'Defeated':'Draw'}</h3><p style="margin:0;color:#e8d8b8">${w==0?'Their Guardian has fallen.':w==1?'Your Guardian has fallen.':'Nobody wins this one.'}</p><div style="display:flex;gap:8px"><button class="gbtn big" id="gre">Rematch</button><button class="gbtn big" id="gset">Change deck or difficulty</button></div></div>`;
- $('gmain').appendChild(d);$('gre').onclick=start;$('gset').onclick=setupScreen;sfx(w==0?'magic':'close')}
+ d.innerHTML=`<div class="panel"><h3 class="rs">${w==0?'Victory!':w==1?'Defeated':'Draw'}</h3><p style="margin:0;color:#e8d8b8">${w==0?'Their Guardian has fallen.':w==1?'Your Guardian has fallen.':'Nobody wins this one.'}</p><div style="display:flex;gap:8px"><button class="gbtn big" id="gre">Rematch</button><button class="gbtn big" id="gset">Change deck or difficulty</button></div><button class="gbtn" id="grw">Watch the replay</button></div>`;
+ $('gmain').appendChild(d);$('gre').onclick=start;$('gset').onclick=setupScreen;$('grw').onclick=()=>watch(rec);sfx(w==0?'magic':'close')}
 function flushLog(){const box=$('glog');if(!box)return;for(;seen.log<S.log.length;seen.log++){const e=S.log[seen.log];const p=document.createElement('p');p.className=e.k;p.textContent=e.t;box.appendChild(p)}while(box.children.length>120)box.firstChild.remove();box.scrollTop=box.scrollHeight}
 // ---------------- selection + targets ----------------
-function actsFor(){if(!S||S.act!=0||busy)return[];const L=G.legal(S);if(!sel)return[];
+function actsFor(){if(!S||S.act!=0||busy||rp)return[];const L=G.legal(S);if(!sel)return[];
  if(S.phase=='setup')return L.filter(a=>a.t=='setup'&&a.card==sel.id);
  if(mode=='move')return L.filter(a=>a.t=='move'&&a.c==sel.id);
  if(sel.kind=='hand')return L.filter(a=>a.t=='play'&&a.card==sel.id);return[]}
@@ -447,6 +567,7 @@ function highlight(){const A=actsFor();const q=s=>$('gmain').querySelector(s);
   else if(a.tgt!=null){const e=q(`[data-id="${a.tgt}"]`);e&&e.classList.add('tg')}
   else if(a.ring){const e=q(`.gslot[data-slot="ring"][data-side="1"]`);e&&e.classList.add('tg')}})}
 function info(){const box=$('ginfo');if(!box)return;
+ if(rp){const f=rp.frames[rp.k];box.innerHTML=`<h4>Replay</h4>${esc(rp.r.you)} vs ${esc(rp.r.them)} on ${esc(rp.r.diff)}. Their hand is shown at the top. Use the buttons, or the arrow keys and space bar.${f.say?`<div class="sub" style="margin-top:6px">Last move: ${esc(f.say)}</div>`:''}`;return}
  if(!sel){box.innerHTML=S.phase=='setup'?`<h4>Setting up</h4>Place up to three 1★ creatures from your hand into your lanes for free, then press Done.`:S.phase=='main'&&S.act==0?`<h4>Your turn</h4>Pick a card in your hand to play it, or one of your creatures to attack, move or sell it. Glowing spots show where you can play.`:`<h4>${S.phase=='over'?'Match over':'Opponent’s turn'}</h4>Watch the chat log below.`;return}
  const [side,c]=sel.kind=='hand'?[0,S.p[0].hand.find(x=>x.id==sel.id)]:G.byId(S,sel.id);if(!c){sel=null;return info()}
  const d=def(c);const A=actsFor();const L=S.phase=='main'&&S.act==0?G.legal(S):[];
@@ -482,7 +603,7 @@ function info(){const box=$('ginfo');if(!box)return;
  pop.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const id=c.id,bd=b.dataset.sell=='board';sel=null;mode=null;doAct(bd?{t:'sell',card:id,board:1}:{t:'sell',card:id})});
  if($('gatk'))$('gatk').onclick=()=>{const id=c.id;sel=null;mode=null;doAct({t:'attack',c:id})};
  if($('gmove'))$('gmove').onclick=()=>{mode=mode=='move'?null:'move';render()}}
-function wire(){const m=$('gmain');
+function wire(){const m=$('gmain');if(rp)return;
  m.querySelectorAll('[data-hid]').forEach(e=>e.onclick=()=>{const id=+e.dataset.hid;mode=null;sel=sel&&sel.id==id&&!sel.menu?null:{kind:'hand',id};sfx('tab');render()});
  m.querySelectorAll('.glane').forEach(e=>e.onclick=ev=>{const side=+e.dataset.side,l=+e.dataset.lane;const cEl=ev.target.closest('[data-id]');
   const A=actsFor();
@@ -495,7 +616,8 @@ function wire(){const m=$('gmain');
   if(cEl){const id=+cEl.dataset.id;mode=null;sel=sel&&sel.id==id?null:{kind:'board',id};sfx('tab');render()}});
  m.querySelectorAll('.gslot[data-slot]').forEach(e=>e.onclick=()=>{const A=actsFor().filter(a=>a.ring&&e.dataset.side=='1'&&e.dataset.slot=='ring');if(A.length){sel=null;doAct(A[0])}})}
 // ---------------- running actions ----------------
-function doAct(a){if(!S||busy)return;const n0=S.ev.length;G.apply(S,a);render();fx(n0);
+function run(a){if(rec&&!rp)rec.acts.push([a,S.seed]);G.apply(S,a);if(S.phase=='over'&&rec&&!rec.saved){rec.saved=1;rec.res=S.winner;const L=store.get('goe-replays',[]);L.unshift(Object.assign({},rec,{saved:undefined}));store.set('goe-replays',L.slice(0,5))}}
+function doAct(a){if(!S||busy||rp)return;hintOpen=false;const nt=$('gnote2');if(nt)nt.remove();const n0=S.ev.length;run(a);render();fx(n0);
  if(S.phase=='main'&&S.act==1)aiLoop()}
 function fx(n0){const box=$('gmain');if(!box)return;const R=box.getBoundingClientRect();
  S.ev.slice(n0).forEach((e,k)=>{let el=null,txt='',cls='';
@@ -508,8 +630,87 @@ function fx(n0){const box=$('gmain');if(!box)return;const R=box.getBoundingClien
   else if(e.k=='die'){sfx('close',.5);return}
   if(!el)return;const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='gfloat '+cls;f.textContent=txt;
   f.style.left=(r.left-R.left+box.scrollLeft+r.width/2-30)+'px';f.style.top=(r.top-R.top+box.scrollTop+r.height/3+k*4)+'px';box.appendChild(f);setTimeout(()=>f.remove(),1200)})}
-function aiLoop(){busy=true;let n=0;const step=()=>{if(!S||S.phase!='main'||S.act!=1||!$('gm')){busy=false;if(S)render();return}
- const a=G.aiNext(S);const n0=S.ev.length;G.apply(S,a);render();fx(n0);n++;
+function aiLoop(){busy=true;let n=0;const step=()=>{if(rp){busy=false;return}if(!S||S.phase!='main'||S.act!=1||!$('gm')){busy=false;if(S)render();return}
+ const a=G.aiNext(S);const n0=S.ev.length;run(a);render();fx(n0);n++;
  if(S.phase=='main'&&S.act==1&&n<40)setTimeout(step,a.t=='attack'?900:650);else{busy=false;render()}};
  setTimeout(step,700)}
+// ---------------- hints ----------------
+function nm(id){const c=S.p[0].hand.find(x=>x.id==id)||S.p[0].lanes.find(x=>x&&x.id==id)||S.p[1].lanes.find(x=>x&&x.id==id);return c?G.short(c.name):'that card'}
+function hintText(a){switch(a.t){
+ case 'setup':return `Place ${nm(a.card)} in lane ${a.lane+1}. It's free during setup.`;
+ case 'setupDone':return 'You placed what you can. Press Done to start.';
+ case 'play':{let t='Play '+nm(a.card);if(a.label)t+=' ('+a.label+')';else if(a.tgt!=null)t+=' on '+nm(a.tgt);else if(a.lane!=null)t+=' in lane '+(a.lane+1);return t+'.'}
+ case 'attack':{const c=G.byId(S,a.c)[1];if(!c)return 'Attack!';const t=G.targetOf(S,0,c),p=G.pow(S,0,c,t,true);
+  if(t)return `Attack ${nm(t.id)} with ${nm(a.c)}.`+(p>=G.remV(S,1,t)?' That should destroy it.':'');
+  const d=G.chart(p);return `Attack their Guardian with ${nm(a.c)}.`+(d?` That's −${d} Health for them.`:'')}
+ case 'move':return `Move ${nm(a.c)} to lane ${a.lane+1}.`;
+ case 'sell':return `Sell ${nm(a.card)} for 1 Resource.`;
+ case 'flare':return 'Use Flare Peaks: lose 1 Health to get 1 more Resource.';
+ default:return 'Nothing great left this turn. End your turn.'}}
+function getHint(){const k=[S.phase,S.turnNo,S.log.length,S.ev.length,S.p[0].hand.length,S.p[0].res].join('|');
+ if(hintC.k!==k){let a=null;try{a=G.hint(S)}catch(e){a=null}hintC={k,a}}return hintC.a}
+function showHint(){if(!hintOpen||!hintsOn||rp||!S||busy||S.act!=0||S.phase!='main')return;const a=getHint();if(!a)return;
+ const m=$('gmain'),q=s=>m.querySelector(s),mark=e=>e&&e.classList.add('ghint');
+ if(a.card!=null)mark(q(`[data-hid="${a.card}"]`)||q(`[data-id="${a.card}"]`));
+ if(a.c!=null)mark(q(`[data-id="${a.c}"]`));
+ if(a.t=='attack'){const c=G.byId(S,a.c)[1];const t=c&&G.targetOf(S,0,c);mark(t?q(`[data-id="${t.id}"]`):q('.gface[data-face="1"]'))}
+ if(a.t=='end')mark($('gend'));if(a.t=='flare')mark($('gflare'))}
+// ---------------- the hint pigeon ----------------
+function layer(){let L=$('ghl');if(!L){L=document.createElement('div');L.id='ghl';document.querySelector('#gm .gwin').appendChild(L)}return L}
+function pigClear(){if(pig.timer){clearInterval(pig.timer);pig.timer=null}const L=$('ghl');if(L)L.innerHTML='';hintOpen=false}
+function strongHint(a){if(!a)return false;if(a.t=='attack'){const c=G.byId(S,a.c)[1];if(!c)return false;const t=G.targetOf(S,0,c),p=G.pow(S,0,c,t,true);return t?p>=G.remV(S,1,t):G.chart(p)>=2}return false}
+function pigCheck(){if(!hintsOn||rp||!S||S.phase!='main'){return}
+ if(S.act!=0){if($('ghl')&&!pig.timer&&$('ghl').children.length)pigClear();return}
+ if(busy||pig.turn==S.turnNo)return;pig.turn=S.turnNo;pig.since++;
+ const a=getHint();if(!a||a.t=='end')return;
+ const go=pig.n==0||pig.since>=4||(pig.since>=2&&(strongHint(a)||Math.random()<.35));
+ if(go){pig.since=0;pig.n++;setTimeout(()=>{if(S&&S.act==0&&S.phase=='main'&&!rp&&hintsOn)fly()},500)}}
+function fly(){pigClear();const L=layer(),W=L.clientWidth,gm=$('gmain');if(!gm)return;
+ const lr=L.getBoundingClientRect(),mid=gm.querySelector('.gmid'),mr=(mid||gm).getBoundingClientRect();
+ const p=document.createElement('img');p.className='gpig';p.src='ox/pigeon0.png';p.alt='';
+ const sc=document.createElement('img');sc.className='gscr';sc.src='ox/hint_scroll.png';sc.alt='A hint scroll';sc.title='Mermus dropped a hint!';
+ L.appendChild(p);L.appendChild(sc);
+ const y0=52,dropX=Math.round(Math.min(W-120,Math.max(140,(mr.left-lr.left)+mr.width*.72))),landY=Math.round(mr.top-lr.top+mr.height/2-24);
+ let x=-80,vy=0,sy=y0+44,sx=x+12,rotA=0,f=0,dropped=false,landed=false,bounce=0;const seq=[0,1,2,1];
+ const tick=()=>{f++;x+=26;p.src='ox/pigeon'+seq[f%4]+'.png';p.style.left=x+'px';p.style.top=(y0+(f%2?2:0))+'px';
+  if(!dropped){sx=x+12;sy=y0+44;if(x+12>=dropX){dropped=true;sfx('tab',.5);S.log.push({t:'Mermus the pigeon drops a scroll.',k:'y'});flushLog()}}
+  else if(!landed){vy+=7;sy+=vy;rotA+=40;if(sy>=landY){sy=landY;if(bounce<1){vy=-vy*.35;bounce++;sfx('click',.5)}else{landed=true;rotA=-12;sc.classList.add('land');sfx('pop',.6)}}}
+  sc.style.left=sx+'px';sc.style.top=sy+'px';sc.style.transform=landed?'':`rotate(${rotA}deg)`;
+  if(x>W+90&&landed){clearInterval(pig.timer);pig.timer=null;p.remove()}};
+ tick();pig.timer=setInterval(tick,110);
+ sc.onclick=()=>openNote(sc)}
+function openNote(sc){const a=getHint();const L=layer();const old=$('gnote2');if(old)old.remove();
+ sfx('page');hintOpen=true;const n=document.createElement('div');n.className='gpnote';n.id='gnote2';
+ n.innerHTML=`<button class="gpx" aria-label="Close">✕</button><b>A note from Mermus</b>${esc(a&&S.act==0?hintText(a):'Hmm, the ink is smudged. Maybe next time.')}<small>Turn Mermus off with the button under End turn.</small>`;
+ L.appendChild(n);const x=Math.max(6,Math.min(L.clientWidth-262,parseInt(sc.style.left)-110)),y=Math.max(6,parseInt(sc.style.top)-n.offsetHeight-10);
+ n.style.left=x+'px';n.style.top=y+'px';sc.remove();
+ n.querySelector('.gpx').onclick=()=>{n.remove();hintOpen=false;render()};render()}
+// ---------------- replays ----------------
+function buildReplay(r){if(r.decks)Object.keys(r.decks).forEach(k=>{if(r.decks[k])G.DECKS[k]=r.decks[k]});const s=G.newGame({you:r.yk||r.you,them:r.tk||r.them,diff:r.diff,seed:r.seed});
+ const snap=(e0,who,a)=>({st:JSON.stringify(Object.assign({},s,{log:[],ev:[]})),logN:s.log.length,evN:s.ev.length,e0,who,a});
+ const frames=[snap(0,null,null)];
+ r.acts.forEach(([a,seed])=>{const who=s.act,e0=s.ev.length,l0=s.log.length;s.seed=seed;G.apply(s,a);const f=snap(e0,who,a);f.say=s.log.slice(l0).map(x=>x.t).join(' ');frames.push(f)});
+ return{r,frames,log:s.log,ev:s.ev,k:0,timer:null,speed:2}}
+function watch(r){if(!r||!r.acts)return;pigClear();rpStop();busy=false;sel=null;mode=null;
+ try{rp=buildReplay(r)}catch(e){rp=null;return}
+ $('gnew').style.display='';$('gtitle').textContent=`Replay: ${r.you} vs ${r.them} · ${r.diff[0].toUpperCase()+r.diff.slice(1)}`;
+ board();sfx('open');rpGo(0)}
+function rpGo(k,anim){if(!rp)return;k=Math.max(0,Math.min(rp.frames.length-1,k));const f=rp.frames[k];rp.k=k;
+ S=JSON.parse(f.st);S.log=rp.log.slice(0,f.logN);S.ev=rp.ev.slice(0,f.evN);
+ const box=$('glog');if(box){box.innerHTML='';seen.log=0}
+ render();if(anim)fx(f.e0);if(k==rp.frames.length-1)rpStop()}
+function rpStop(){if(rp&&rp.timer){clearInterval(rp.timer);rp.timer=null;if($('grpp'))$('grpp').textContent='▶ Play'}}
+function rpPlay(){if(!rp)return;if(rp.timer){rpStop();return}if(rp.k>=rp.frames.length-1)rpGo(0);
+ rp.timer=setInterval(()=>rpGo(rp.k+1,true),[1100,600,280][rp.speed-1]||600);if($('grpp'))$('grpp').textContent='❚❚ Pause'}
+function rpPrompt(){const N=rp.frames.length-1;if(rp.k==N&&S.phase=='over')return `Replay over: ${S.winner==0?'you won':S.winner==1?'you lost':'a draw'}.`;
+ return S.phase=='setup'?'Replay: setting up':`Replay: turn ${S.turnNo}, ${S.act==0?'your':'their'} move`}
+function rpControls(){const N=rp.frames.length-1;
+ $('gflags').innerHTML='';
+ $('gctl').innerHTML=`<div class="grpc"><button class="gbtn" id="grp0" title="Start">⏮</button><button class="gbtn" id="grpb" title="Step back">◀</button><button class="gbtn" id="grpp">${rp.timer?'❚❚ Pause':'▶ Play'}</button><button class="gbtn" id="grpf" title="Step forward">▶</button><button class="gbtn" id="grpe" title="End">⏭</button><button class="gbtn" id="grps" title="Speed">${['Slow','Normal','Fast'][rp.speed-1]||'Normal'}</button><span class="gstep">${rp.k} / ${N}</span></div>
+ <div class="grpbar" id="grpbar"><i style="width:${N?rp.k/N*100:0}%"></i></div>
+ <button class="gbtn" id="grpx">Exit replay</button>`;
+ $('grp0').onclick=()=>{rpStop();rpGo(0)};$('grpb').onclick=()=>{rpStop();rpGo(rp.k-1)};$('grpf').onclick=()=>{rpStop();rpGo(rp.k+1,true)};
+ $('grpe').onclick=()=>{rpStop();rpGo(N)};$('grpp').onclick=rpPlay;$('grpx').onclick=setupScreen;
+ $('grps').onclick=()=>{rp.speed=rp.speed%3+1;const on=!!rp.timer;rpStop();if(on)rpPlay();else rpControls()};
+ $('grpbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();rpStop();rpGo(Math.round((e.clientX-r.left)/r.width*N))}}
 })();

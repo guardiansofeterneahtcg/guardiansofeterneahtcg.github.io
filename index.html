@@ -37,7 +37,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <div id="sky"><div></div><div></div></div>
 <div class="client">
 <header class="panel top">
-  <img src="logo.png" alt="Guardians of Eternea">
+  <img src="logo_white.png" alt="Guardians of Eternea">
   <div class="sub rs">The Book of Eternea</div>
   <div class="meta">2 players · ages 14+<br>about 30 to 90 minutes</div>
 </header>
@@ -56,9 +56,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .mob .slot.l{display:none}
 .mob .slot.r{left:0;right:auto}
 .pg{font:17px/1.38 Alegreya,Georgia,serif;position:absolute;inset:0;background:url(paper.png) #e9dab8;background-size:256px;image-rendering:pixelated;color:var(--ink);padding:30px 32px 40px;overflow:hidden;box-shadow:0 10px 24px #000a}
-.l .pg,.face.l .pg{border-radius:4px 0 0 4px;background-image:linear-gradient(90deg,#0000 88%,#5a3a1a55),radial-gradient(ellipse at 40% 50%,#0000 60%,#6b4a2244),url(paper.png);background-size:auto,auto,256px}
-.r .pg,.face.r .pg{border-radius:0 4px 4px 0;background-image:linear-gradient(90deg,#5a3a1a66,#0000 12%),radial-gradient(ellipse at 60% 50%,#0000 60%,#6b4a2244),url(paper.png);background-size:auto,auto,256px}
-.mob .r .pg{border-radius:4px;background-image:radial-gradient(ellipse,#0000 60%,#6b4a2244),url(paper.png);background-size:auto,256px}
+.l .pg,.face.l .pg{border-radius:4px 0 0 4px;background-image:url(trim/c_tl.png),url(trim/c_bl.png),linear-gradient(90deg,#0000 88%,#5a3a1a55),radial-gradient(ellipse at 40% 50%,#0000 60%,#6b4a2244),url(paper.png);background-size:64px,64px,auto,auto,256px;background-position:4px 4px,4px calc(100% - 4px),0 0,0 0,0 0;background-repeat:no-repeat,no-repeat,repeat,repeat,repeat}
+.r .pg,.face.r .pg{border-radius:0 4px 4px 0;background-image:url(trim/c_tr.png),url(trim/c_br.png),linear-gradient(90deg,#5a3a1a66,#0000 12%),radial-gradient(ellipse at 60% 50%,#0000 60%,#6b4a2244),url(paper.png);background-size:64px,64px,auto,auto,256px;background-position:calc(100% - 4px) 4px,calc(100% - 4px) calc(100% - 4px),0 0,0 0,0 0;background-repeat:no-repeat,no-repeat,repeat,repeat,repeat}
+.mob .r .pg{border-radius:4px;background-image:url(trim/c_tl.png),url(trim/c_tr.png),url(trim/c_bl.png),url(trim/c_br.png),radial-gradient(ellipse,#0000 60%,#6b4a2244),url(paper.png);background-size:48px,48px,48px,48px,auto,256px;background-position:3px 3px,calc(100% - 3px) 3px,3px calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),0 0,0 0;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,repeat}
 .pg .no{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:13px;color:var(--soft)}
 .leaf{position:absolute;top:0;width:440px;height:600px;transform-style:preserve-3d;z-index:5;transition:transform .85s steps(10)}
 .leaf .face{position:absolute;inset:0;backface-visibility:hidden}
@@ -193,12 +193,14 @@ button{font:inherit;cursor:pointer;color:inherit}
 .pg b{color:#5a1d0c}
 .pg ul,.pg ol{margin:0 0 10px;padding-left:20px}.pg li{margin:3px 0}
 .pg .sm{font-size:14px;color:var(--soft)}
-.cover{background:url(leather.png) #5c1c16!important;background-size:160px!important;color:#f3dfb0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:6px double #c9a24a;outline:3px solid #2a0d09;outline-offset:-14px}
+
+.cover{background:url(trim/cover_frame.png) 0 0/100% 100% no-repeat,url(leather.png) 0 0/160px #5c1c16!important;color:#f3dfb0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:0;outline:none;padding:56px 54px!important;image-rendering:pixelated}
+.cover::before,.cover::after{display:none!important}
 .cover::before,.cover::after{content:"";position:absolute;width:26px;height:26px;background:#d9b158;box-shadow:inset -3px -3px 0 #8a6420,inset 3px 3px 0 #ffe6a0}
 .cover::before{top:8px;left:8px}.cover::after{bottom:8px;right:8px}
-.cover .lg{width:330px;filter:drop-shadow(2px 3px 0 #000)}
-.cover .row{display:flex;gap:10px}
-.cover .row img{width:48px;height:48px}
+.cover .lg{width:262px;max-width:100%;filter:drop-shadow(2px 3px 0 #000)}
+.cover .row{display:flex;gap:6px}
+.cover .row img{width:40px;height:40px}
 .cover .ht{font:700 26px Cinzel,Georgia,serif;color:#ffd27a;text-shadow:2px 2px 0 #000}.cover .bt{font:800 32px/1.05 Cinzel,Georgia,serif;color:#ffe6a0;text-shadow:2px 2px 0 #000;letter-spacing:.02em}.cover .bt small{display:block;font-size:15px;color:#f3dfb0;font-weight:400;margin-bottom:4px}
 .cover .go{font-size:15px;color:#f3dfb0;opacity:.9;animation:blink 1.4s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
@@ -374,7 +376,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 const $=id=>document.getElementById(id);
 const I=n=>`<img class="px" src="ic/${n}.png" alt="">`;
 const P=[
-{k:'cover',t:'Cover',ic:'book',w:'ig',tip:'Click Next or press the right arrow key to open the book.',cls:'cover',h:`<div class="bt"><small>~ the ~</small>Book of Eternea</div><img class="lg" src="logo.png" alt="Guardians of Eternea" style="width:290px"><div class="ht" style="font-size:20px">Lore &amp; How to Play</div><div class="row">${['soul','helm','heart','sword','gem','ice'].map(I).join('')}</div><div class="go">▶ Turn the page</div>`},
+{k:'cover',t:'Cover',ic:'book',w:'ig',tip:'Click Next or press the right arrow key to open the book.',cls:'cover',h:`<div class="bt"><small>~ the ~</small>Book of Eternea</div><img class="lg" src="logo.png" alt="Guardians of Eternea" style="width:258px"><div class="ht" style="font-size:20px">Lore &amp; How to Play</div><div class="row">${['soul','helm','heart','sword','gem','ice'].map(I).join('')}</div><div class="go">▶ Turn the page</div>`},
 {k:'contents',t:'Contents',ic:'scroll',w:'ig',tip:'Click a chapter here or in the Chapters panel to jump to it.',h:`<h2>${I('scroll')}Contents</h2><ul class="toc" id="toc"></ul>`},
 {k:'legend',t:'The legend',ic:'soul',w:'ig',tip:'This book guards the way to the Stone of Souls.',h:`<h2>${I('soul')}The legend</h2>
 <div style="display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:start"><p style="margin:0">The world gained free will and emotions from the gods, who made the <b>Stone of Souls</b> as a resting place for the dead and guarded access to it with the <b>Book of Eternea</b>.</p><img class="px" src="ic/soul.png" alt="" style="width:92px;height:92px"></div>
@@ -437,10 +439,7 @@ const P=[
 {k:'keywords',t:'Keywords',ic:'ice',w:'kr',tip:'A creature can’t be Frozen two turns in a row.',h:`<h2>${I('ice')}Keywords</h2><div class="kw">${[['ice','<b>Frost:</b> 50 less Power until the end of its next turn. Doesn’t stack.'],['ice','<b>Freeze:</b> can’t attack on its next turn. Can’t be Frozen two turns in a row.'],['shield','<b>Shield:</b> blocks the next hit completely, then breaks. Only one at a time.'],['skull','<b>Poison:</b> loses 50 Vigor at the start of its owner’s turn.'],['flame','<b>Sacrifice:</b> destroy one of your own creatures to pay for something.']].map(([i,t])=>`<div>${I(i)}<span>${t}</span></div>`).join('')}</div>`},
 {k:'deck',t:'Making a deck',ic:'book',w:'ig',tip:'Max 2 copies of a card, or 1 if it’s half-banned.',h:`<h2>${I('book')}Making a deck</h2><ul class="steps">${[['card','<b>34 to 54</b> cards plus <b>1 Landscape</b>.'],['map','Cards come from your Landscape’s continent. SHARE cards go in anything, and some Rings let you use 2 continents.'],['chest','Up to <b>2 copies</b> of a card, or 1 if it’s half-banned.'],['dice','Use dice or counters for Health, Resources and damage.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
 <div class="note">Starter decks: <b style="color:#b3261e">Ignar</b> (fire, Flare Peaks) and <b style="color:#2a6fa8">Kronesis</b> (ice and sea, Frostfang Peaks).</div><i class="stain" style="left:30px;top:120px;transform:scale(.8)"></i>`},
-{k:'gallery',t:'Card gallery',ic:'chest',w:'ig',tip:'Click a card to open its profile in the Card Database.',h:`<h2>${I('chest')}Ignar cards</h2><div class="gal" data-g="0"></div>`},
-{k:'gallery-2',t:'More cards',ic:'chest',w:'ig',tip:'Click a card to open its profile in the Card Database.',h:`<h2>${I('chest')}More Ignar cards</h2><div class="gal" data-g="1"></div>`},
-{k:'gallery-3',t:'Even more cards',ic:'chest',w:'ig',tip:'Click a card to open its profile in the Card Database.',h:`<h2>${I('chest')}Even more Ignar cards</h2><div class="gal" data-g="2"></div>`},
-{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:22px"><small>~ here ends ~</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:230px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Kates Gator</div>`}
+{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:22px"><small>~ here ends ~</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Kates Gator</div>`}
 ];
 const N=P.length;
 const ORB={Ignar:'fire',Kronesis:'water',Share:'share'};
@@ -450,7 +449,7 @@ const orbify=(root,kind)=>{const w=document.createTreeWalker(root,NodeFilter.SHO
  hits.forEach(t=>{const sp=document.createElement('span');sp.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/★/g,orbImg(kind));t.replaceWith(...sp.childNodes)})};
 const store=$('store');
 const pages=P.map((p,i)=>{const d=document.createElement('div');d.className='pg '+(p.cls||'');d.innerHTML=p.h+(p.cls?'':`<div class="no">${i}</div>`);d.dataset.i=i;store.appendChild(d);orbify(d,'share');return d});
-const chapters=P.map((p,i)=>[p,i]).filter(([p,i])=>i>0&&i<N-1&&!['gallery-2'].includes(p.k));
+const chapters=P.map((p,i)=>[p,i]).filter(([p,i])=>i>0&&i<N-1);
 $('toc').innerHTML=chapters.filter(([p])=>p.k!='contents').map(([p,i])=>`<li><button data-go="${i}">${I(p.ic)}${p.t}<i>${i}</i></button></li>`).join('');
 $('tabs').innerHTML=chapters.map(([p,i])=>`<button class="tab" data-go="${i}" data-t="${p.t}" aria-label="${p.t}">${I(p.ic)}</button>`).join('');
 
@@ -667,7 +666,7 @@ window.SFX=SFX;
 $('gmOpen').onclick=()=>{window.openMatch&&window.openMatch();say('You sit down to <b>play a match</b>.','g')};
 const sfxL=()=>{$('sfxT').textContent='Sound effects: '+(sfxOn?'On':'Off')};sfxL();
 $('sfxT').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('goe-sfx',sfxOn?'on':'off')}catch(e){}sfxL();if(sfxOn)SFX('tab')};
-const TUNES=[['book5.mp3','The Book of Eternea','1:04'],['stones5.mp3','Under the Old Stones','1:07']];
+const TUNES=[['book5.mp3','The Book of Eternea','1:04'],['stones5.mp3','Under the Old Stones','1:07'],['flare.mp3','Flare Peaks','0:58'],['frost.mp3','Frostfang Tide','1:19'],['hearth.mp3','The Village Hearth','0:58']];
 let ti=0,ai=0,on=false,xf=false,actx=null;const VOL=.55,FADE=5;
 const AU=[new Audio(),new Audio()];AU.forEach(a=>{a.preload='none'});
 let GN=[];
