@@ -289,7 +289,8 @@ function evalS(S,me,hard){const o=opp(me),P=S.p[me],O=S.p[o];
   // creatures of ours the enemy can kill next turn
   O.lanes.forEach((c,l)=>{if(!c)return;const t=merP?P.lanes.find(x=>x&&x.name=='Mermada'):P.lanes[l];if(t&&pow(S,o,c,t,true)>=remV(S,me,t))v-=cval(S,me,t)*.45})}
  return v}
-G.aiNext=function(S){const i=S.act,A=G.legal(S),hard=S.diff=='hard';
+function rollTurn(s,who,lim){let n=0;while(s.winner==null&&s.phase!='over'&&s.act==who&&n++<lim){const d=s.diff;s.diff='hard';const a=G.aiNext(s);s.diff=d;G.apply(s,a)}}
+G.aiNext=function(S){const i=S.act,A=G.legal(S),hard=S.diff=='hard'||S.diff=='expert',expert=S.diff=='expert';
  if(S.mode=='build'){const rz=A.filter(a=>a.raze);if(rz.length){const pl=S.p[i],o=S.p[opp(i)];if((S.razeMode!='rare'&&o.open>=pl.open)||rnd(S)<(S.razeP||.4))return rz[0]}}
  if(S.mode=='build'&&A.some(a=>a.t=='build')){const pl=S.p[i],o=S.p[opp(i)],full=[0,1,2].every(l=>!isOpen(S,i,l)||pl.lanes[l]),hasC=pl.hand.some(c=>c.kind=='C'&&cost(S,i,c)<=pl.res-laneCost(S,i));if(o.open>pl.open||(full&&(hasC||pl.res>=5))||(pl.T>=3&&rnd(S)<.35))return{t:'build'}}
  if(S.phase!='main')return{t:'end'};
@@ -298,14 +299,17 @@ G.aiNext=function(S){const i=S.act,A=G.legal(S),hard=S.diff=='hard';
   if(plays.length&&rnd(S)<.75){const pref=plays.filter(a=>{const c=pl.hand.find(x=>x.id==a.card);return c&&c.kind=='C'});const pool=pref.length&&rnd(S)<.7?pref:plays;return pool[Math.floor(rnd(S)*pool.length)]}
   if(atk.length&&rnd(S)<.85){const face=atk.filter(a=>!targetOf(S,i,S.p[i].lanes.find(x=>x&&x.id==a.c)));return (face.length&&rnd(S)<.6?face:atk)[Math.floor(rnd(S)*(face.length&&rnd(S)<.6?face.length:atk.length))]||atk[0]}
   return{t:'end'}}
- const base=evalS(S,i,hard);let best=null,bv=-1e9;
+ const base=evalS(S,i,hard);let best=null,bv=-1e9;const sc=[];
  A.forEach(a=>{if(a.t=='end')return;let tot=0;const runs=(a.t=='attack'&&hard)?3:1;
   for(let r=0;r<runs;r++){const s=clone(S);s.seed=(s.seed+r*7919)>>>0;G.apply(s,a);tot+=evalS(s,i,hard)}
   let v=tot/runs-base;
   if(a.t=='sell')v-=hard?2.5:5;
   if(a.t=='move')v-=.5;
   if(S.diff=='normal')v+=(rnd(S)-.5)*6;
-  if(v>bv){bv=v;best=a}});
+  sc.push([v,a]);if(v>bv){bv=v;best=a}});
+ if(expert&&sc.length){sc.sort((x,y)=>y[0]-x[0]);const C=sc.slice(0,5).map(x=>x[1]).concat([{t:'end'}]);let eb=null,ev2=-1e9;
+  C.forEach(a=>{let tot=0;for(let r=0;r<2;r++){const s=clone(S);s.seed=(s.seed+r*104729+7)>>>0;G.apply(s,a);if(a.t!='end')rollTurn(s,i,14);if(S.xo)rollTurn(s,opp(i),14);tot+=evalS(s,i,true)}const v=tot/2;if(v>ev2){ev2=v;eb=a}});
+  return eb||{t:'end'}}
  return(best&&bv>(hard?.4:1.2))?best:{t:'end'}};
 // hint for the player whose turn it is: what a Hard opponent would do in their shoes (never changes S)
 G.hint=function(S){if(S.need)return null;const pl=S.p[S.act];
@@ -374,7 +378,7 @@ const css=`
 .gst img{width:18px;height:18px;image-rendering:pixelated}
 .gslot{width:64px;height:40px;border:1px dashed #8a7a5a;background:#0003;font:600 10px "Alegreya Sans",sans-serif;color:#b9a888;display:grid;place-items:center;text-align:center;cursor:pointer;overflow:hidden;line-height:1.05;padding:1px}
 .gslot.full{border-style:solid;border-color:#c9a24a;color:#ffd27a;background:#3a2a14}
-.glanes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;justify-items:center;padding:4px 0}
+.glanes{display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:8px 28px;justify-items:center;padding:4px 0}
 .glane{width:100%;max-width:150px;aspect-ratio:.72;border:2px dashed #6a5a42;background:#0002;display:grid;place-items:center;position:relative;border-radius:4px;color:#7a6a52;font:600 12px "Alegreya Sans",sans-serif}
 .glane{position:relative}.gfoc{position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;font:800 11px Cinzel,serif;padding:1px 5px;border:1px solid #000;white-space:nowrap;z-index:3}.gfoc.a{background:#ffb02a;color:#2a1000}.gfoc.d{background:#8fd3ff;color:#001a2a;top:-2px;bottom:auto}.gfp{min-width:0!important;padding:8px 10px!important}
 .gc.spent{transform:rotate(-7deg);filter:brightness(.6) saturate(.6)}.gc.spent::after{content:'SPENT';position:absolute;left:50%;top:40%;transform:translateX(-50%) rotate(7deg);font:800 11px Cinzel,serif;background:#000c;color:#ff981f;padding:1px 5px;border:1px solid #ff981f;z-index:4}
@@ -426,7 +430,7 @@ const css=`
 .gc.act{box-shadow:0 0 0 2px #ffd200,0 0 8px #ffb000}
 .gc.shake{animation:gshake .35s steps(4)}
 @keyframes gshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.ghand{display:flex;gap:6px;overflow-x:auto;padding:6px 4px 8px;min-height:130px;background:#1c1712;border:1px solid var(--edge)}
+.ghand{display:flex;justify-content:safe center;gap:6px;overflow-x:auto;padding:6px 4px 8px;min-height:130px;background:#1c1712;border:1px solid var(--edge)}
 .ghand .gcard{flex:none;width:86px;height:124px}
 .ghand .gc.dim{filter:brightness(.55) saturate(.6)}
 .ginfo{padding:8px;border-bottom:2px solid var(--edge);min-height:120px;font:14px/1.35 "Alegreya Sans",sans-serif;color:#e8d8b8;overflow:auto;max-height:46%}
@@ -536,7 +540,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  <button class="gopt gnewdk" id="gbuild"><img src="ox/ic_chest.png" alt="">Build a deck<small>Make your own from any cards.</small></button></div>
  ${cur?`<div class="gtog"><button class="gbtn" id="gedit">Edit ${esc(cur.name)}</button><button class="gbtn" id="gdelc">Delete ${esc(cur.name)}</button></div>`:''}
  <h3 class="rs">Choose your opponent</h3>
- <div class="gpick">${dif('easy','Easy','Plays almost at random. Good for learning.')}${dif('normal','Normal','Makes solid plays, but misses tricks.')}${dif('hard','Hard','Thinks ahead about your next attack.')}</div>
+ <div class="gpick">${dif('easy','Easy','Plays almost at random. Good for learning.')}${dif('normal','Normal','Makes solid plays, but misses tricks.')}${dif('hard','Hard','Thinks ahead about your next attack.')}${dif('expert','Expert','Plans its whole turn before it moves.')}</div>
  <div class="gtog">Their deck:<select id="gthem" class="gsel">${them.map(([k,t])=>`<option value="${esc(k)}" ${(opts.them||'')==k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  <div class="gtog"><img src="ox/pigeon1.png" alt="" style="width:48px;height:48px;image-rendering:pixelated" title="Mermus">Hints from Mermus the pigeon:<button class="gbtn ${hintsOn?'on':''}" data-hint="1">On</button><button class="gbtn ${hintsOn?'':'on'}" data-hint="0">Off</button></div>
  <button class="gbtn big" id="gstart">Start the match</button>
