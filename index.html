@@ -22,6 +22,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .tile:hover,.dtab:hover,.ptab:hover{background:linear-gradient(#00000018,#00000050),url(wood3.png) 0 0/192px 96px #5a4228!important}
 .dtab[aria-pressed=true],.ptab.on{background:linear-gradient(#ff7a3a30,#00000050),url(wood3.png) 0 0/192px 96px #6b3a1c!important;box-shadow:inset 0 0 0 1px var(--or),inset 1px 1px 0 #c89a62,0 2px 4px #0007!important}
 .tile .th{background:radial-gradient(#3a2c1ccc,#120c06ee)!important}
+.tabs[data-sec=lore] .tab[data-sec=play],.tabs[data-sec=play] .tab[data-sec=lore]{display:none}
+.ptabs .ptab{white-space:nowrap;padding-left:2px!important;padding-right:2px!important;flex:1 1 0;min-width:0}.ptabs #ptPlay{flex-grow:1.6}
 </style>
 </head>
 <body>
@@ -179,9 +181,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 <aside class="side">
   <div class="panel mm"><div class="vinyl"><button id="mmb" aria-label="Play or pause the Eternea theme"><span class="label"><img src="label.jpg" alt=""></span><span class="hole"></span></button><div class="arm" aria-hidden="true"><span class="base"></span><span class="rod"></span><span class="head"></span></div></div><div class="sticky">psst! click the record for music ♪</div><span class="cap rs" id="mcap">▶ Click the record to play</span><ul class="tunes" id="tunes"></ul><span class="sfxt" id="loopT" role="button" tabindex="0"></span><span class="sfxt" id="sfxT" role="button" tabindex="0"></span></div>
   <div class="panel inv">
-    <div class="ptabs" role="tablist"><button class="ptab on" id="ptChap" role="tab" aria-selected="true">Chapters</button><button class="ptab" id="ptNews" role="tab" aria-selected="false">News<i class="newdot" id="newdot"></i></button></div>
+    <div class="ptabs" role="tablist"><button class="ptab on" id="ptLore" role="tab" aria-selected="true">Lore</button><button class="ptab" id="ptPlay" role="tab" aria-selected="false">How to Play</button><button class="ptab" id="ptNews" role="tab" aria-selected="false">News<i class="newdot" id="newdot"></i></button></div>
     <div id="chapView">
-    <div class="tabs" id="tabs"></div>
+    <div class="tabs" id="tabs" data-sec="lore"></div>
     <div class="cur"><span class="rs">Reading:</span> <span id="curname" style="color:var(--yel);text-shadow:1px 1px 0 #000"></span></div>
     </div>
     <div id="newsView" hidden><div class="news" id="news"></div></div>
@@ -403,23 +405,23 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261223g"></script>
-<script src="news.js?v=20261223g"></script>
-<script src="game.js?v=20261223g"></script>
+<script src="cards.js?v=20261223h"></script>
+<script src="news.js?v=20261223h"></script>
+<script src="game.js?v=20261223h"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-const I=n=>`<img class="px" src="ic/${n}.png" alt="">`;
+const LOREPG=['cover','legend','hollowed','world'];const I=n=>`<img class="px" src="ic/${n}.png" alt="">`;
 const P=[
-{k:'cover',t:'Cover',ic:'book',w:'ig',tip:'Click Next or press the right arrow key to open the book.',cls:'cover',h:`<div class="bt"><small>~ the ~</small>Book of Eternea</div><img class="lg" src="logo.png" alt="Guardians of Eternea" style="width:258px"><div class="ht" style="font-size:20px">Lore &amp; How to Play</div><div class="row">${['soul','helm','heart','sword','gem','ice'].map(I).join('')}</div><div class="go">▶ Turn the page</div>`},
+{k:'cover',t:'Cover',ic:'book',w:'ig',tip:'Click Next or press the right arrow key to open the book.',cls:'cover',h:`<div class="bt"><small>the</small>Book of Eternea</div><img class="lg" src="logo.png" alt="Guardians of Eternea" style="width:258px"><div class="ht" style="font-size:20px">Lore &amp; How to Play</div><div class="row">${['soul','helm','heart','sword','gem','ice'].map(I).join('')}</div><div class="go">▶ Turn the page</div>`},
 {k:'contents',t:'Contents',ic:'scroll',w:'ig',tip:'Click a chapter here or in the Chapters panel to jump to it.',h:`<h2>${I('scroll')}Contents</h2><ul class="toc" id="toc"></ul>`},
 {k:'legend',t:'The legend',ic:'soul',w:'ig',tip:'This book guards the way to the Stone of Souls.',h:`<h2>${I('soul')}The legend</h2>
 <div style="display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:start"><p style="margin:0">The world gained free will and emotions from the gods, who made the <b>Stone of Souls</b> as a resting place for the dead and guarded access to it with the <b>Book of Eternea</b>.</p><img class="px" src="ic/soul.png" alt="" style="width:92px;height:92px"></div>
 <p style="margin-top:12px">Then a war broke out. Nine elemental <b>Hollowed</b> warriors protected the stone until <b>Cerberus</b> sent his brother and his army to war, killing the Hollowed and claiming the stone and its power over death.</p>
 <div class="note" style="text-align:center;font-style:italic">You are holding the Book of Eternea.</div><i class="stain" style="right:26px;bottom:46px"></i>`},
 {k:'hollowed',t:'The Hollowed',ic:'helm',w:'ig',tip:'There were nine Hollowed, one for each element.',h:`<h2>${I('helm')}The Hollowed</h2>
-<div style="display:flex;justify-content:center;gap:6px;margin:4px 0 14px">${Array(9).fill(I('helm')).join('')}</div>
-<p>The Hollowed are warriors pure of heart who choose to be stripped of all emotion to better the world.</p>
+<div style="display:flex;justify-content:center;gap:6px;margin:4px 0 14px">${['yin','yang','fire','earth','nature','metal','lightning','organism','water'].map(e=>`<img class="px" src="ic/helm_${e}.png" alt="${e} Hollowed" title="${e[0].toUpperCase()+e.slice(1)}">`).join('')}</div>
+<p>The Hollowed are warriors who choose to be stripped of all emotion to better the world.</p>
 <p>Using the <b>Stone of Souls</b> grants them the power of the gods, but at the risk of losing their own soul.</p>`},
 {k:'goal',t:'The goal',ic:'heart',w:'ig',tip:'Creatures have Vigor. Only Guardians have Health.',h:`<h2>${I('heart')}The goal</h2>
 <div class="big"><img class="px" src="ic/heart.png" alt=""><div><b>15</b><span>Health for each Guardian</span></div></div>
@@ -444,7 +446,7 @@ const P=[
 <div class="gu">Guardian<br>15</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
 <span></span><div class="sl b">Ring</div><div class="sl b">Land-<br>scape</div><div class="sl b">Perma</div><div class="who">YOU</div></div>
 <ul style="font-size:15px"><li><b>Up to 3 lanes</b>, one creature in each. You start with only the <b>middle lane</b>.</li><li>Only <b>1 Ring</b> and <b>1 Perma</b> out at once. A new one replaces the old.</li><li>Permas <b>can't be destroyed</b>.</li></ul>`},
-{k:'lanes',t:'Building lanes',ic:'tower',w:'ig',tip:'A 300+ Power hit breaks an empty lane in one go.',h:`<h2>${I('tower')}Building lanes</h2>
+{k:'lanes',t:'Building lanes',ic:'build',w:'ig',tip:'A 300+ Power hit breaks an empty lane in one go.',h:`<h2>${I('tower')}Building lanes</h2>
 <p style="font-size:15px">You start with only your <b>middle lane</b>. Once a turn you can build another one.</p>
 <ul style="font-size:15px"><li>2nd lane: <b>2 Resources</b>. 3rd lane: <b>3 Resources</b>.</li><li>Creatures can only go in lanes you've built. If you face a lane they haven't built, you hit their Guardian.</li></ul>
 <p style="font-size:15px;margin-bottom:4px">If their lane is <b>built but empty</b>, you can attack the lane instead of their Guardian. Lanes take damage by the Guardian chart:</p>
@@ -480,7 +482,7 @@ const P=[
 {k:'keywords',t:'Keywords',ic:'ice',w:'kr',tip:'A creature can’t be Frozen two turns in a row.',h:`<h2>${I('ice')}Keywords</h2><div class="kw">${[['ice','<b>Frost:</b> 50 less Power until the end of its next turn. Doesn’t stack.'],['ice','<b>Freeze:</b> can’t attack on its next turn. Can’t be Frozen two turns in a row.'],['shield','<b>Shield:</b> blocks the next hit completely, then breaks. Only one at a time.'],['skull','<b>Poison:</b> loses 50 Vigor at the start of its owner’s turn.'],['flame','<b>Sacrifice:</b> destroy one of your own creatures to pay for something.']].map(([i,t])=>`<div>${I(i)}<span>${t}</span></div>`).join('')}</div>`},
 {k:'deck',t:'Making a deck',ic:'book',w:'ig',tip:'Max 2 copies of a card, or 1 if it’s half-banned.',h:`<h2>${I('book')}Making a deck</h2><ul class="steps">${[['card','<b>34 to 54</b> cards plus <b>1 Landscape</b>.'],['map','Cards come from your Landscape’s continent. SHARE cards go in anything, and some Rings let you use 2 continents.'],['chest','Up to <b>2 copies</b> of a card, or 1 if it’s half-banned.'],['dice','Use dice or counters for Health, Resources and damage.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
 <div class="note">Starter decks: <b style="color:#b3261e">Ignar</b> (fire, Flare Peaks) and <b style="color:#2a6fa8">Kronesis</b> (ice and sea, Frostfang Peaks).</div><i class="stain" style="left:30px;top:120px;transform:scale(.8)"></i>`},
-{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:22px"><small>~ here ends ~</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Kates Gator</div>`}
+{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:22px"><small>here ends</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Kates Gator</div>`}
 ];
 const N=P.length;
 const ORB={Ignar:'fire',Kronesis:'water',Share:'share'};
@@ -492,7 +494,7 @@ const store=$('store');
 const pages=P.map((p,i)=>{const d=document.createElement('div');d.className='pg '+(p.cls||'');d.innerHTML=p.h+(p.cls?'':`<div class="no">${i}</div>`);d.dataset.i=i;store.appendChild(d);orbify(d,'share');return d});
 const chapters=P.map((p,i)=>[p,i]).filter(([p,i])=>i>0&&i<N-1);
 $('toc').innerHTML=chapters.filter(([p])=>p.k!='contents').map(([p,i])=>`<li><button data-go="${i}">${I(p.ic)}${p.t}<i>${i}</i></button></li>`).join('');
-$('tabs').innerHTML=chapters.map(([p,i])=>`<button class="tab" data-go="${i}" data-t="${p.t}" aria-label="${p.t}">${I(p.ic)}</button>`).join('');
+$('tabs').innerHTML=chapters.map(([p,i])=>`<button class="tab" data-go="${i}" data-t="${p.t}" data-sec="${LOREPG.includes(p.k)?'lore':'play'}" aria-label="${p.t}">${I(p.ic)}</button>`).join('');
 
 const gal=[["troxbaby","Trox-Baby"],["phoenixbaby","Phoenix-Baby"],["cinder","Cinder"],["traptrap","Trap-Trap"],["frusk","Frusk-Spirit"],["sparky","Sparky"],["fruladin","Fruladin"],["rhoneus","Rhoneus"],["forcy","Forcy"],["troxteen","Trox-Teen"],["tunk","Tunk-Sentinel"],["rotan","Rotan"],["katunk","Katunk-Sentinel"],["phoenix","Phoenix-Teen"],["sunring","Sun Ring"],["fury","Ring Of Fury"],["bullet","Flaming Bullet"],["flare","Flare Peaks"],["boiling","Boiling Blood"],["talisman","Inferni Talisman"],["village","Village"],["sss","Sparky Spark Spark"],["sleeping","Sleeping Spark"],["babydrake","Baby Drake"],["meteor","Meteor"],["sky","The Sky Is Falling"],["beetle","Trox Beetle"],["evolved","Evolved Spark"],["sparkified","Sparkified"]];
 document.querySelectorAll('.gal').forEach(g=>{const o=+g.dataset.g*12;g.innerHTML=gal.slice(o,o+12).map(([f,n])=>`<button data-f="${f}" aria-label="${n}"><img src="img/${f}.jpg" alt="${n}" loading="lazy"></button>`).join('')});
@@ -539,7 +541,7 @@ const db=$('db'),dbb=$('dbbody'),C=window.CARDS||[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const typeIcon=c=>c.t=='Creature'?(c.r=='Defender'?'shield':'sword'):c.t=='Ring'?'gem':c.t=='Action'?(c.c=='Kronesis'?'ice':'flame'):c.t=='Perma'?'chest':c.t=='Attachment'?'lock':'coins';
 let F={tab:'All',q:'',type:'',sort:'no'};
-const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Snowfolk Scout": "Uncommon", "Frocrabula": "Common", "Snowfolk Iceguard": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Queen of the Pale": "Rare", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Peaks": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
+const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Snowfolk Scout": "Uncommon", "Frocrabula": "Common", "Snowfolk Iceguard": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Queen of the Pale": "Common", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Peaks": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
 const srch=c=>{const m=/GOE1-(\d{3})/.exec(c.no||'');const r=m&&RARN[m[1]];return (c.n+' '+(c.a||'')+' '+(c.d||'')+' '+(c.f||'')+' '+(c.no||'')+' '+(r?r+' '+(c.no||'')+'-'+r+' '+RARW[r]:'')+' '+(RARK[c.n]||'')).toLowerCase()};
 const order=C.map((c,i)=>i);
 const list=()=>{let r=C.map((c,i)=>({c,i})).filter(({c})=>(F.tab=='All'||c.c==F.tab)&&(!F.type||c.t==F.type)&&(!F.q||srch(c).includes(F.q)));
@@ -647,7 +649,7 @@ const after=()=>{const i=mob?cur:pagesOf(spreadOf(cur))[1]??0;const p=P[mob?cur:
  $('prev').disabled=cur==0;$('next').disabled=mob?cur>=N-1:spreadOf(cur)>=spreadOf(N-1);
  $('pno').textContent=cur==0?'Cover':shown.map(x=>x).join(' – ');
  const key=P[shown[shown.length-1]];const lead=P[shown[0]];
- $('curname').textContent=lead.t;
+ $('curname').textContent=lead.t;window.secSync&&secSync(lead.k);
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',shown.includes(+t.dataset.go)));
  setWorld(shown.some(x=>P[x].w=='kr')?'kr':'ig');setCrit(crit[lead.k]||crit.cover);
  shown.forEach(x=>{say(`You turn to <b>${P[x].t}</b>.`,'g');say(`Tip: ${P[x].tip}`,'t')});
@@ -660,6 +662,7 @@ const turn=(dir)=>{if(flipping)return;
    if(dir>0){f.appendChild(pages[cur]);place(sR,ni)}else{f.appendChild(pages[ni]);leaf.style.transform='rotateY(-180deg)'}
    leaf.append(f,bk);book.appendChild(leaf);leaf.getBoundingClientRect();
    leaf.style.transform=dir>0?'rotateY(-180deg)':'rotateY(0deg)';
+   setTimeout(()=>{(dir>0?f:bk).style.visibility='hidden'},440);
    setTimeout(()=>{cur=ni;leaf.remove();render();flipping=false},880);return}
  const s=spreadOf(cur),ns=s+dir;if(ns<0||ns>spreadOf(N-1))return;flipping=true;
  const [cl,cr]=pagesOf(s);const [nl,nr]=pagesOf(ns);
@@ -671,6 +674,7 @@ const turn=(dir)=>{if(flipping)return;
  else{leaf.style.left='0';leaf.style.transformOrigin='right center';front.classList.add('l');back.classList.add('r');
    front.appendChild(pages[cl]);back.appendChild(pages[nr]);place(sL,nl);
    leaf.append(front,back);book.appendChild(leaf);leaf.getBoundingClientRect();leaf.style.transform='rotateY(180deg)'}
+ back.style.visibility='hidden';setTimeout(()=>{front.style.visibility='hidden';back.style.visibility=''},440);
  setTimeout(()=>{cur=dir>0?(nr??nl):(nl??nr);leaf.remove();render();flipping=false},880)};
 const go=i=>{if(flipping||i==null)return;if(!mob&&spreadOf(i)==spreadOf(cur)&&cur!=0&&i!=0)return;
  if(Math.abs(spreadOf(i)-spreadOf(cur))==1&&!mob){turn(spreadOf(i)>spreadOf(cur)?1:-1);return}
@@ -702,14 +706,14 @@ window.SFX=SFX;
  nv.innerHTML=N.map((n,i)=>`<article><time>${n.date}</time><h3>${n.title}${i==0?'<span class="newtag">new!</span>':''}</h3><p>${n.text}</p></article>`).join('')+'<div class="sig">~ Kates Gator</div>';
  let seen='';try{seen=localStorage.getItem('goe-news')||''}catch(e){}
  const latest=N[0]?N[0].title:'';$('newdot').hidden=!latest||seen==latest;
- const show=k=>{const news=k=='news';$('chapView').hidden=news;$('newsView').hidden=!news;
-  $('ptChap').classList.toggle('on',!news);$('ptNews').classList.toggle('on',news);$('ptChap').setAttribute('aria-selected',!news);$('ptNews').setAttribute('aria-selected',news);
+ const show=k=>{const news=k=='news';$('chapView').hidden=news;$('newsView').hidden=!news;if(!news)$('tabs').dataset.sec=k;
+  [['ptLore','lore'],['ptPlay','play'],['ptNews','news']].forEach(([id,v])=>{$(id).classList.toggle('on',k==v);$(id).setAttribute('aria-selected',k==v)});
   if(news){$('newdot').hidden=true;try{localStorage.setItem('goe-news',latest)}catch(e){}}};
- $('ptChap').onclick=()=>{SFX('tab');show('chap')};$('ptNews').onclick=()=>{SFX('tab');show('news');say('You check the <b>News</b>.','g')};}
+ $('ptLore').onclick=()=>{SFX('tab');show('lore')};$('ptPlay').onclick=()=>{SFX('tab');show('play')};window.secSync=k=>{if($('chapView').hidden)return;const v=LOREPG.includes(k)?'lore':'play';if($('tabs').dataset.sec!=v)show(v)};$('ptNews').onclick=()=>{SFX('tab');show('news');say('You check the <b>News</b>.','g')};}
 $('gmOpen').onclick=()=>{window.openMatch&&window.openMatch();say('You sit down to <b>play a match</b>.','g')};
 const sfxL=()=>{$('sfxT').textContent='Sound effects: '+(sfxOn?'On':'Off')};sfxL();
 $('sfxT').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('goe-sfx',sfxOn?'on':'off')}catch(e){}sfxL();if(sfxOn)SFX('tab')};
-const TUNES=[['m_book3.mp3','The Book of Eternea','2:44'],['m_stones.mp3','Under the Old Stones','1:35'],['m_flare.mp3','Flare Peaks','1:46'],['m_frost.mp3','Frostfang Tide','1:04'],['m_hearth.mp3','The Village Hearth','0:55'],['m_gym.mp3','Gymnopédie No. 1 (Satie)','1:42']];
+const TUNES=[['m_book3.mp3','The Book of Eternea','2:44'],['m_stones.mp3','Under the Old Stones','1:35'],['m_flare.mp3','Flare Peaks','1:46'],['m_frost.mp3','Frostfang Tide','1:04'],['m_hearth.mp3','The Village Hearth','0:55'],['m_gym4.mp3','Gymnopédie No. 1 (Satie)','3:29']];
 let ti=0,on=false,actx=null,mcur=null,nxtTimer=null,pausedAt=0,pausedT=-1,loadTok=0;const VOL=.55,FADE=5;const BUF={},LOADING={};
 const ensure=()=>{if(!actx){try{sfxInit();actx=sctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){actx=null}}if(actx&&actx.state!='running')try{actx.resume()}catch(e){}return actx};
 const loadT=i=>{if(BUF[i])return Promise.resolve(BUF[i]);if(LOADING[i])return LOADING[i];

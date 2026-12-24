@@ -48,7 +48,7 @@ window.CARDS = [
 {n:"Frost Narwhal",c:"Kronesis",t:"Creature",r:"Attacker",s:4,p:280,v:220,x:1,a:"Ice Breaker",d:"When played, deal 50 to every Frosted enemy creature.",st:"Draft"},
 {n:"Kronch Chomp",c:"Kronesis",t:"Creature",r:"Attacker",s:4,p:250,v:250,x:1,a:"Chomp",d:"When an enemy creature attacks one of your other creatures, Kronch deals 50 to the attacker first.",art:"kronch",st:"Art done"},
 {n:"Pale Kraken",c:"Kronesis",t:"Creature",r:"Defender",s:4,p:200,v:350,x:1,a:"Thorns",d:"When an enemy attacks it, deal 50 to the attacker. Your other Pale creatures get +50 Vigor.",st:"Art done",art:"kraken"},
-{n:"Queen of the Pale",c:"Kronesis",t:"Creature",r:"Attacker",s:5,p:250,v:250,x:1,a:"Royal Brood",d:"Your other Pale creatures get +50 Power. When one of them is destroyed, Queen of the Pale gets +50 Power (max +150).",st:"Art done",art:"queen"},
+{n:"Queen of the Pale",no:"GOE1-058",c:"Kronesis",t:"Creature",r:"Attacker",s:6,p:250,v:250,x:1,a:"Royal Brood",d:"Your other Pale creatures get +50 Power. When one of them is destroyed, Queen of the Pale gets +50 Power (max +150).",st:"Art done",img:"queen",art:"queen"},
 {n:"Mermada",c:"Kronesis",t:"Creature",r:"Defender",s:4,p:150,v:300,x:1,a:"Siren Song",d:"Enemy creatures that attack must attack Mermada, from any lane. Every creature that attacks her gets Frosted.",art:"mermada",st:"Drawn"},
 {n:"Frosthold Warden",c:"Kronesis",t:"Creature",r:"Attacker",s:5,p:300,v:350,x:1,a:"Lord of the City",d:"Your Snowfolk get +50 Power and +50 Vigor.",st:"Draft"},
 {n:"Permafrost - Sentinel",c:"Kronesis",t:"Creature",r:"Defender",s:5,p:100,v:350,x:1,a:"Eternal Watch",d:"At the start of your turn, if you have a Village, Frost an enemy creature.",st:"Draft"},
