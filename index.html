@@ -407,9 +407,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261223d"></script>
-<script src="news.js?v=20261223d"></script>
-<script src="game.js?v=20261223d"></script>
+<script src="cards.js?v=20261223e"></script>
+<script src="news.js?v=20261223e"></script>
+<script src="game.js?v=20261223e"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -543,7 +543,7 @@ const db=$('db'),dbb=$('dbbody'),C=window.CARDS||[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const typeIcon=c=>c.t=='Creature'?(c.r=='Defender'?'shield':'sword'):c.t=='Ring'?'gem':c.t=='Action'?(c.c=='Kronesis'?'ice':'flame'):c.t=='Perma'?'chest':c.t=='Attachment'?'lock':'coins';
 let F={tab:'All',q:'',type:'',sort:'no'};
-const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Snowfolk Scout": "Uncommon", "Frocrabula": "Common", "Snowfolk Iceguard": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Peaks": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
+const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Snowfolk Scout": "Uncommon", "Frocrabula": "Common", "Snowfolk Iceguard": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Queen of the Pale": "Rare", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Peaks": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
 const srch=c=>{const m=/GOE1-(\d{3})/.exec(c.no||'');const r=m&&RARN[m[1]];return (c.n+' '+(c.a||'')+' '+(c.d||'')+' '+(c.f||'')+' '+(c.no||'')+' '+(r?r+' '+(c.no||'')+'-'+r+' '+RARW[r]:'')+' '+(RARK[c.n]||'')).toLowerCase()};
 const order=C.map((c,i)=>i);
 const list=()=>{let r=C.map((c,i)=>({c,i})).filter(({c})=>(F.tab=='All'||c.c==F.tab)&&(!F.type||c.t==F.type)&&(!F.q||srch(c).includes(F.q)));

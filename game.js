@@ -6,13 +6,13 @@ const G={};
 const KIND={Creature:'C',Action:'A',Ring:'R',Perma:'P',Attachment:'T',Landscape:'L'};
 const SPARKS=['Sparky','Sleeping Spark','Evolved Spark'];
 function tagsFor(n){const t=[];if(/Trox/.test(n))t.push('trox');if(/Phoenix/.test(n))t.push('phoenix');if(SPARKS.includes(n))t.push('spark');
- if(/Sentinel/.test(n))t.push('sentinel');if(/^Pale /.test(n))t.push('pale');if(/^Snowfolk/.test(n))t.push('snow');return t}
+ if(/Sentinel/.test(n))t.push('sentinel');if(/^Pale /.test(n)||n=='Queen of the Pale')t.push('pale');if(/^Snowfolk/.test(n))t.push('snow');return t}
 let DEF={};
 function defs(){if(Object.keys(DEF).length)return DEF;(window.CARDS||[]).forEach(c=>{DEF[c.n]={name:c.n,kind:KIND[c.t]||'A',cont:c.c,stars:c.s||0,role:c.r||'',pw:c.p==null?(c.t=='Creature'?50:0):c.p,vg:c.v||0,
  tags:tagsFor(c.n),text:c.d||'',abil:c.a||'',img:c.img||'',art:c.art||'',type:c.t}});return DEF}
 const DECKS={
  Ignar:{land:'Flare Peaks',list:[['Trox-Baby',2],['Phoenix-Baby',1],['Cinder',1],['Trap-Trap',1],['Frusk-Spirit',1],['Sparky',1],['Fruladin',2],['Rhoneus',2],['Forcy',1],['Trox-Teen',1],['Tunk - Sentinel',1],['Rotan',1],['Katunk - Sentinel',1],['Phoenix - Teen',1],['Sun Ring',1],['Ring Of Fury',2],['Flaming Bullet',1],['Boiling Blood',1],['Inferni Talisman',1],['Village 1/3',1],['Sparky Spark Spark',1],['Sleeping Spark',1],['Bellowdrake - Smith',1],['Baby Drake',1],['Meteor',1],['The Sky Is Falling',1],['Trox Beetle',2],['Evolved Spark',1],['Sparkified',1]]},
- Kronesis:{land:'Frostfang Peaks',list:[['Icyscrub',1],['Pale Shrimp',1],['Pale Jellyfish',1],['Pale Unicuda',2],['Pale Mimic',1],['Snowfolk Scout',2],['Frocrabula',2],['Snowfolk Iceguard',1],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',1],['Kronch Chomp',1],['Pale Kraken',1],['Mermada',1],['Frosthold Warden',1],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',1],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1]]}
+ Kronesis:{land:'Frostfang Peaks',list:[['Icyscrub',1],['Pale Shrimp',1],['Pale Jellyfish',1],['Pale Unicuda',2],['Pale Mimic',1],['Snowfolk Scout',1],['Frocrabula',2],['Snowfolk Iceguard',1],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',1],['Kronch Chomp',1],['Pale Kraken',1],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',1],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',1],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1]]}
 };
 const short=n=>n.replace(' - Sentinel','').replace(' - Teen','-Teen').replace(' - Smith','').replace(' 1/3','').replace('The Sky Is Falling','Sky Is Falling');
 G.short=short;
@@ -66,6 +66,7 @@ function pow(S,i,c,t,att){const pl=S.p[i],o=S.p[opp(i)],L=laneOf(S,i,c);let p=c.
   if(r=='Ring of Rime'&&att&&c.role=='Attacker'&&t&&iced(S,t))p+=50}
  if(c.name=='Unicuda'&&att&&t&&iced(S,t))p+=50;
  if(has(c,'Pale Unicuda'))p+=50*pl.lanes.filter(x=>x&&x.id!=c.id&&x.tags.includes('pale')).length;
+  if(c.tags.includes('pale')&&pl.lanes.some(x=>x&&x.id!=c.id&&has(x,'Queen of the Pale')))p+=50;if(has(c,'Queen of the Pale'))p+=c.qb||0;
  if(c.tags.includes('pale')&&c.name!='Pale Shrimp'&&pl.shrimpT==pl.T&&S.act==i)p+=50;
  if(pl.perma&&pl.perma.name=='Sparkified'&&pl.perma.tgt==c.id)p+=50;
  if(c.talisman)p+=50;
@@ -103,6 +104,7 @@ function place(S,i,card,lane){const pl=S.p[i];const c=card;c.dmg=0;c.bpw=0;c.bvg
  pl.lanes[lane]=c;if(pl.land=='Frostfang Peaks'&&!pl.firstC){c.bvg+=50;log(S,'Frostfang Peaks: '+short(c.name)+' gets +50 Vigor.','b')}pl.firstC=true;ev(S,{k:'place',id:c.id});return c}
 function destroy(S,i,c,o){o=o||{};const pl=S.p[i],L=laneOf(S,i,c);if(L<0)return;pl.lanes[L]=null;pl.disc.push(c);
  ev(S,{k:'die',id:c.id,i,lane:L});
+  if(c.tags.includes('pale'))pl.lanes.forEach(x=>{if(x&&has(x,'Queen of the Pale')&&(x.qb||0)<150){x.qb=(x.qb||0)+50;log(S,'Royal Brood! '+short(x.name)+' gets +50 Power.','b')}});
  if(!o.quiet)log(S,short(c.name)+(o.sac?' is sacrificed.':' is destroyed.'),o.sac?'g':'r');
  if(!o.sac&&!o.noHp&&c.role=='Attacker'&&c.stars>=3){pl.hp-=1;log(S,(i==0?'Your':'Their')+' Guardian loses 1 Health (a 3★+ Attacker fell).','r');ev(S,{k:'face',i,amt:1})}
  if(pl.perma&&pl.perma.name=='Sparkified'&&pl.perma.tgt==c.id)pl.perma.tgt=null;
