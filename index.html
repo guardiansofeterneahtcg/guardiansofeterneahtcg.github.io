@@ -713,7 +713,7 @@ window.SFX=SFX;
 $('gmOpen').onclick=()=>{window.openMatch&&window.openMatch();say('You sit down to <b>play a match</b>.','g')};
 const sfxL=()=>{$('sfxT').textContent='Sound effects: '+(sfxOn?'On':'Off')};sfxL();
 $('sfxT').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('goe-sfx',sfxOn?'on':'off')}catch(e){}sfxL();if(sfxOn)SFX('tab')};
-const TUNES=[['m_book3.mp3','The Book of Eternea','2:44'],['m_stones.mp3','Under the Old Stones','1:35'],['m_flare.mp3','Flare Peaks','1:46'],['m_frost.mp3','Frostfang Tide','1:04'],['m_hearth.mp3','The Village Hearth','0:55'],['m_gym4.mp3','Gymnopédie No. 1 (Satie)','3:29']];
+const TUNES=[['m_book3.mp3','The Book of Eternea','2:44'],['m_stones.mp3','Under the Old Stones','1:35'],['m_flare.mp3','Flare Peaks','1:46'],['m_frost.mp3','Frostfang Tide','1:04'],['m_hearth.mp3','The Village Hearth','0:55'],['m_gym5.mp3','Gymnopédie No. 1 (Satie)','3:29']];
 let ti=0,on=false,actx=null,mcur=null,nxtTimer=null,pausedAt=0,pausedT=-1,loadTok=0;const VOL=.55,FADE=5;const BUF={},LOADING={};
 const ensure=()=>{if(!actx){try{sfxInit();actx=sctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){actx=null}}if(actx&&actx.state!='running')try{actx.resume()}catch(e){}return actx};
 const loadT=i=>{if(BUF[i])return Promise.resolve(BUF[i]);if(LOADING[i])return LOADING[i];
