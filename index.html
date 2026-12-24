@@ -26,14 +26,16 @@ button{font:inherit;cursor:pointer;color:inherit}
 .ptabs .ptab{white-space:nowrap;padding-left:2px!important;padding-right:2px!important;flex:1 1 0;min-width:0;overflow:hidden}.ptabs #ptPlay{flex-grow:2;font-size:.82em!important;letter-spacing:-.2px}
 .ldc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 6px}.ldc div{border:2px solid #6b4a2c;border-radius:3px;background:#ffffff40;text-align:center;font-size:12.5px;color:var(--soft);padding:5px 2px}.ldc b{display:block;font-size:19px;color:#7a1d0c}
 .cur[hidden]{display:none!important}
-.crate{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:2px;background:linear-gradient(#ffffff18,#0003),url(wood3.png) #5b3a20;background-size:auto,192px;border:2px solid var(--edge);cursor:pointer;z-index:3}
+.crate{position:relative;margin:0;flex:none;width:48px;height:48px;padding:2px;background:linear-gradient(#ffffff18,#0003),url(wood3.png) #5b3a20;background-size:auto,192px;border:2px solid var(--edge);cursor:pointer;z-index:3}
 .crate img{width:36px;height:36px;image-rendering:pixelated}.crate:hover{filter:brightness(1.2)}
-.cratebox{position:absolute;top:56px;right:8px;z-index:5;background:#2a231b;border:2px solid var(--edge);box-shadow:3px 3px 0 #0008;padding:5px;display:flex;flex-direction:column;gap:4px;min-width:170px}
+.cratebox{position:absolute;bottom:62px;right:8px;z-index:5;background:#2a231b;border:2px solid var(--edge);box-shadow:3px 3px 0 #0008;padding:5px;display:flex;flex-direction:column;gap:4px;min-width:170px}
 .cratebox[hidden]{display:none}
 .cratebox button{display:flex;align-items:center;gap:8px;background:#3a3026;border:1px solid #000;color:#ffd27a;font:700 14px Cinzel,serif;text-align:left;padding:4px 6px;cursor:pointer}
 .cratebox button img{width:26px;height:26px;border-radius:50%;border:3px solid #111}.cratebox button small{margin-left:auto;color:#b9a888;font:12px Alegreya Sans,sans-serif}
 .cratebox button.on{outline:2px solid var(--yel)}.cratebox button:hover{background:#4a3e30}
 #tunes li.mcred{font-size:11px;color:#8a7a62;cursor:default;list-style:none}
+.side .mm .mrow{grid-column:2}
+.mrow{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;box-sizing:border-box}.mtog{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.mtog .sfxt{margin:0!important;text-align:left}
 </style>
 </head>
 <body>
@@ -189,7 +191,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .inv .cur{margin-top:8px;padding:6px 8px;background:#2a231b;border:1px solid var(--edge);font-size:14px}
 </style>
 <aside class="side">
-  <div class="panel mm"><div class="vinyl"><button id="mmb" aria-label="Play or pause the Eternea theme"><span class="label"><img src="label.jpg" alt=""></span><span class="hole"></span></button><div class="arm" aria-hidden="true"><span class="base"></span><span class="rod"></span><span class="head"></span></div></div><div class="sticky">psst! click the record for music ♪</div><span class="cap rs" id="mcap">▶ Click the record to play</span><button class="crate" id="crate" aria-label="Record crate: pick a volume"><img src="ic/crate.png" alt=""></button><div class="cratebox" id="cratebox" hidden></div><ul class="tunes" id="tunes"></ul><span class="sfxt" id="loopT" role="button" tabindex="0"></span><span class="sfxt" id="sfxT" role="button" tabindex="0"></span></div>
+  <div class="panel mm"><div class="vinyl"><button id="mmb" aria-label="Play or pause the Eternea theme"><span class="label"><img src="label.jpg" alt=""></span><span class="hole"></span></button><div class="arm" aria-hidden="true"><span class="base"></span><span class="rod"></span><span class="head"></span></div></div><div class="sticky">psst! click the record for music ♪</div><span class="cap rs" id="mcap">▶ Click the record to play</span><ul class="tunes" id="tunes"></ul><div class="mrow"><div class="mtog"><span class="sfxt" id="loopT" role="button" tabindex="0"></span><span class="sfxt" id="sfxT" role="button" tabindex="0"></span></div><button class="crate" id="crate" aria-label="Record crate: pick a volume"><img src="ic/crate.png" alt=""></button></div><div class="cratebox" id="cratebox" hidden></div></div>
   <div class="panel inv">
     <div class="ptabs" role="tablist"><button class="ptab on" id="ptLore" role="tab" aria-selected="true">Lore</button><button class="ptab" id="ptPlay" role="tab" aria-selected="false">How to Play</button><button class="ptab" id="ptNews" role="tab" aria-selected="false">News<i class="newdot" id="newdot"></i></button></div>
     <div id="chapView">
