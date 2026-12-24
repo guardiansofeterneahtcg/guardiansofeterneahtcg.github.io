@@ -332,7 +332,7 @@ const css=`
 #gm{position:fixed;inset:0;z-index:36;background:#000b;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .25s steps(3)}
 #gm.on{opacity:1;pointer-events:auto}
 #gm.on .gwin{transform:none}
-#gm .gwin{width:min(1180px,98vw);height:min(820px,96vh)}
+#gm .gwin{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 .gbody{flex:1;min-height:0;display:flex;background:#2b241c;border:2px solid var(--edge);box-shadow:inset 0 0 0 1px #4f4535;overflow:hidden}
 .gsetup{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
 .gsetup h3{margin:0;font:700 18px Cinzel,serif}
@@ -499,9 +499,9 @@ function build(){if($('gm'))return;const st=document.createElement('style');st.t
  const d=document.createElement('div');d.id='gm';d.setAttribute('aria-hidden','true');
  d.innerHTML=`<div class="panel win gwin" role="dialog" aria-label="Play a Match"><div class="wtop"><img class="px" src="ox/ic_sword.png" alt="" style="width:40px;height:40px"><h2 class="rs" id="gtitle">Play a Match</h2><button class="gbtn" id="gnew" style="display:none">New match</button><button class="x" id="gx" aria-label="Close">✕</button></div><div class="gbody" id="gbody"></div></div>`;
  document.body.appendChild(d);
- $('gx').onclick=close;$('gnew').onclick=()=>{if(!S||rp||S.phase=='over')setupScreen();else ask('Leave this match and start a new one?','Leave match',setupScreen)};
- d.addEventListener('click',e=>{if(e.target===d)close()});
- addEventListener('keydown',e=>{if(e.key=='Escape'&&d.classList.contains('on'))close();
+ const live=()=>S&&!rp&&S.phase!='over'&&S.phase!=null;const tryClose=()=>{if(live())ask('Leave this match? You will lose your progress.','Leave match',close);else close()};$('gx').onclick=tryClose;addEventListener('beforeunload',e=>{if(d.classList.contains('on')&&live()){e.preventDefault();e.returnValue=''}});$('gnew').onclick=()=>{if(!S||rp||S.phase=='over')setupScreen();else ask('Leave this match and start a new one?','Leave match',setupScreen)};
+ 
+ addEventListener('keydown',e=>{if(e.key=='Escape'&&d.classList.contains('on')&&!$('gask'))tryClose();
   if(rp&&d.classList.contains('on')){if(e.key=='ArrowRight'){e.preventDefault();rpGo(rp.k+1,true)}else if(e.key=='ArrowLeft'){e.preventDefault();rpGo(rp.k-1)}else if(e.key==' '){e.preventDefault();rpPlay()}}})}
 // in-page yes/no box (browser pop-ups are blocked inside some pages)
 function ask(msg,yes,cb){const w=document.querySelector('#gm .gwin');const old=$('gask');if(old)old.remove();
