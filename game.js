@@ -538,16 +538,24 @@ function dkOk(d){const n=dkCount(d);return n>=34&&n<=54}
 function regDecks(){myDecks().forEach(d=>{G.DECKS[dkKey(d)]={land:d.land,list:d.list,name:d.name}})}
 function dname(k){if(G.DECKS[k]&&G.DECKS[k].name)return G.DECKS[k].name;const d=myDecks().find(x=>dkKey(x)==k);return d?d.name:k}
 function dkArt(d){const D=G.defs();for(const[n]of d.list){const x=D[n];if(x&&x.type=='Creature'&&x.art)return 'dbcut/'+x.art+'.png'}return STARTER[dkCont(d)][0]}
+function randDeck(){const D=G.defs(),R=a=>a[Math.floor(Math.random()*a.length)];const lands=Object.values(D).filter(x=>x.type=='Landscape'&&STARTER[x.cont]);const land=R(lands),P=pool(land.cont).slice().sort(()=>Math.random()-.5),L={},n=()=>Object.values(L).reduce((a,b)=>a+b,0),add=(c,k)=>{L[c.name]=Math.min(2,(L[c.name]||0)+k)};
+ const cr=P.filter(c=>c.type=='Creature'),ot=P.filter(c=>c.type!='Creature');
+ cr.filter(c=>c.stars<=1).forEach(c=>{if(n()<9)add(c,2)});
+ for(let i=0;i<200&&Object.entries(L).filter(([k])=>D[k].type=='Creature').reduce((a,b)=>a+b[1],0)<24;i++){const c=R(cr);if(Math.random()<1.4/(c.stars||1))add(c,1)}
+ for(let i=0;i<200&&n()<40;i++)add(R(ot.length?ot:P),1);
+ for(let i=0;i<300&&n()<34;i++)add(R(P),1);
+ G.DECKS['Random deck']={land:land.name,list:Object.entries(L),name:'Random '+land.cont+' deck'};return 'Random deck'}
+function botDeck(){const t=opts.them;if(t=='rstart')return Math.random()<.5?'Ignar':'Kronesis';if(t=='rdeck')return randDeck();return t||autoThem()}
 function autoThem(){const k=opts.you;const c=STARTER[k]?k:dkCont(myDecks().find(x=>dkKey(x)==k)||{land:'Flare Peaks'});return c=='Ignar'?'Kronesis':'Ignar'}
 const HELMS=['','yin','yang','fire','earth','nature','metal','lightning','organism','water'];function helmSrc(h){return HELMS.includes(h)&&h?'ic/helm_'+h+'.png':'ox/ic_helm.png'}
 function prof(){return{name:String(store.get('goe-name','')||'').slice(0,16),helm:String(store.get('goe-helm','')||'')}}
 function who(i){if(i==0){const p=prof();return{name:p.name||'You',helm:p.helm}}if(S&&S.online){const n=S.guest?S.hname:S.gname,h=S.guest?S.hhelm:S.ghelm;return{name:n||'Opponent',helm:h||''}}return{name:'Opponent',helm:''}}
 function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('gnew').style.display='none';$('gtitle').textContent='Play a Match';
  const D=myDecks();if(!STARTER[opts.you]&&!D.some(d=>dkKey(d)==opts.you))opts.you='Ignar';
- if(opts.them&&!STARTER[opts.them]&&!D.some(d=>dkKey(d)==opts.them))opts.them=null;
+ if(opts.them&&!STARTER[opts.them]&&opts.them!='rstart'&&opts.them!='rdeck'&&!D.some(d=>dkKey(d)==opts.them))opts.them=null;
  const deckOpt=(k,img,t,desc,ok)=>`<button class="gopt ${opts.you==k?'on':''}" data-deck="${k}" ${ok===false?'disabled title="Needs 34 to 54 cards"':''}><img src="${img}" alt="">${esc(t)}<small>${desc}</small></button>`;
  const dif=(k,t,desc)=>`<button class="gopt ${opts.diff==k?'on':''}" data-diff="${k}">${t}<small>${desc}</small></button>`;
- const them=[['','Other starter'],['Ignar','Ignar starter'],['Kronesis','Kronesis starter']].concat(D.filter(dkOk).map(d=>[dkKey(d),d.name]));
+ const them=[['','Other starter'],['Ignar','Ignar starter'],['Kronesis','Kronesis starter'],['rstart','Random starter'],['rdeck','Random deck']].concat(D.filter(dkOk).map(d=>[dkKey(d),d.name]));
  const cur=D.find(d=>dkKey(d)==opts.you);
  $('gbody').innerHTML=`<div class="gsetup">
  <h3 class="rs">Your Guardian</h3>
@@ -619,7 +627,7 @@ function drawBuilder(){const D=G.defs(),cont=dkCont(bd),n=dkCount(bd);
 function setHints(v){hintsOn=v;store.set('goe-hints',v);sfx('tab')}
 function replayList(){const L=store.get('goe-replays',[]);if(!L.length)return '';
  return `<h3 class="rs">Your last matches</h3><div class="grps">${L.map((r,k)=>`<div class="grpi"><span>${esc(r.you)} vs ${esc(r.them)} · ${esc(r.diff[0].toUpperCase()+r.diff.slice(1))} · <i class="${r.res==0?'w':r.res==1?'l':''}">${r.res==0?'Won':r.res==1?'Lost':'Draw'}</i><br><small style="color:#b9a888">${esc(new Date(r.when).toLocaleDateString(undefined,{month:'short',day:'numeric'}))} · ${r.acts.length} moves</small></span><button class="gbtn" data-rp="${k}">Watch replay</button></div>`).join('')}</div>`}
-function start(){pigClear();pig.turn=-1;pig.since=99;pig.n=0;rpStop();rp=null;regDecks();const seed=((Math.random()*4e9)>>>0)||7;const them=opts.them||autoThem();const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};S=G.newGame(Object.assign({you:opts.you,them,diff:opts.diff,seed},MO));S.human=1;rec={v:2,mo:MO,rg:S.rg,mode:'build',when:Date.now(),you:dname(opts.you),them:dname(them),yk:opts.you,tk:them,decks:{[opts.you]:G.DECKS[opts.you],[them]:G.DECKS[them]},diff:opts.diff,seed,acts:[]};seen.log=0;sel=null;mode=null;$('gnew').style.display='';
+function start(){pigClear();pig.turn=-1;pig.since=99;pig.n=0;rpStop();rp=null;regDecks();const seed=((Math.random()*4e9)>>>0)||7;const them=botDeck();const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};S=G.newGame(Object.assign({you:opts.you,them,diff:opts.diff,seed},MO));S.human=1;rec={v:2,mo:MO,rg:S.rg,mode:'build',when:Date.now(),you:dname(opts.you),them:dname(them),yk:opts.you,tk:them,decks:{[opts.you]:G.DECKS[opts.you],[them]:G.DECKS[them]},diff:opts.diff,seed,acts:[]};seen.log=0;sel=null;mode=null;$('gnew').style.display='';
  $('gtitle').textContent=`${rec.you} vs ${rec.them} · ${opts.diff[0].toUpperCase()+opts.diff.slice(1)}`;
  board();sfx('open');render()}
 function board(){$('gbody').innerHTML=`<div class="gmain" id="gmain"></div><div class="gside"><div class="ginfo" id="ginfo"></div><div class="gflags" id="gflags"></div><div class="gctl" id="gctl"></div><div class="glog" id="glog"></div></div>`}
