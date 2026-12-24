@@ -27,7 +27,7 @@ function mkPlayer(S,deckName,name){const D=defs(),dk=DECKS[deckName],deck=[];
   plays:0,sold:false,moved:false,attacked:false,flare:false,ff:false,kindle:false,firstC:false,rotan:-1,shrimpT:-1}}
 G.newGame=function(o){const S={nocatch:!!o.nocatch,reshuf:!!o.reshuf,sd:o.sd||0,chartL:!!o.chartL,big:o.big,hits:!!o.hits,lk2:o.lk2||0,ovf:!!o.ovf,gl:!!o.gl,lk:o.lk||3,lhp:o.lhp||300,mode:o.mode||'',rg:o.rg||3,seed:(o.seed>>>0)||((Math.random()*4e9)>>>0),uid:0,p:[],log:[],ev:[],phase:'setup',diff:o.diff||'normal',turnNo:0,winner:null};
  const you=o.you||'Ignar',them=o.them||(you=='Ignar'?'Kronesis':'Ignar');
- S.p=[mkPlayer(S,you,'You'),mkPlayer(S,them,'Opponent')];
+ S.p=[mkPlayer(S,you,'You'),mkPlayer(S,them,'Opponent')];if(o.diff=='expert'){S.boss=1;S.p[1].hp=S.p[1].mhp=20}
  S.p.forEach(P=>P.lh=[S.lhp,S.lhp,S.lhp]);S.first=rnd(S)<.5?0:1;S.act=0;if(S.mode=='build'&&o.sv=='two'){const q=S.p[1-S.first];q.open=2;q.lo[0]=true}S.sv=o.sv||'none';
  S.p.forEach(pl=>draw(S,pl,7,true));
  // computer places its free 1-star creatures right away
@@ -134,7 +134,7 @@ function startTurn(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)];pl.T++;S.turnNo++;if
  pl.lanes.forEach(c=>{if(c)c.atk=0});
  let n=1+(!S.nocatch&&o.hp-pl.hp>=3?1:0)+(pl.T==1&&pl.land=='Flare Peaks'?1:0);
  log(S,(i==0?'Your':'Their')+' turn '+pl.T+'. '+(i==0?'You draw ':'They draw ')+n+'.',i==0?'t':'o');
- draw(S,pl,n);pl.res=Math.min(9,pl.res+(S.rg||3));
+ draw(S,pl,n);pl.res=Math.min(9,pl.res+(S.rg||3)+(S.boss===i?1:0));
  if(pl.perma&&pl.perma.name=='Village 1/3'){pl.res=Math.min(9,pl.res+1);log(S,'Village: +1 Resource.','g')}
  if(pl.perma&&pl.perma.name=='Sparkified'&&!pl.lanes.some(x=>x&&x.id==pl.perma.tgt)){const ms=pl.lanes.filter(Boolean).sort((a,b)=>pow(S,i,b)-pow(S,i,a));if(ms.length){const T=ms[0];pl.perma.tgt=T.id;pl.perma.wasSpark=T.tags.includes('spark')&&!T.sparked;if(!T.tags.includes('spark')){T.tags.push('spark');T.sparked=1}log(S,'Sparkified moves to '+short(T.name)+'.','y')}}
  pl.lanes.forEach(c=>{if(!c)return;
@@ -289,8 +289,9 @@ function evalS(S,me,hard){const o=opp(me),P=S.p[me],O=S.p[o];
   // creatures of ours the enemy can kill next turn
   O.lanes.forEach((c,l)=>{if(!c)return;const t=merP?P.lanes.find(x=>x&&x.name=='Mermada'):P.lanes[l];if(t&&pow(S,o,c,t,true)>=remV(S,me,t))v-=cval(S,me,t)*.45})}
  return v}
-function rollTurn(s,who,lim){let n=0;while(s.winner==null&&s.phase!='over'&&s.act==who&&n++<lim){const d=s.diff;s.diff='hard';const a=G.aiNext(s);s.diff=d;G.apply(s,a)}}
-G.aiNext=function(S){const i=S.act,A=G.legal(S),hard=S.diff=='hard'||S.diff=='expert',expert=S.diff=='expert';
+
+function rollTurn(s,who,lim,pol){let n=0;while(s.winner==null&&s.phase!='over'&&s.act==who&&n++<lim){const d=s.diff;s.diff=pol||'hard';const a=G.aiNext(s);s.diff=d;G.apply(s,a)}}
+G.aiNext=function(S){const i=S.act,A=G.legal(S),hard=S.diff=='hard'||S.diff=='expert'||S.diff=='expert1',expert=S.diff=='expert'||S.diff=='expert1',x2=0;
  if(S.mode=='build'){const rz=A.filter(a=>a.raze);if(rz.length){const pl=S.p[i],o=S.p[opp(i)];if((S.razeMode!='rare'&&o.open>=pl.open)||rnd(S)<(S.razeP||.4))return rz[0]}}
  if(S.mode=='build'&&A.some(a=>a.t=='build')){const pl=S.p[i],o=S.p[opp(i)],full=[0,1,2].every(l=>!isOpen(S,i,l)||pl.lanes[l]),hasC=pl.hand.some(c=>c.kind=='C'&&cost(S,i,c)<=pl.res-laneCost(S,i));if(o.open>pl.open||(full&&(hasC||pl.res>=5))||(pl.T>=3&&rnd(S)<.35))return{t:'build'}}
  if(S.phase!='main')return{t:'end'};
@@ -551,7 +552,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  <button class="gopt gnewdk" id="gbuild"><img src="ox/ic_chest.png" alt="">Build a deck<small>Make your own from any cards.</small></button></div>
  ${cur?`<div class="gtog"><button class="gbtn" id="gedit">Edit ${esc(cur.name)}</button><button class="gbtn" id="gdelc">Delete ${esc(cur.name)}</button></div>`:''}
  <h3 class="rs">Choose your opponent</h3>
- <div class="gpick">${dif('easy','Easy','Plays almost at random. Good for learning.')}${dif('normal','Normal','Makes solid plays, but misses tricks.')}${dif('hard','Hard','Thinks ahead about your next attack.')}${dif('expert','Expert','Plans its whole turn before it moves.')}</div>
+ <div class="gpick">${dif('easy','Easy','Plays almost at random. Good for learning.')}${dif('normal','Normal','Makes solid plays, but misses tricks.')}${dif('hard','Hard','Thinks ahead about your next attack.')}${dif('expert','Expert','Plans its whole turn. Starts with 20 Health and gets +1 Resource a turn.')}</div>
  <div class="gtog">Their deck:<select id="gthem" class="gsel">${them.map(([k,t])=>`<option value="${esc(k)}" ${(opts.them||'')==k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  <div class="gtog"><img src="ox/pigeon1.png" alt="" style="width:48px;height:48px;image-rendering:pixelated" title="Mermus">Hints from Mermus the pigeon:<button class="gbtn ${hintsOn?'on':''}" data-hint="1">On</button><button class="gbtn ${hintsOn?'':'on'}" data-hint="0">Off</button></div>
  <button class="gbtn big" id="gstart">Start the match</button>
@@ -630,7 +631,7 @@ function creatureEl(i,c,lane){const p=G.pow(S,i,c),v=G.remV(S,i,c),mv=G.maxV(S,i
  return `<div class="${cls.join(' ')}" data-id="${c.id}">${cardFace(c)}<div class="gfx">${fx.join('')}</div><div class="gbad"><span class="${pc}"><img src="ox/ic_sword.png" alt="">${p}</span><span class="${vc}"><img src="ox/ic_heart.png" alt="">${v}</span></div></div>`}
 function slot(pl,k,label,i){const c=pl[k];return `<div class="gslot ${c?'full':''}" data-slot="${k}" data-side="${i}" title="${c?esc(c.name+': '+(def(c).text||'')):label}">${c?esc(G.short(c.name)):label}</div>`}
 function head(i){const pl=S.p[i],k=ORB[(G.defs()[pl.land]||{}).cont]||'share';const hp=Math.max(0,pl.hp);
- return `<div class="ghead"><div class="gg gface" data-face="${i}"><img src="ox/ic_helm.png" alt="">${i==0?'You':'Opponent'}<span class="ghp"><i style="width:${hp/(15)*100}%"></i><b>${hp} / ${15}</b></span></div>
+ return `<div class="ghead"><div class="gg gface" data-face="${i}"><img src="ox/ic_helm.png" alt="">${i==0?'You':'Opponent'}<span class="ghp"><i style="width:${Math.min(100,hp/(pl.mhp||15)*100)}%"></i><b>${hp} / ${pl.mhp||15}</b></span></div>
  <span class="gst" title="Resources">${orb(k)}${pl.res}/9</span><span class="gst" title="Cards in deck"><img src="ox/ic_chest.png" alt="">${pl.deck.length}</span>${i==1?`<span class="gst" title="Cards in hand"><img src="ic/card.png" alt="">${pl.hand.length}</span>`:''}
  ${slot(pl,'ring','Ring',i)}<div class="gslot full" title="${esc(pl.land+': '+(G.defs()[pl.land]||{}).text)}">${esc(pl.land.replace(' Peaks',''))}</div>${slot(pl,'perma','Perma',i)}</div>`}
 function lanes(i){const pl=S.p[i];return `<div class="glanes">${pl.lanes.map((c,l)=>`<div class="glane" data-lane="${l}" data-side="${i}">${c?creatureEl(i,c,l):(G.isOpen(S,i,l)?(S.mode=='build'?`empty<small class="glh">Lane damage ${'●'.repeat(S.lhp-S.p[i].lh[l])}${'○'.repeat(S.p[i].lh[l])}</small>`:'empty'):'<span class="gclosed">not built</span>')}${!S.need&&S.p[i].focus===l?'<b class="gfoc a">⚔ +100</b>':''}${!S.need&&S.p[i].dfocus===l?'<b class="gfoc d">🛡 +100</b>':''}</div>`).join('')}</div>`}
