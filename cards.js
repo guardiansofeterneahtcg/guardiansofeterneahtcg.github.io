@@ -25,7 +25,7 @@ window.CARDS = [
 {n:"Village 1/3",no:"GOE1-021",c:"Share",t:"Perma",s:2,x:1,d:"At the start of your turn, gain 1 extra Resource.",img:"village"},
 {n:"Sparky Spark Spark",no:"GOE1-022",c:"Ignar",t:"Action",s:1,x:1,d:"Deal 100 to a damaged enemy creature. If it’s destroyed, deal 50 to another damaged enemy creature.",img:"sss"},
 {n:"Sleeping Spark",no:"GOE1-023",c:"Ignar",t:"Creature",r:"Defender",s:1,p:10,v:200,x:1,d:"Sleeping Spark can’t attack until it’s been attacked. The first time it’s attacked and survives, swap its Power and remaining Vigor.",img:"sleeping",art:"sleeping"},
-{n:"Bellowdrake - Smith",no:"GOE1-024",c:"Ignar",t:"Creature",r:"Attacker",s:4,p:200,v:300,x:1,a:"Spark Brighter",d:"When you play Bellowdrake, choose Sentinels or Spark types. While she’s on the field, those creatures get +50 Power and +50 Vigor.",art:"bellowdrake"},
+{n:"Bellowdrake - Smith",no:"GOE1-024",c:"Ignar",t:"Creature",r:"Attacker",s:3,p:200,v:300,x:1,a:"Spark Brighter",d:"When you play Bellowdrake, choose Sentinels or Spark types. While she’s on the field, those creatures get +50 Power and +50 Vigor.",img:"bellowdrake",art:"bellowdrake"},
 {n:"Baby Drake",no:"GOE1-025",c:"Ignar",t:"Creature",r:"Attacker",s:1,p:100,v:100,x:1,f:"Nom Nom Nom.",img:"babydrake",art:"babydrake"},
 {n:"Meteor",no:"GOE1-026",c:"Share",t:"Action",s:2,x:1,d:"Choose one: destroy an enemy Ring, or deal 100 to an enemy creature.",img:"meteor"},
 {n:"The Sky Is Falling",no:"GOE1-027",c:"Share",t:"Action",s:8,x:1,d:"Destroy every creature that’s 4★ or less on both sides. No Guardian loses Health from creatures destroyed this way. (Max 1 per deck)",img:"sky"},
