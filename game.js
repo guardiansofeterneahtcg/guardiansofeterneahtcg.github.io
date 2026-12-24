@@ -545,17 +545,19 @@ function randDeck(){const D=G.defs(),R=a=>a[Math.floor(Math.random()*a.length)];
  for(let i=0;i<200&&n()<40;i++)add(R(ot.length?ot:P),1);
  for(let i=0;i<300&&n()<34;i++)add(R(P),1);
  G.DECKS['Random deck']={land:land.name,list:Object.entries(L),name:'Random '+land.cont+' deck'};return 'Random deck'}
-function botDeck(){const t=opts.them;if(t=='rstart')return Math.random()<.5?'Ignar':'Kronesis';if(t=='rdeck')return randDeck();return t||autoThem()}
+const META={Ignar:[["Trox-Baby",1],["Phoenix-Baby",1],["Cinder",1],["Trap-Trap",1],["Frusk-Spirit",1],["Sparky",1],["Fruladin",2],["Rhoneus",2],["Forcy",1],["Trox-Teen",2],["Tunk - Sentinel",2],["Rotan",2],["Katunk - Sentinel",1],["Phoenix - Teen",1],["Sun Ring",1],["Ring Of Fury",2],["Boiling Blood",1],["Village 1/3",1],["Sparky Spark Spark",2],["Sleeping Spark",1],["Bellowdrake - Smith",1],["Baby Drake",1],["Meteor",1],["The Sky Is Falling",1],["Trox Beetle",2],["Evolved Spark",1],["Sparkified",2]],Kronesis:[["Pale Shrimp",2],["Pale Jellyfish",1],["Pale Unicuda",2],["Pale Mimic",1],["Snowfolk Scout",1],["Frocrabula",2],["Snowfolk Iceguard",1],["Rimewall - Sentinel",1],["Unicuda",2],["Abyssal Angler",1],["Frost Narwhal",1],["Kronch Chomp",1],["Pale Kraken",1],["Mermada",1],["Frosthold Warden",1],["Permafrost - Sentinel",1],["Megathero - Teen",1],["Ice Shard",1],["Thaw",1],["Riptide",1],["Cold Snap",2],["Blizzard",1],["Ring of Rime",2],["Village 1/3",1],["Meteor",2],["The Sky Is Falling",1],["Queen of the Pale",1]]};
+function metaDeck(){const c=Math.random()<.5?'Ignar':'Kronesis';G.DECKS['Meta deck']={land:G.DECKS[c].land,list:META[c].map(x=>x.slice()),name:c+' meta deck'};return 'Meta deck'}
+function botDeck(){let t=opts.them;if(!t)t=opts.diff=='easy'?'rstart':opts.diff=='normal'?'rdeck':'meta';if(t=='rstart')return Math.random()<.5?'Ignar':'Kronesis';if(t=='rdeck')return randDeck();if(t=='meta')return metaDeck();return t}
 function autoThem(){const k=opts.you;const c=STARTER[k]?k:dkCont(myDecks().find(x=>dkKey(x)==k)||{land:'Flare Peaks'});return c=='Ignar'?'Kronesis':'Ignar'}
 const HELMS=['','yin','yang','fire','earth','nature','metal','lightning','organism','water'];function helmSrc(h){return HELMS.includes(h)&&h?'ic/helm_'+h+'.png':'ox/ic_helm.png'}
 function prof(){return{name:String(store.get('goe-name','')||'').slice(0,16),helm:String(store.get('goe-helm','')||'')}}
 function who(i){if(i==0){const p=prof();return{name:p.name||'You',helm:p.helm}}if(S&&S.online){const n=S.guest?S.hname:S.gname,h=S.guest?S.hhelm:S.ghelm;return{name:n||'Opponent',helm:h||''}}return{name:'Opponent',helm:''}}
 function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('gnew').style.display='none';$('gtitle').textContent='Play a Match';
  const D=myDecks();if(!STARTER[opts.you]&&!D.some(d=>dkKey(d)==opts.you))opts.you='Ignar';
- if(opts.them&&!STARTER[opts.them]&&opts.them!='rstart'&&opts.them!='rdeck'&&!D.some(d=>dkKey(d)==opts.them))opts.them=null;
+ if(opts.them&&!STARTER[opts.them]&&!['rstart','rdeck','meta'].includes(opts.them)&&!D.some(d=>dkKey(d)==opts.them))opts.them=null;
  const deckOpt=(k,img,t,desc,ok)=>`<button class="gopt ${opts.you==k?'on':''}" data-deck="${k}" ${ok===false?'disabled title="Needs 34 to 54 cards"':''}><img src="${img}" alt="">${esc(t)}<small>${desc}</small></button>`;
  const dif=(k,t,desc)=>`<button class="gopt ${opts.diff==k?'on':''}" data-diff="${k}">${t}<small>${desc}</small></button>`;
- const them=[['','Other starter'],['Ignar','Ignar starter'],['Kronesis','Kronesis starter'],['rstart','Random starter'],['rdeck','Random deck']].concat(D.filter(dkOk).map(d=>[dkKey(d),d.name]));
+ const them=[['','Picked by difficulty'],['Ignar','Ignar starter'],['Kronesis','Kronesis starter'],['rstart','Random starter'],['rdeck','Random deck'],['meta','Meta deck']].concat(D.filter(dkOk).map(d=>[dkKey(d),d.name]));
  const cur=D.find(d=>dkKey(d)==opts.you);
  $('gbody').innerHTML=`<div class="gsetup">
  <h3 class="rs">Your Guardian</h3>
@@ -567,7 +569,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  <button class="gopt gnewdk" id="gbuild"><img src="ox/ic_chest.png" alt="">Build a deck<small>Make your own from any cards.</small></button></div>
  ${cur?`<div class="gtog"><button class="gbtn" id="gedit">Edit ${esc(cur.name)}</button><button class="gbtn" id="gdelc">Delete ${esc(cur.name)}</button></div>`:''}
  <h3 class="rs">Choose your opponent</h3>
- <div class="gpick">${dif('easy','Easy','Plays almost at random. Good for learning.')}${dif('normal','Normal','Makes solid plays, but misses tricks.')}${dif('hard','Hard','Thinks ahead about your next attack.')}${dif('expert','Expert','Plans its whole turn. Starts with 20 Health and gets +1 Resource a turn.')}</div>
+ <div class="gpick">${dif('easy','Easy','Plays almost at random. Uses a starter deck.')}${dif('normal','Normal','Makes solid plays. Builds its own deck.')}${dif('hard','Hard','Thinks ahead. Uses a meta deck.')}${dif('expert','Expert','Plans its whole turn with a meta deck. Starts with 20 Health and gets +1 Resource a turn.')}</div>
  <div class="gtog">Their deck:<select id="gthem" class="gsel">${them.map(([k,t])=>`<option value="${esc(k)}" ${(opts.them||'')==k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  <div class="gtog"><img src="ox/pigeon1.png" alt="" style="width:48px;height:48px;image-rendering:pixelated" title="Mermus">Hints from Mermus the pigeon:<button class="gbtn ${hintsOn?'on':''}" data-hint="1">On</button><button class="gbtn ${hintsOn?'':'on'}" data-hint="0">Off</button></div>
  <button class="gbtn big" id="gstart">Start the match</button>
