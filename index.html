@@ -26,6 +26,14 @@ button{font:inherit;cursor:pointer;color:inherit}
 .ptabs .ptab{white-space:nowrap;padding-left:2px!important;padding-right:2px!important;flex:1 1 0;min-width:0;overflow:hidden}.ptabs #ptPlay{flex-grow:2;font-size:.82em!important;letter-spacing:-.2px}
 .ldc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 6px}.ldc div{border:2px solid #6b4a2c;border-radius:3px;background:#ffffff40;text-align:center;font-size:12.5px;color:var(--soft);padding:5px 2px}.ldc b{display:block;font-size:19px;color:#7a1d0c}
 .cur[hidden]{display:none!important}
+.crate{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:2px;background:linear-gradient(#ffffff18,#0003),url(wood3.png) #5b3a20;background-size:auto,192px;border:2px solid var(--edge);cursor:pointer;z-index:3}
+.crate img{width:36px;height:36px;image-rendering:pixelated}.crate:hover{filter:brightness(1.2)}
+.cratebox{position:absolute;top:56px;right:8px;z-index:5;background:#2a231b;border:2px solid var(--edge);box-shadow:3px 3px 0 #0008;padding:5px;display:flex;flex-direction:column;gap:4px;min-width:170px}
+.cratebox[hidden]{display:none}
+.cratebox button{display:flex;align-items:center;gap:8px;background:#3a3026;border:1px solid #000;color:#ffd27a;font:700 14px Cinzel,serif;text-align:left;padding:4px 6px;cursor:pointer}
+.cratebox button img{width:26px;height:26px;border-radius:50%;border:3px solid #111}.cratebox button small{margin-left:auto;color:#b9a888;font:12px Alegreya Sans,sans-serif}
+.cratebox button.on{outline:2px solid var(--yel)}.cratebox button:hover{background:#4a3e30}
+#tunes li.mcred{font-size:11px;color:#8a7a62;cursor:default;list-style:none}
 </style>
 </head>
 <body>
@@ -122,10 +130,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 }
 .mm{padding:10px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .vinyl{position:relative;width:150px;height:150px}
-.mm button{width:150px;height:150px;border-radius:50%;padding:0;border:0;cursor:pointer;background:#000;position:relative;box-shadow:0 6px 14px #000b,0 0 0 2px #111;animation:spin 1.8s steps(22) infinite;animation-play-state:paused}
-.mm.play button,.mm.play button::after{animation-play-state:running}
-.mm button::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#151515 0 1px,#0a0a0a 1px 3px),#0b0b0b}
-.mm button::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,#fff0 0 12%,#ffffff2a 16%,#fff0 22% 62%,#ffffff1c 66%,#fff0 72%);animation:spin 1.8s steps(22) infinite reverse;animation-play-state:paused}
+.mm .vinyl button{width:150px;height:150px;border-radius:50%;padding:0;border:0;cursor:pointer;background:#000;position:relative;box-shadow:0 6px 14px #000b,0 0 0 2px #111;animation:spin 1.8s steps(22) infinite;animation-play-state:paused}
+.mm.play .vinyl button,.mm.play .vinyl button::after{animation-play-state:running}
+.mm .vinyl button::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#151515 0 1px,#0a0a0a 1px 3px),#0b0b0b}
+.mm .vinyl button::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,#fff0 0 12%,#ffffff2a 16%,#fff0 22% 62%,#ffffff1c 66%,#fff0 72%);animation:spin 1.8s steps(22) infinite reverse;animation-play-state:paused}
 .mm .label{position:absolute;inset:31%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #2a1a0e,0 0 0 4px #c9a24a}
 .mm .label img{width:100%;height:100%;object-fit:cover}
 .mm .hole{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#111;box-shadow:0 0 0 1px #c9a24a}
@@ -143,7 +151,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .tunes li:hover{background:#ffffff12}
 .tunes li.on{color:#0dc10d}
 .sfxt{display:block;margin-top:5px;background:none;border:0;cursor:pointer;font:600 13px "Alegreya Sans",sans-serif;color:#ff9a1f;text-shadow:1px 1px 0 #000}.sfxt:hover{color:#fff}
-@media(max-width:900px){.vinyl,.mm button{width:130px;height:130px}.arm{scale:.66;transform-origin:56px 14px}}
+@media(max-width:900px){.vinyl,.mm .vinyl button{width:130px;height:130px}.arm{scale:.66;transform-origin:56px 14px}}
 .inv{padding:10px}
 .inv h2{margin:0 0 8px;font:700 16px Cinzel,serif}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
@@ -181,7 +189,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .inv .cur{margin-top:8px;padding:6px 8px;background:#2a231b;border:1px solid var(--edge);font-size:14px}
 </style>
 <aside class="side">
-  <div class="panel mm"><div class="vinyl"><button id="mmb" aria-label="Play or pause the Eternea theme"><span class="label"><img src="label.jpg" alt=""></span><span class="hole"></span></button><div class="arm" aria-hidden="true"><span class="base"></span><span class="rod"></span><span class="head"></span></div></div><div class="sticky">psst! click the record for music ♪</div><span class="cap rs" id="mcap">▶ Click the record to play</span><ul class="tunes" id="tunes"></ul><span class="sfxt" id="loopT" role="button" tabindex="0"></span><span class="sfxt" id="sfxT" role="button" tabindex="0"></span></div>
+  <div class="panel mm"><div class="vinyl"><button id="mmb" aria-label="Play or pause the Eternea theme"><span class="label"><img src="label.jpg" alt=""></span><span class="hole"></span></button><div class="arm" aria-hidden="true"><span class="base"></span><span class="rod"></span><span class="head"></span></div></div><div class="sticky">psst! click the record for music ♪</div><span class="cap rs" id="mcap">▶ Click the record to play</span><button class="crate" id="crate" aria-label="Record crate: pick a volume"><img src="ic/crate.png" alt=""></button><div class="cratebox" id="cratebox" hidden></div><ul class="tunes" id="tunes"></ul><span class="sfxt" id="loopT" role="button" tabindex="0"></span><span class="sfxt" id="sfxT" role="button" tabindex="0"></span></div>
   <div class="panel inv">
     <div class="ptabs" role="tablist"><button class="ptab on" id="ptLore" role="tab" aria-selected="true">Lore</button><button class="ptab" id="ptPlay" role="tab" aria-selected="false">How to Play</button><button class="ptab" id="ptNews" role="tab" aria-selected="false">News<i class="newdot" id="newdot"></i></button></div>
     <div id="chapView">
@@ -720,14 +728,16 @@ window.SFX=SFX;
 $('gmOpen').onclick=()=>{window.openMatch&&window.openMatch();say('You sit down to <b>play a match</b>.','g')};
 const sfxL=()=>{$('sfxT').textContent='Sound effects: '+(sfxOn?'On':'Off')};sfxL();
 $('sfxT').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('goe-sfx',sfxOn?'on':'off')}catch(e){}sfxL();if(sfxOn)SFX('tab')};
-const TUNES=[['m_book3.mp3','The Book of Eternea','2:44'],['m_stones.mp3','Under the Old Stones','1:35'],['m_flare.mp3','Flare Peaks','1:46'],['m_frost.mp3','Frostfang Tide','1:04'],['m_hearth.mp3','The Village Hearth','0:55'],['m_gym5.mp3','Gymnopédie No. 1 (Satie)','3:29']];
+const VOLS=[{n:'Volume 1',t:[['m_book3.mp3','The Book of Eternea','2:44'],['m_stones.mp3','Under the Old Stones','1:35'],['m_flare.mp3','Flare Peaks','1:46'],['m_frost.mp3','Frostfang Tide','1:04'],['m_hearth.mp3','The Village Hearth','0:55'],['m_gym5.mp3','Gymnopédie No. 1 (Satie)','3:29']]},
+ {n:'Volume 2',t:[['m_v2_marked.mp3','Marked','2:35'],['m_v2_bonfire.mp3','Bonfire','1:40']],cr:'Music by Alexander Nakarada (CC BY 4.0)'}];
+let vol=0;let TUNES=VOLS[0].t;
 let ti=0,on=false,actx=null,mcur=null,nxtTimer=null,pausedAt=0,pausedT=-1,loadTok=0;const VOL=.55,FADE=5;const BUF={},LOADING={};
 const ensure=()=>{if(!actx){try{sfxInit();actx=sctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){actx=null}}if(actx&&actx.state!='running')try{actx.resume()}catch(e){}return actx};
-const loadT=i=>{if(BUF[i])return Promise.resolve(BUF[i]);if(LOADING[i])return LOADING[i];
- LOADING[i]=fetch(TUNES[i][0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const p=actx.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)})).then(d=>{BUF[i]=d;return d}).catch(e=>{delete LOADING[i];throw e});return LOADING[i]};
-const tl=$('tunes');tl.innerHTML=TUNES.map((t,i)=>`<li data-t="${i}">${t[1]}<small>${t[2]}</small></li>`).join('');
+const loadT=i=>{const k=TUNES[i][0];if(BUF[k])return Promise.resolve(BUF[k]);if(LOADING[k])return LOADING[k];
+ LOADING[k]=fetch(k).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const p=actx.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)})).then(d=>{BUF[k]=d;return d}).catch(e=>{delete LOADING[k];throw e});return LOADING[k]};
+const tl=$('tunes');const drawT=()=>{tl.innerHTML=TUNES.map((t,i)=>`<li data-t="${i}">${t[1]}<small>${t[2]}</small></li>`).join('')+(VOLS[vol].cr?`<li class="mcred">${VOLS[vol].cr}</li>`:'');$('crate').title='Record crate: '+VOLS[vol].n};
 const mmp=()=>$('mmb').closest('.mm');
-const mark=()=>tl.querySelectorAll('li').forEach((l,i)=>l.classList.toggle('on',i==ti&&on));
+const mark=()=>tl.querySelectorAll('li[data-t]').forEach((l,i)=>l.classList.toggle('on',i==ti&&on&&pvol==vol));let pvol=0;
 let loop=false;try{loop=localStorage.getItem('goe-loop')==='on'}catch(e){}
 const nextT=()=>loop?ti:(ti+1)%TUNES.length;
 const fadeOut=(v,d)=>{if(!v)return;const g=v.g.gain,n=actx.currentTime;try{g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(0,n+Math.max(d,.02));v.s.stop(n+d+.05)}catch(e){}};
@@ -747,7 +757,12 @@ const startT=(i,fade,quiet,offset=0)=>{if(!ensure()){$('mcap').textContent='Musi
 const loopL=()=>{$('loopT').textContent='Loop song: '+(loop?'On':'Off')};loopL();
 $('loopT').onclick=()=>{loop=!loop;try{localStorage.setItem('goe-loop',loop?'on':'off')}catch(e){}loopL();SFX('tab');say(loop?'The current song will now loop.':'Songs will now play one after another.','g')};
 $('loopT').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('loopT').click()}};
-tl.onclick=e=>{const l=e.target.closest('li');if(!l)return;const i=+l.dataset.t;if(on&&i===ti)return;startT(i,on?2.5:1)};
+tl.onclick=e=>{const l=e.target.closest('li[data-t]');if(!l)return;const i=+l.dataset.t;if(on&&i===ti&&pvol==vol)return;pvol=vol;startT(i,on?2.5:1)};
+drawT();
+$('crate').onclick=e=>{e.stopPropagation();const b=$('cratebox');if(!b.hidden){b.hidden=true;return}b.innerHTML=VOLS.map((v,i)=>`<button data-v="${i}" class="${i==vol?'on':''}"><img src="label.jpg" alt="">${v.n}<small>${v.t.length} songs</small></button>`).join('');b.hidden=false;SFX('tab')};
+$('cratebox').onclick=e=>{const bt=e.target.closest('[data-v]');if(!bt)return;e.stopPropagation();const v=+bt.dataset.v;$('cratebox').hidden=true;if(v===vol)return;
+ if(on){vol=v;TUNES=VOLS[v].t;pvol=v;drawT();startT(0,2.5)}else{vol=v;TUNES=VOLS[v].t;ti=0;pausedAt=0;pausedT=-1;pvol=v;drawT();$('mcap').textContent='▶ '+VOLS[v].n+': click the record to play'}};
+document.addEventListener('click',e=>{if(!e.target.closest('#cratebox,#crate'))$('cratebox').hidden=true});
 $('mmb').onclick=()=>{
  if(!on){if(pausedT===ti&&pausedAt>0)startT(ti,1,true,pausedAt);else startT(ti,1)}
  else{pausedAt=mcur?Math.min(posOf(mcur),mcur.dur-1):0;pausedT=ti;on=false;loadTok++;clearTimeout(nxtTimer);fadeOut(mcur,.6);mcur=null;mmp().classList.remove('play');$('mcap').textContent='▶ Click the record to play';say('You stop the music.','g');mark()}};
