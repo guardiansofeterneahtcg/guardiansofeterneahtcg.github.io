@@ -32,7 +32,6 @@ window.CARDS = [
 {n:"Trox Beetle",no:"GOE1-028",c:"Ignar",t:"Creature",r:"Defender",s:2,p:120,v:150,x:2,a:"Molten Shell",d:"When a creature attacks Trox Beetle, the attacker takes damage equal to half its Power.",img:"beetle",art:"beetle"},
 {n:"Evolved Spark",no:"GOE1-029",c:"Ignar",t:"Creature",r:"Attacker",s:3,p:150,v:100,x:1,a:"Stoking The Spark",d:"When one of your Spark types is destroyed, Evolved Spark gets +100 Power (max 200).",img:"evolved",art:"evolved"},
 {n:"Sparkified",no:"GOE1-030",c:"Ignar",t:"Perma",s:2,x:1,d:"When you play this, choose one of your creatures. While Sparkified is out, that creature is a Spark and gets +50 Power (Sparks get +50 Power and +50 Vigor). If that creature is destroyed, choose a new one at the start of your next turn.",img:"sparkified"},
-{n:"Wanderer",no:"GOE1-031",c:"Ignar",t:"Creature",r:"Defender",s:8,p:300,v:650,x:1,a:"Endless Walk",d:"Once per turn, you may move Wanderer to any lane, even one with your creature in it (they swap places). Each time it moves, deal 100 to the enemy creature across from it.",st:"Booster card"},
 // ---- Kronesis (drafts from the roadmap)
 {n:"Icyscrub",c:"Kronesis",t:"Creature",r:"Attacker",s:1,p:90,v:120,x:1,a:"Burrow",d:"When played, draw a card.",st:"Drawn",art:"icyscrub"},
 {n:"Pale Shrimp",c:"Kronesis",t:"Creature",r:"Attacker",s:1,p:100,v:100,x:1,a:"Flicker",d:"When played, your other Pale creatures get +50 Power until the end of your turn.",art:"shrimp",st:"Draft"},

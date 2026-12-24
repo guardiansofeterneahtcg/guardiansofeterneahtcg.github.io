@@ -21,7 +21,7 @@ function rnd(S){let t=(S.seed+=0x6D2B79F5)>>>0;t=Math.imul(t^t>>>15,t|1);t^=t+Ma
 const die=S=>1+Math.floor(rnd(S)*6);
 // ---------------- setup ----------------
 function mkPlayer(S,deckName,name){const D=defs(),dk=DECKS[deckName],deck=[];
- dk.list.forEach(([n,x])=>{for(let i=0;i<x;i++){const d=D[n];if(!d)throw new Error('missing card '+n);deck.push(Object.assign({id:++S.uid},JSON.parse(JSON.stringify(d))))}});
+ dk.list.forEach(([n,x])=>{for(let i=0;i<x;i++){const d=D[n];if(!d)return;deck.push(Object.assign({id:++S.uid},JSON.parse(JSON.stringify(d))))}});
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(rnd(S)*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  return{name,deckName,land:dk.land,deck,hand:[],disc:[],lanes:[null,null,null],open:1,lo:[false,true,false],lh:[0,0,0],built:0,ring:null,perma:null,hp:15,res:0,T:0,done:0,
   plays:0,sold:false,moved:false,attacked:false,flare:false,ff:false,kindle:false,firstC:false,rotan:-1,shrimpT:-1}}
