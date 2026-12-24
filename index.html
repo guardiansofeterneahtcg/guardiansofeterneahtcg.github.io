@@ -427,9 +427,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261224n"></script>
-<script src="news.js?v=20261224n"></script>
-<script src="game.js?v=20261224n"></script>
+<script src="cards.js?v=20261224o"></script>
+<script src="news.js?v=20261224o"></script>
+<script src="game.js?v=20261224o"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -657,11 +657,11 @@ const say=(h,c='g')=>{if(!$('log'))return;const p=document.createElement('p');p.
 say('You pick up the <b>Book of Eternea</b>.','g');
 
 /* backgrounds */
-const scenes={ig:['ig4','ig1','ig2','ig6','ig3','ig5'],kr:['kr1','kr4','kr2','kr5','kr3']};
+const BGS=['ig1','ig2','ig3','ig4','ig5','ig6','kr1','kr2','kr4','kr5'];let lastBg='';
 const layers=[...document.querySelectorAll('#sky div')];let world='',si=0,top=0,timer;
-const showScene=()=>{const f=scenes[world][si%scenes[world].length],nx=layers[1-top],im=new Image();im.src=`bg/${f}.jpg`;
+const showScene=()=>{let f;do{f=BGS[Math.floor(Math.random()*BGS.length)]}while(f==lastBg);lastBg=f;const nx=layers[1-top],im=new Image();im.src=`bg/${f}.jpg`;
  im.decode().catch(()=>{}).then(()=>{nx.style.backgroundImage=`url(bg/${f}.jpg)`;nx.style.setProperty('--ox',(30+Math.random()*40)+'%');nx.style.setProperty('--oy',(35+Math.random()*30)+'%');nx.classList.remove('zoom');void nx.offsetWidth;nx.classList.add('zoom','on');layers[top].classList.remove('on');top=1-top})};
-const setWorld=w=>{if(w==world)return;world=w;si=0;showScene();clearInterval(timer);timer=setInterval(()=>{si++;showScene()},14000)};
+const setWorld=w=>{if(world)return;world=w;si=0;showScene();clearInterval(timer);timer=setInterval(()=>{si++;showScene()},14000)};
 document.addEventListener('click',e=>{const c=e.target.closest('.cont');if(c){setWorld(c.dataset.w);setCrit(c.dataset.w=='kr'?['icecrab','kronch']:['rotan','troxteen']);say(c.dataset.w=='kr'?'You look out over <b>Kronesis</b>.':'You look out over <b>Ignar</b>.','t')}});
 
 /* critters */
