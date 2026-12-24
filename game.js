@@ -498,6 +498,17 @@ const css=`
 .gdbf .gbtn{font-size:12px;padding:2px 7px;min-height:28px}
 }
 @media(max-width:760px){.glane{max-width:92px}.gcf i{display:none}.gmid{min-height:22px;font-size:13px}.ghead{padding:3px}.gbody{flex-direction:column}.gside{width:auto;border-left:0;border-top:2px solid var(--edge);max-height:42%}.ginfo{max-height:none;min-height:0}.gslot{width:54px;height:36px}.ghand .gcard{width:70px;height:100px}.ghand{min-height:108px}.gg{min-width:0}.ghp{width:70px}}
+
+@media(max-width:760px){
+#gm .ghead::before{content:'';flex-basis:100%;order:2;height:0}
+#gm .ghead .gslot{order:3;flex:1 1 0;width:auto!important;height:24px!important;font-size:10px!important;white-space:nowrap}
+#gm .gg{min-width:0!important}
+#gm .glanes{grid-template-columns:repeat(3,minmax(0,90px))!important;gap:4px 12px!important;padding:2px 0!important}
+#gm .glane{max-width:90px!important}
+#gm .gpig{width:48px;height:48px}
+#gm .ginfo{max-height:none!important;font-size:12.5px!important;line-height:1.25}
+#gm .gside{max-height:38%!important;overflow-y:auto}
+}
 `;
 function build(){if($('gm'))return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const d=document.createElement('div');d.id='gm';d.setAttribute('aria-hidden','true');
@@ -814,7 +825,7 @@ function fly(){pigClear();const L=layer(),W=L.clientWidth,gm=$('gmain');if(!gm)r
  const p=document.createElement('img');p.className='gpig';p.src='ox/pigeon0.png';p.alt='';
  const sc=document.createElement('img');sc.className='gscr';sc.src='ox/hint_scroll.png';sc.alt='A hint scroll';sc.title='Mermus dropped a hint!';
  L.appendChild(p);L.appendChild(sc);
- const y0=52,dropX=Math.round(Math.min(W-120,Math.max(140,(mr.left-lr.left)+mr.width*.72))),landY=Math.round(mr.top-lr.top+mr.height/2-24);
+ const y0=W<760?Math.max(4,Math.round(mr.top-lr.top)-64):52,dropX=Math.round(Math.min(W-120,Math.max(140,(mr.left-lr.left)+mr.width*.72))),landY=Math.round(mr.top-lr.top+mr.height/2-24);
  let x=-80,vy=0,sy=y0+44,sx=x+12,rotA=0,f=0,dropped=false,landed=false,bounce=0;const seq=[0,1,2,1];
  const tick=()=>{f++;x+=26;p.src='ox/pigeon'+seq[f%4]+'.png';p.style.left=x+'px';p.style.top=(y0+(f%2?2:0))+'px';
   if(!dropped){sx=x+12;sy=y0+44;if(x+12>=dropX){dropped=true;sfx('tab',.5);S.log.push({t:'Mermus the pigeon drops a scroll.',k:'y'});flushLog()}}
