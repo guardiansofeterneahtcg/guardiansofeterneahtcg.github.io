@@ -32,7 +32,7 @@ G.newGame=function(o){const S={nocatch:!!o.nocatch,reshuf:!!o.reshuf,sd:o.sd||0,
  S.p.forEach(pl=>draw(S,pl,7,true));
  // computer places its free 1-star creatures right away
  S.twoSetup=!!o.online;const ai=S.p[1];if(!o.online)ai.hand.filter(c=>c.kind=='C'&&c.stars==1).sort((a,b)=>(b.pw+b.vg)-(a.pw+a.vg)).slice(0,3).forEach(c=>{const l=ai.lanes.findIndex((x,j)=>!x&&isOpen(S,1,j));if(l>=0){ai.hand.splice(ai.hand.indexOf(c),1);place(S,1,c,l)}});
- log(S,(S.first==0?'You go first':'Your opponent goes first')+'. The first player can’t attack on their first turn.','g');
+ log(S,(S.first==0?'You go first':'Your opponent goes first')+'. The first player can\x27t attack on their first turn.','g');
  return S};
 // ---------------- helpers ----------------
 function log(S,t,k){S.log.push({t,k:k||''})}
@@ -114,7 +114,7 @@ function destroy(S,i,c,o){o=o||{};const pl=S.p[i],L=laneOf(S,i,c);if(L<0)return;
  if(c.name=='Abyssal Angler'&&o.by){const[bi,bc]=byId(S,o.by);if(bc){log(S,'Lure: the attacker gets Frozen.','b');freeze(S,bi,bc)}}
  checkDeaths(S)}
 function hurt(S,i,c,amt,o){o=o||{};if(!c||laneOf(S,i,c)<0)return false;
- if(c.shield&&amt>0){c.shield=false;log(S,short(c.name)+'’s Shield blocks it.','g');return false}
+ if(c.shield&&amt>0){c.shield=false;log(S,short(c.name)+'\x27s Shield blocks it.','g');return false}
  if(o.attack&&c.name=='Frocrabula')amt=Math.max(0,amt-50);
  c.dmg+=amt;ev(S,{k:'hit',id:c.id,amt,i,l:laneOf(S,i,c),big:!!o.attack});
  if(remV(S,i,c)<=0){destroy(S,i,c,{by:o.by});return true}
@@ -152,7 +152,7 @@ function endTurn(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)];
  if(S.turnNo>=80){S.phase='over';S.winner=-1;log(S,'The match runs long and ends in a draw.','g');return}
  S.act=opp(i);startTurn(S)}
 function checkEnd(S){const a=S.p[0].hp<=0,b=S.p[1].hp<=0;if(!a&&!b)return;S.phase='over';S.winner=a&&b?-1:a?1:0;
- log(S,S.winner==0?'Their Guardian falls. You win!':S.winner==1?'Your Guardian falls. You lose.':'Both Guardians fall. It’s a draw.','g')}
+ log(S,S.winner==0?'Their Guardian falls. You win!':S.winner==1?'Your Guardian falls. You lose.':'Both Guardians fall. It\x27s a draw.','g')}
 function bestEnemy(S,i,f){const o=opp(i);const ts=S.p[o].lanes.filter(x=>x&&(!f||f(x)));if(!ts.length)return null;return ts.sort((a,b)=>pow(S,o,b)-pow(S,o,a))[0]}
 // ---------------- legal actions ----------------
 G.legal=function(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)],A=[];if(S.need)return [0,1,2].map(l=>({t:'focus',lane:l}));if(S.phase=='setup'){
@@ -583,7 +583,7 @@ function pool(cont){const D=G.defs();return Object.values(D).filter(d=>d.type!='
 function builder(d){pigClear();S=null;$('gnew').style.display='none';
  bd=d?JSON.parse(JSON.stringify(d)):{id:Date.now().toString(36),name:'My deck '+(myDecks().length+1),land:'Flare Peaks',list:[]};bd.q=bd.q||'';bd.f=bd.f||'';
  $('gtitle').textContent=d?'Edit deck':'Build a deck';drawBuilder()}
-function delDeck(d){ask(`Delete “${d.name}”? This can’t be undone.`,'Delete deck',()=>{store.set('goe-decks',myDecks().filter(x=>x.id!=d.id));if(opts.you==dkKey(d))opts.you='Ignar';if(opts.them==dkKey(d))opts.them=null;sfx('close');setupScreen()})}
+function delDeck(d){ask(`Delete \x22${d.name}\x22? This can\x27t be undone.`,'Delete deck',()=>{store.set('goe-decks',myDecks().filter(x=>x.id!=d.id));if(opts.you==dkKey(d))opts.you='Ignar';if(opts.them==dkKey(d))opts.them=null;sfx('close');setupScreen()})}
 function bcount(n){const e=bd.list.find(x=>x[0]==n);return e?e[1]:0}
 function badd(n,k){const e=bd.list.find(x=>x[0]==n);const c=e?e[1]:0,nc=Math.max(0,Math.min(2,c+k));if(nc==c){sfx('click',.3);return}
  if(k>0&&dkCount(bd)>=54){sfx('click',.3);return}
@@ -600,7 +600,7 @@ function drawBuilder(){const D=G.defs(),cont=dkCont(bd),n=dkCount(bd);
  <div class="gdbr"><label class="gdlab">Deck name<input class="gsel" id="gdn" maxlength="28" value="${esc(bd.name)}"></label>
   <div class="gdlab">Landscape<div class="gdland">${lands.map(l=>`<button class="gbtn ${bd.land==l.name?'on':''}" data-land="${esc(l.name)}">${orb(ORB[l.cont])} ${esc(l.name)}</button>`).join('')}</div></div>
   <div class="gdcnt ${n>=34&&n<=54?'ok':''}">${n} cards <small>(34 to 54, up to 2 of each)</small></div>
-  <div class="gdlist">${rows.map(([nm,x])=>`<div class="gdrow"><span>${x}×</span><b title="${esc(nm)}">${esc(G.short(nm))}</b><i>${(D[nm]||{}).stars||0}${orb(ORB[(D[nm]||{}).cont]||'share')}</i><button class="gbtn" data-r="${esc(nm)}" aria-label="Remove one">−</button></div>`).join('')||'<p class="gtip">Click cards on the left to add them. Cards from your Landscape’s continent and Share cards can go in.</p>'}</div>
+  <div class="gdlist">${rows.map(([nm,x])=>`<div class="gdrow"><span>${x}×</span><b title="${esc(nm)}">${esc(G.short(nm))}</b><i>${(D[nm]||{}).stars||0}${orb(ORB[(D[nm]||{}).cont]||'share')}</i><button class="gbtn" data-r="${esc(nm)}" aria-label="Remove one">−</button></div>`).join('')||'<p class="gtip">Click cards on the left to add them. Cards from your Landscape\x27s continent and Share cards can go in.</p>'}</div>
   <div class="gdbt"><button class="gbtn" id="gdfill">Start from the ${cont} starter</button><button class="gbtn" id="gdclr">Clear</button>
   ${myDecks().some(x=>x.id==bd.id)?'<button class="gbtn" id="gddel">Delete deck</button>':''}</div>
   <div class="gdbt"><button class="gbtn" id="gdback">Back</button><button class="gbtn big" id="gdsave">Save deck</button></div></div></div>`;
@@ -644,7 +644,7 @@ function head(i){const pl=S.p[i],k=ORB[(G.defs()[pl.land]||{}).cont]||'share';co
 function lanes(i){const pl=S.p[i];return `<div class="glanes">${pl.lanes.map((c,l)=>`<div class="glane" data-lane="${l}" data-side="${i}">${c?creatureEl(i,c,l):(G.isOpen(S,i,l)?(S.mode=='build'?`empty<small class="glh">Lane damage ${'●'.repeat(S.lhp-S.p[i].lh[l])}${'○'.repeat(S.p[i].lh[l])}</small>`:'empty'):'<span class="gclosed">not built</span>')}${!S.need&&S.p[i].focus===l?'<b class="gfoc a">⚔ +100</b>':''}${!S.need&&S.p[i].dfocus===l?'<b class="gfoc d">🛡 +100</b>':''}</div>`).join('')}</div>`}
 function zbg(i){const k=/Frost/.test(S.p[i].land||'')?'kr':'ig';return k=='kr'?'background:linear-gradient(#06142ecc,#06142ebb),url(bg/kr4.jpg) center/cover':'background:linear-gradient(#2a0804cc,#2a0804bb),url(bg/ig6.jpg) center/cover'}
 function render(){if(!S)return;const me=S.p[0];
- const prompt=rp?rpPrompt():S.phase=='setup'?'Free setup: pick a 1★ creature from your hand, then an empty lane. Up to three.':S.phase=='over'?'':S.need?(S.need.kind=='atk'?'Secretly pick your STRIKE lane (+100 Power when attacking from it).':'They are about to attack! Secretly pick your GUARD lane (+100 Vigor there).'):S.act==0?(mode=='move'?'Pick an empty lane to move to.':mode=='build'?'Pick which lane to build.':'Your turn.'):S.online?'Your friend is taking their turn…':'Opponent is thinking…';
+ const prompt=rp?rpPrompt():S.phase=='setup'?'Free setup: pick a 1★ creature from your hand, then an empty lane. Up to three.':S.phase=='over'?'':S.need?(S.need.kind=='atk'?'Secretly pick your STRIKE lane (+100 Power when attacking from it).':'They are about to attack! Secretly pick your GUARD lane (+100 Vigor there).'):S.act==0?(mode=='move'?'Pick an empty lane to move to.':mode=='build'?'Pick which lane to build.':'Your turn.'):S.online?'Your friend is taking their turn...':'Opponent is thinking...';
  $('gmain').innerHTML=`${rp?`<div class="gohand">${S.p[1].hand.map(c=>`<div class="gc" title="${esc(c.name)}">${cardFace(c)}</div>`).join('')}</div>`:''}<div class="gzone opp" style="${zbg(1)}">${head(1)}${lanes(1)}</div><div class="gmid"><span>${esc(prompt)}</span></div><div class="gzone me" style="${zbg(0)}">${lanes(0)}${head(0)}</div><div class="ghand" id="ghand">${me.hand.map(c=>{const cs=G.cost(S,0,c);const dim=S.phase=='main'&&(cs>me.res||me.plays>=2);
   return `<div class="gcard"><div class="gc ${sel&&sel.id==c.id?'sel':''} ${dim?'dim':''}" data-hid="${c.id}">${cardFace(c)}<span class="gcost">${cs}${orb(ORB[def(c).cont]||'share')}</span></div></div>`}).join('')||'<span class="gtip">No cards in hand.</span>'}</div>`;
  // flags + controls
@@ -652,7 +652,7 @@ function render(){if(!S)return;const me=S.p[0];
  $('gflags').innerHTML=S.phase=='main'?`<span class="${pl.plays>=2?'used':'ok'}">Cards ${pl.plays}/2</span>${S.mode=='ready'?'':`<span class="${pl.attacked?'used':'ok'}">Attack</span>`}<span class="${pl.moved?'used':'ok'}">Move</span><span class="${pl.sold?'used':'ok'}">Sell</span>${pl.land=='Flare Peaks'?`<span class="${pl.flare?'used':'ok'}">Flare</span>`:''}`:'';
  const L=my?G.legal(S):[];
  if(rp){rpControls();info();flushLog();return}
- $('gctl').innerHTML=S.need?[0,1,2].map(l=>`<button class="gbtn big gfp" data-fl="${l}">${S.need.kind=='atk'?'⚔':'🛡'} Lane ${l+1}</button>`).join(''):S.phase=='setup'?(S.act==0?`<button class="gbtn big" id="gdone">Done, start the match</button>`:`<div class="gtip">Your friend is placing their free creatures…</div>`):S.phase=='main'?`<button class="gbtn big" id="gend" ${my?'':'disabled'}>End turn</button>${L.some(a=>a.t=='flare')?`<button class="gbtn" id="gflare" title="Flare Peaks: once per turn, lose 1 Health to gain 1 Resource">Flare: −1 Health → +1 ${orb('fire')}</button>`:''}`:`<button class="gbtn big" id="gagain">Play again</button><button class="gbtn big" id="gwatch">Watch replay</button>`;
+ $('gctl').innerHTML=S.need?[0,1,2].map(l=>`<button class="gbtn big gfp" data-fl="${l}">${S.need.kind=='atk'?'⚔':'🛡'} Lane ${l+1}</button>`).join(''):S.phase=='setup'?(S.act==0?`<button class="gbtn big" id="gdone">Done, start the match</button>`:`<div class="gtip">Your friend is placing their free creatures...</div>`):S.phase=='main'?`<button class="gbtn big" id="gend" ${my?'':'disabled'}>End turn</button>${L.some(a=>a.t=='flare')?`<button class="gbtn" id="gflare" title="Flare Peaks: once per turn, lose 1 Health to gain 1 Resource">Flare: −1 Health → +1 ${orb('fire')}</button>`:''}`:`<button class="gbtn big" id="gagain">Play again</button><button class="gbtn big" id="gwatch">Watch replay</button>`;
  if(S.phase=='main'&&my&&L.some(a=>a.t=='build'))$('gctl').insertAdjacentHTML('afterbegin',`<button class="gbtn big" id="gbld">${mode=='build'?'Cancel building':'Build a lane: '+G.laneCost(S,0)+' Resources'}</button>`);
  if(S.phase!='over'&&!S.online)$('gctl').insertAdjacentHTML('beforeend',`<button class="gbtn" id="ghtog" title="Every now and then Mermus the pigeon drops a hint scroll">Mermus hints: ${hintsOn?'On':'Off'}</button>`);
  if($('ghtog'))$('ghtog').onclick=()=>{setHints(!hintsOn);if(!hintsOn)pigClear();render()};
@@ -682,7 +682,7 @@ function highlight(){const A=actsFor();const q=s=>$('gmain').querySelector(s);
   else if(a.ring){const e=q(`.gslot[data-slot="ring"][data-side="1"]`);e&&e.classList.add('tg')}})}
 function info(){const box=$('ginfo');if(!box)return;
  if(rp){const f=rp.frames[rp.k];box.innerHTML=`<h4>Replay</h4>${esc(rp.r.you)} vs ${esc(rp.r.them)} on ${esc(rp.r.diff)}. Their hand is shown at the top. Use the buttons, or the arrow keys and space bar.${f.say?`<div class="sub" style="margin-top:6px">Last move: ${esc(f.say)}</div>`:''}`;return}
- if(!sel){box.innerHTML=S.phase=='setup'?`<h4>Setting up</h4>Place up to three 1★ creatures from your hand into your lanes for free, then press Done.`:S.phase=='main'&&S.act==0?`<h4>Your turn</h4>Pick a card in your hand to play it, or one of your creatures to attack, move or sell it. Glowing spots show where you can play.`:`<h4>${S.phase=='over'?'Match over':'Opponent’s turn'}</h4>Watch the chat log below.`;return}
+ if(!sel){box.innerHTML=S.phase=='setup'?`<h4>Setting up</h4>Place up to three 1★ creatures from your hand into your lanes for free, then press Done.`:S.phase=='main'&&S.act==0?`<h4>Your turn</h4>Pick a card in your hand to play it, or one of your creatures to attack, move or sell it. Glowing spots show where you can play.`:`<h4>${S.phase=='over'?'Match over':'Opponent\x27s turn'}</h4>Watch the chat log below.`;return}
  const [side,c]=sel.kind=='hand'?[0,S.p[0].hand.find(x=>x.id==sel.id)]:G.byId(S,sel.id);if(!c){sel=null;return info()}
  const d=def(c);const A=actsFor();const L=S.phase=='main'&&S.act==0?G.legal(S):[];
  let stats=d.type=='Creature'?(sel.kind=='hand'?`${d.pw==null?'?':c.pw} Power · ${c.vg} Vigor`:`${G.pow(S,side,c)} Power · ${G.remV(S,side,c)}/${G.maxV(S,side,c)} Vigor`):'';
@@ -696,7 +696,7 @@ function info(){const box=$('ginfo');if(!box)return;
   const s=L.find(a=>a.t=='sell'&&a.card==c.id&&!a.board);if(s)bt.push(`<button class="gbtn" data-sell="hand">Sell for 1 Resource</button>`)}
  if(sel.kind=='board'&&side==0&&S.phase=='main'&&S.act==0){const at=L.find(a=>a.t=='attack'&&a.c==c.id);
   if(at){const t=G.targetOf(S,0,c);const p=G.pow(S,0,c,t,true);bt.push(`<button class="gbtn" id="gatk">Attack ${t?esc(G.short(t.name))+' ('+p+')':'their Guardian (−'+G.chart(p)+')'}</button>`);if(L.some(a=>a.t=='attack'&&a.raze&&a.c==c.id))bt.push(`<button class="gbtn" id="graze">Attack their empty lane (+${G.chart(G.pow(S,0,c,null,true))} damage)</button>`)}
-  else h+=`<div class="gtip">${S.p[0].attacked?'You already attacked this turn.':S.first==0&&S.p[0].T==1?'No attacks on your first turn.':G.frozen(S,0,c)?'Frozen: it can’t attack this turn.':c.name=='Sleeping Spark'&&!c.woke?'It can’t attack until it’s been attacked.':''}</div>`;
+  else h+=`<div class="gtip">${S.p[0].attacked?'You already attacked this turn.':S.first==0&&S.p[0].T==1?'No attacks on your first turn.':G.frozen(S,0,c)?'Frozen: it can\x27t attack this turn.':c.name=='Sleeping Spark'&&!c.woke?'It can\x27t attack until it\x27s been attacked.':''}</div>`;
   if(L.some(a=>a.t=='move'&&a.c==c.id))bt.push(`<button class="gbtn" id="gmove">${mode=='move'?'Cancel move':'Move'}</button>`);
   if(L.some(a=>a.t=='sell'&&a.card==c.id))bt.push(`<button class="gbtn" data-sell="board">Sell for 1${c.role=='Attacker'&&c.stars>=3?' (−1 Health)':''}</button>`)}
  if(sel.menu){h+=`<div class="gtip">Choose:</div>`;sel.menu.forEach((a,k)=>bt.push(`<button class="gbtn" data-m="${k}">${esc(a.label||'Play')}</button>`))}
@@ -888,17 +888,17 @@ function useBC(){return /[?&]bc=1/.test(location.search)}
 function netWire(onData){if(NET.bc){NET.bc.onmessage=e=>{if(e.data.from!==NET.role)onData(e.data)};return}
  NET.conn.on('data',onData);NET.conn.on('close',()=>{if(NET.role){netMsg('Your friend left the match.');if(S&&S.phase!='over')say('The connection was lost.','r')}})}
 function netHost(){netClose();NET.role='host';NET.code=newCode();regDecks();
- netMsg('Starting online play…');
+ netMsg('Starting online play...');
  const ready=c=>{NET.conn=c;netWire(onHostData)};
- if(useBC()){NET.bc=new BroadcastChannel('goe-'+NET.code);netWire(onHostData);netMsg(`Your code: <b class="gcode">${NET.code}</b><br>Send it to your friend. Waiting for them to join…`);return}
- loadPeer().then(()=>{NET.peer=new window.Peer('goe-eternea-'+NET.code);NET.peer.on('open',()=>netMsg(`Your code: <b class="gcode">${NET.code}</b><br>Send it to your friend. Waiting for them to join…`));NET.peer.on('connection',c=>{c.on('open',()=>ready(c))});NET.peer.on('error',e=>netMsg('Online play couldn’t start here ('+esc(e.type||'error')+'). Try the GitHub site.'))})
+ if(useBC()){NET.bc=new BroadcastChannel('goe-'+NET.code);netWire(onHostData);netMsg(`Your code: <b class="gcode">${NET.code}</b><br>Send it to your friend. Waiting for them to join...`);return}
+ loadPeer().then(()=>{NET.peer=new window.Peer('goe-eternea-'+NET.code);NET.peer.on('open',()=>netMsg(`Your code: <b class="gcode">${NET.code}</b><br>Send it to your friend. Waiting for them to join...`));NET.peer.on('connection',c=>{c.on('open',()=>ready(c))});NET.peer.on('error',e=>netMsg('Online play couldn\x27t start here ('+esc(e.type||'error')+'). Try the GitHub site.'))})
  .catch(()=>netMsg('Online play is blocked on this page. It works on the GitHub site: guardiansofeterneahtcg.github.io'))}
 function netJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=5){netMsg('Codes are 5 letters and numbers.');return}
- netClose();NET.role='guest';NET.code=code;regDecks();netMsg('Joining '+code+'…');
+ netClose();NET.role='guest';NET.code=code;regDecks();netMsg('Joining '+code+'...');
  const hello=()=>netSend({t:'hello',key:opts.you,deck:G.DECKS[opts.you],prof:prof()});
  if(useBC()){NET.bc=new BroadcastChannel('goe-'+code);netWire(onGuestData);hello();return}
  loadPeer().then(()=>{NET.peer=new window.Peer();NET.peer.on('open',()=>{const c=NET.peer.connect('goe-eternea-'+code,{reliable:true});c.on('open',()=>{NET.conn=c;netWire(onGuestData);hello()})});
-  NET.peer.on('error',e=>netMsg(e.type=='peer-unavailable'?'No game found with that code.':'Couldn’t connect ('+esc(e.type||'error')+').'))})
+  NET.peer.on('error',e=>netMsg(e.type=='peer-unavailable'?'No game found with that code.':'Couldn\x27t connect ('+esc(e.type||'error')+').'))})
  .catch(()=>netMsg('Online play is blocked on this page. It works on the GitHub site: guardiansofeterneahtcg.github.io'))}
 function onHostData(m){
  if(m.t=='hello'&&!S){const gk='Friend:'+(m.key||'deck');G.DECKS[gk]=Object.assign({},m.deck||G.DECKS.Ignar,{name:(m.deck&&m.deck.name)||m.key||'Friend'});NET.gdeck=gk;NET.gprof=m.prof||{};startOnline(gk);return}
