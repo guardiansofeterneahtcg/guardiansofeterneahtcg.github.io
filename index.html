@@ -200,7 +200,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .ctabs{display:flex;gap:4px;margin-top:6px}
 .ctabs span{padding:3px 12px;background:#2f281f;border:1px solid var(--edge);font-size:13px}
 </style>
-<p style="text-align:center;font-size:13px;color:#cdb79a;text-shadow:1px 1px 0 #000;margin:10px 0 4px">Guardians of Eternea · made by Kates Gator <svg class="doodle" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M11 16 C4 11 1 8 2 5 C3 2 7 1 9 3 C10 4 11 5 11 6 C11 5 12 3 14 2 C17 1 20 3 20 6 C20 9 16 12 11 16" fill="#c0200c" stroke="#2a0a04" stroke-width="1.3" stroke-linejoin="round" transform="rotate(-6 11 9)"/></svg></p>
+<p style="text-align:center;font-size:13px;color:#cdb79a;text-shadow:1px 1px 0 #000;margin:10px 0 4px">Guardians of Eternea · made by Katie Gator <svg class="doodle" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M11 16 C4 11 1 8 2 5 C3 2 7 1 9 3 C10 4 11 5 11 6 C11 5 12 3 14 2 C17 1 20 3 20 6 C20 9 16 12 11 16" fill="#c0200c" stroke="#2a0a04" stroke-width="1.3" stroke-linejoin="round" transform="rotate(-6 11 9)"/></svg></p>
 </div>
 <div class="tip" id="tip"></div>
 
@@ -405,9 +405,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261224c"></script>
-<script src="news.js?v=20261224c"></script>
-<script src="game.js?v=20261224c"></script>
+<script src="cards.js?v=20261224d"></script>
+<script src="news.js?v=20261224d"></script>
+<script src="game.js?v=20261224d"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -482,7 +482,7 @@ const P=[
 {k:'keywords',t:'Keywords',ic:'ice',w:'kr',tip:'A creature can’t be Frozen two turns in a row.',h:`<h2>${I('ice')}Keywords</h2><div class="kw">${[['ice','<b>Frost:</b> 50 less Power until the end of its next turn. Doesn’t stack.'],['ice','<b>Freeze:</b> can’t attack on its next turn. Can’t be Frozen two turns in a row.'],['shield','<b>Shield:</b> blocks the next hit completely, then breaks. Only one at a time.'],['skull','<b>Poison:</b> loses 50 Vigor at the start of its owner’s turn.'],['flame','<b>Sacrifice:</b> destroy one of your own creatures to pay for something.']].map(([i,t])=>`<div>${I(i)}<span>${t}</span></div>`).join('')}</div>`},
 {k:'deck',t:'Making a deck',ic:'book',w:'ig',tip:'Max 2 copies of a card, or 1 if it’s half-banned.',h:`<h2>${I('book')}Making a deck</h2><ul class="steps">${[['card','<b>34 to 54</b> cards plus <b>1 Landscape</b>.'],['map','Cards come from your Landscape’s continent. SHARE cards go in anything, and some Rings let you use 2 continents.'],['chest','Up to <b>2 copies</b> of a card, or 1 if it’s half-banned.'],['dice','Use dice or counters for Health, Resources and damage.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
 <div class="note">Starter decks: <b style="color:#b3261e">Ignar</b> (fire, Flare Peaks) and <b style="color:#2a6fa8">Kronesis</b> (ice and sea, Frostfang Peaks).</div><i class="stain" style="left:30px;top:120px;transform:scale(.8)"></i>`},
-{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:22px"><small>here ends</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Kates Gator</div>`}
+{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:22px"><small>here ends</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Katie Gator</div>`}
 ];
 const N=P.length;
 const ORB={Ignar:'fire',Kronesis:'water',Share:'share'};

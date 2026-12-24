@@ -31,7 +31,7 @@ G.newGame=function(o){const S={nocatch:!!o.nocatch,reshuf:!!o.reshuf,sd:o.sd||0,
  S.p.forEach(P=>P.lh=[S.lhp,S.lhp,S.lhp]);S.first=rnd(S)<.5?0:1;S.act=0;if(S.mode=='build'&&o.sv=='two'){const q=S.p[1-S.first];q.open=2;q.lo[0]=true}S.sv=o.sv||'none';
  S.p.forEach(pl=>draw(S,pl,7,true));
  // computer places its free 1-star creatures right away
- const ai=S.p[1];ai.hand.filter(c=>c.kind=='C'&&c.stars==1).sort((a,b)=>(b.pw+b.vg)-(a.pw+a.vg)).slice(0,3).forEach(c=>{const l=ai.lanes.findIndex((x,j)=>!x&&isOpen(S,1,j));if(l>=0){ai.hand.splice(ai.hand.indexOf(c),1);place(S,1,c,l)}});
+ S.twoSetup=!!o.online;const ai=S.p[1];if(!o.online)ai.hand.filter(c=>c.kind=='C'&&c.stars==1).sort((a,b)=>(b.pw+b.vg)-(a.pw+a.vg)).slice(0,3).forEach(c=>{const l=ai.lanes.findIndex((x,j)=>!x&&isOpen(S,1,j));if(l>=0){ai.hand.splice(ai.hand.indexOf(c),1);place(S,1,c,l)}});
  log(S,(S.first==0?'You go first':'Your opponent goes first')+'. The first player can’t attack on their first turn.','g');
  return S};
 // ---------------- helpers ----------------
@@ -158,7 +158,7 @@ function bestEnemy(S,i,f){const o=opp(i);const ts=S.p[o].lanes.filter(x=>x&&(!f|
 G.legal=function(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)],A=[];if(S.need)return [0,1,2].map(l=>({t:'focus',lane:l}));if(S.phase=='setup'){
   pl.hand.forEach(c=>{if(c.kind=='C'&&c.stars==1)pl.lanes.forEach((x,l)=>{if(!x&&isOpen(S,i,l))A.push({t:'setup',card:c.id,lane:l})})});A.push({t:'setupDone'});return A}
  if(S.phase!='main')return A;
- const mine=pl.lanes.filter(Boolean),theirs=o.lanes.filter(Boolean),targetable=theirs.filter(x=>x.name!='Forcy'),empt=[0,1,2].filter(l=>!pl.lanes[l]&&isOpen(S,i,l));if(S.mode=='build'&&pl.open<3&&pl.res>=laneCost(S,i)&&!pl.builtT)A.push({t:'build'});
+ const mine=pl.lanes.filter(Boolean),theirs=o.lanes.filter(Boolean),targetable=theirs.filter(x=>x.name!='Forcy'),empt=[0,1,2].filter(l=>!pl.lanes[l]&&isOpen(S,i,l));if(S.mode=='build'&&pl.open<3&&pl.res>=laneCost(S,i)&&!pl.builtT)[0,1,2].forEach(l=>{if(!pl.lo[l])A.push({t:'build',lane:l})});
  if(pl.plays<2)pl.hand.forEach(c=>{if(cost(S,i,c)>pl.res)return;const P=x=>A.push(Object.assign({t:'play',card:c.id},x));const n=c.name;
   if(c.kind=='C'){
    if(n=='Trox-Teen')pl.lanes.forEach((x,l)=>{if(x&&x.name=='Trox-Baby')P({lane:l,label:'Evolve Trox-Baby'})});
@@ -190,8 +190,8 @@ if(S.mode=='build'&&!S.gl&&o.open>1)mine.forEach(c=>{if(canAttack(S,i,c)&&c.atk=
 // ---------------- applying actions ----------------
 function take(arr,id){const k=arr.findIndex(c=>c.id==id);return k<0?null:arr.splice(k,1)[0]}
 G.apply=function(S,a){const i=S.act,pl=S.p[i],o=S.p[opp(i)],oi=opp(i),who=i==0?'You':'They';
- if(a.t=='setup'){const c=take(pl.hand,a.card);place(S,i,c,a.lane);log(S,'You place '+short(c.name)+' for free.','t');return}
- if(a.t=='setupDone'){S.phase='main';S.act=S.first;startTurn(S);return}
+ if(a.t=='setup'){const c=take(pl.hand,a.card);place(S,i,c,a.lane);log(S,(i==0?'You place ':'They place ')+short(c.name)+' for free.',i==0?'t':'o');return}
+ if(a.t=='setupDone'){if(S.twoSetup&&i==0){S.act=1;return}S.phase='main';S.act=S.first;startTurn(S);return}
  if(S.phase!='main')return;
  if(a.t=='end'){log(S,(i==0?'You end':'They end')+' the turn.',i==0?'t':'o');endTurn(S);return}
  if(a.t=='flare'){pl.flare=true;pl.hp-=1;pl.res=Math.min(9,pl.res+1);log(S,'Flare Peaks: '+(i==0?'you':'they')+' lose 1 Health for 1 Resource.','y');ev(S,{k:'face',i,amt:1});checkEnd(S);return}
@@ -199,7 +199,7 @@ G.apply=function(S,a){const i=S.act,pl=S.p[i],o=S.p[opp(i)],oi=opp(i),who=i==0?'
    if(c.role=='Attacker'&&c.stars>=3){pl.hp-=1;ev(S,{k:'face',i,amt:1})}}else{c=take(pl.hand,a.card);pl.disc.push(c)}
   pl.res=Math.min(9,pl.res+1);log(S,who+' sell '+short(c.name)+' for 1 Resource'+(a.board&&c.role=='Attacker'&&c.stars>=3?' (−1 Health)':'')+'.','g');ev(S,{k:'sell'});checkDeaths(S);checkEnd(S);return}
  if(a.t=='move'){pl.moved=true;const L=pl.lanes.findIndex(x=>x&&x.id==a.c);const c=pl.lanes[L];pl.lanes[L]=null;pl.lanes[a.lane]=c;log(S,who+' move '+short(c.name)+' to lane '+(a.lane+1)+'.',i==0?'t':'o');ev(S,{k:'move',id:c.id});checkDeaths(S);return}
- if(a.t=='build'){const cs=laneCost(S,i);pl.res-=cs;const nl=nextLane(S,i);pl.lo[nl]=true;pl.lh[nl]=S.lhp;pl.open++;pl.builtT=true;pl.built++;log(S,who+' build lane '+(nl+1)+' for '+cs+(cs==1?' Resource':' Resources')+'.',i==0?'t':'o');ev(S,{k:'place'});return}
+ if(a.t=='build'){const cs=laneCost(S,i);pl.res-=cs;const nl=(a.lane!=null&&!pl.lo[a.lane])?a.lane:nextLane(S,i);pl.lo[nl]=true;pl.lh[nl]=S.lhp;pl.open++;pl.builtT=true;pl.built++;log(S,who+' build lane '+(nl+1)+' for '+cs+(cs==1?' Resource':' Resources')+'.',i==0?'t':'o');ev(S,{k:'place'});return}
  if(a.t=='focus'){const P=S.p[0],B=S.p[1];if(S.need.kind=='atk')P.focus=a.lane;else P.dfocus=a.lane;S.need=null;
   const af=S.act==0?P.focus:B.focus,df=S.act==0?B.dfocus:P.dfocus;
   log(S,(S.act==0?'You strike at lane '+(af+1)+'. They guard lane '+(df+1):'They strike at lane '+(af+1)+'. You guard lane '+(df+1))+'.'+(af===df?' Same lane! The guard is ready for it.':''),af===df?'b':'y');return}
@@ -510,6 +510,7 @@ const css=`
 #gm .ginfo{max-height:none!important;font-size:12.5px!important;line-height:1.25}
 #gm .gside{max-height:38%!important;overflow-y:auto}
 }
+.ghelms{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.ghelm{width:44px;height:44px;padding:2px;background:#2a2219;border:1px solid #000;cursor:pointer}.ghelm img{width:36px;height:36px;image-rendering:pixelated}.ghelm.on{outline:2px solid var(--yel)}
 `;
 function build(){if($('gm'))return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const d=document.createElement('div');d.id='gm';d.setAttribute('aria-hidden','true');
@@ -538,6 +539,9 @@ function regDecks(){myDecks().forEach(d=>{G.DECKS[dkKey(d)]={land:d.land,list:d.
 function dname(k){if(G.DECKS[k]&&G.DECKS[k].name)return G.DECKS[k].name;const d=myDecks().find(x=>dkKey(x)==k);return d?d.name:k}
 function dkArt(d){const D=G.defs();for(const[n]of d.list){const x=D[n];if(x&&x.type=='Creature'&&x.art)return 'dbcut/'+x.art+'.png'}return STARTER[dkCont(d)][0]}
 function autoThem(){const k=opts.you;const c=STARTER[k]?k:dkCont(myDecks().find(x=>dkKey(x)==k)||{land:'Flare Peaks'});return c=='Ignar'?'Kronesis':'Ignar'}
+const HELMS=['','yin','yang','fire','earth','nature','metal','lightning','organism','water'];function helmSrc(h){return HELMS.includes(h)&&h?'ic/helm_'+h+'.png':'ox/ic_helm.png'}
+function prof(){return{name:String(store.get('goe-name','')||'').slice(0,16),helm:String(store.get('goe-helm','')||'')}}
+function who(i){if(i==0){const p=prof();return{name:p.name||'You',helm:p.helm}}if(S&&S.online){const n=S.guest?S.hname:S.gname,h=S.guest?S.hhelm:S.ghelm;return{name:n||'Opponent',helm:h||''}}return{name:'Opponent',helm:''}}
 function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('gnew').style.display='none';$('gtitle').textContent='Play a Match';
  const D=myDecks();if(!STARTER[opts.you]&&!D.some(d=>dkKey(d)==opts.you))opts.you='Ignar';
  if(opts.them&&!STARTER[opts.them]&&!D.some(d=>dkKey(d)==opts.them))opts.them=null;
@@ -546,6 +550,9 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  const them=[['','Other starter'],['Ignar','Ignar starter'],['Kronesis','Kronesis starter']].concat(D.filter(dkOk).map(d=>[dkKey(d),d.name]));
  const cur=D.find(d=>dkKey(d)==opts.you);
  $('gbody').innerHTML=`<div class="gsetup">
+ <h3 class="rs">Your Guardian</h3>
+ <div class="gtog">Name:<input id="gname" class="gsel" maxlength="16" placeholder="You" value="${esc(prof().name)}" style="width:150px"></div>
+ <div class="ghelms">${HELMS.map(h=>`<button class="ghelm ${prof().helm==h?'on':''}" data-helm="${h}" title="${h?h[0].toUpperCase()+h.slice(1):'Steel'}"><img src="${helmSrc(h)}" alt=""></button>`).join('')}</div>
  <h3 class="rs">Choose your deck</h3>
  <div class="gpick">${deckOpt('Ignar',STARTER.Ignar[0],'Ignar','Starter deck. '+STARTER.Ignar[1])}${deckOpt('Kronesis',STARTER.Kronesis[0],'Kronesis','Starter deck. '+STARTER.Kronesis[1])}
  ${D.map(d=>deckOpt(dkKey(d),dkArt(d),d.name,`${esc(dkCont(d))} · ${dkCount(d)} cards${dkOk(d)?'':' (not ready)'}`)).join('')}
@@ -568,7 +575,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  $('gbody').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>watch(store.get('goe-replays',[])[+b.dataset.rp]));
  $('gthem').onchange=e=>{opts.them=e.target.value||null;sfx('tab')};
  $('gbuild').onclick=()=>builder(null);if($('gedit'))$('gedit').onclick=()=>builder(cur);if($('gdelc'))$('gdelc').onclick=()=>delDeck(cur);
- $('gstart').onclick=start;$('ghost').onclick=()=>{sfx('tab');netHost()};$('gjoin').onclick=()=>{sfx('tab');netJoin($('gcodein').value)};$('gcodein').onkeydown=e=>{if(e.key=='Enter')$('gjoin').click()}}
+ $('gstart').onclick=start;$('gname').oninput=e=>store.set('goe-name',e.target.value.slice(0,16));$('gbody').querySelectorAll('[data-helm]').forEach(b=>b.onclick=()=>{store.set('goe-helm',b.dataset.helm);sfx('tab');setupScreen()});$('ghost').onclick=()=>{sfx('tab');netHost()};$('gjoin').onclick=()=>{sfx('tab');netJoin($('gcodein').value)};$('gcodein').onkeydown=e=>{if(e.key=='Enter')$('gjoin').click()}}
 // ---------------- deck builder ----------------
 let bd=null;
 const KORD={Creature:0,Action:1,Ring:2,Perma:3,Attachment:4};
@@ -631,13 +638,13 @@ function creatureEl(i,c,lane){const p=G.pow(S,i,c),v=G.remV(S,i,c),mv=G.maxV(S,i
  return `<div class="${cls.join(' ')}" data-id="${c.id}">${cardFace(c)}<div class="gfx">${fx.join('')}</div><div class="gbad"><span class="${pc}"><img src="ox/ic_sword.png" alt="">${p}</span><span class="${vc}"><img src="ox/ic_heart.png" alt="">${v}</span></div></div>`}
 function slot(pl,k,label,i){const c=pl[k];return `<div class="gslot ${c?'full':''}" data-slot="${k}" data-side="${i}" title="${c?esc(c.name+': '+(def(c).text||'')):label}">${c?esc(G.short(c.name)):label}</div>`}
 function head(i){const pl=S.p[i],k=ORB[(G.defs()[pl.land]||{}).cont]||'share';const hp=Math.max(0,pl.hp);
- return `<div class="ghead"><div class="gg gface" data-face="${i}"><img src="ox/ic_helm.png" alt="">${i==0?'You':'Opponent'}<span class="ghp"><i style="width:${Math.min(100,hp/(pl.mhp||15)*100)}%"></i><b>${hp} / ${pl.mhp||15}</b></span></div>
+ return `<div class="ghead"><div class="gg gface" data-face="${i}"><img src="${helmSrc(who(i).helm)}" alt="">${esc(who(i).name)}<span class="ghp"><i style="width:${Math.min(100,hp/(pl.mhp||15)*100)}%"></i><b>${hp} / ${pl.mhp||15}</b></span></div>
  <span class="gst" title="Resources">${orb(k)}${pl.res}/9</span><span class="gst" title="Cards in deck"><img src="ox/ic_chest.png" alt="">${pl.deck.length}</span>${i==1?`<span class="gst" title="Cards in hand"><img src="ic/card.png" alt="">${pl.hand.length}</span>`:''}
  ${slot(pl,'ring','Ring',i)}<div class="gslot full" title="${esc(pl.land+': '+(G.defs()[pl.land]||{}).text)}">${esc(pl.land.replace(' Peaks',''))}</div>${slot(pl,'perma','Perma',i)}</div>`}
 function lanes(i){const pl=S.p[i];return `<div class="glanes">${pl.lanes.map((c,l)=>`<div class="glane" data-lane="${l}" data-side="${i}">${c?creatureEl(i,c,l):(G.isOpen(S,i,l)?(S.mode=='build'?`empty<small class="glh">Lane damage ${'●'.repeat(S.lhp-S.p[i].lh[l])}${'○'.repeat(S.p[i].lh[l])}</small>`:'empty'):'<span class="gclosed">not built</span>')}${!S.need&&S.p[i].focus===l?'<b class="gfoc a">⚔ +100</b>':''}${!S.need&&S.p[i].dfocus===l?'<b class="gfoc d">🛡 +100</b>':''}</div>`).join('')}</div>`}
 function zbg(i){const k=/Frost/.test(S.p[i].land||'')?'kr':'ig';return k=='kr'?'background:linear-gradient(#06142ecc,#06142ebb),url(bg/kr4.jpg) center/cover':'background:linear-gradient(#2a0804cc,#2a0804bb),url(bg/ig6.jpg) center/cover'}
 function render(){if(!S)return;const me=S.p[0];
- const prompt=rp?rpPrompt():S.phase=='setup'?'Free setup: pick a 1★ creature from your hand, then an empty lane. Up to three.':S.phase=='over'?'':S.need?(S.need.kind=='atk'?'Secretly pick your STRIKE lane (+100 Power when attacking from it).':'They are about to attack! Secretly pick your GUARD lane (+100 Vigor there).'):S.act==0?(mode=='move'?'Pick an empty lane to move to.':'Your turn.'):S.online?'Your friend is taking their turn…':'Opponent is thinking…';
+ const prompt=rp?rpPrompt():S.phase=='setup'?'Free setup: pick a 1★ creature from your hand, then an empty lane. Up to three.':S.phase=='over'?'':S.need?(S.need.kind=='atk'?'Secretly pick your STRIKE lane (+100 Power when attacking from it).':'They are about to attack! Secretly pick your GUARD lane (+100 Vigor there).'):S.act==0?(mode=='move'?'Pick an empty lane to move to.':mode=='build'?'Pick which lane to build.':'Your turn.'):S.online?'Your friend is taking their turn…':'Opponent is thinking…';
  $('gmain').innerHTML=`${rp?`<div class="gohand">${S.p[1].hand.map(c=>`<div class="gc" title="${esc(c.name)}">${cardFace(c)}</div>`).join('')}</div>`:''}<div class="gzone opp" style="${zbg(1)}">${head(1)}${lanes(1)}</div><div class="gmid"><span>${esc(prompt)}</span></div><div class="gzone me" style="${zbg(0)}">${lanes(0)}${head(0)}</div><div class="ghand" id="ghand">${me.hand.map(c=>{const cs=G.cost(S,0,c);const dim=S.phase=='main'&&(cs>me.res||me.plays>=2);
   return `<div class="gcard"><div class="gc ${sel&&sel.id==c.id?'sel':''} ${dim?'dim':''}" data-hid="${c.id}">${cardFace(c)}<span class="gcost">${cs}${orb(ORB[def(c).cont]||'share')}</span></div></div>`}).join('')||'<span class="gtip">No cards in hand.</span>'}</div>`;
  // flags + controls
@@ -645,13 +652,13 @@ function render(){if(!S)return;const me=S.p[0];
  $('gflags').innerHTML=S.phase=='main'?`<span class="${pl.plays>=2?'used':'ok'}">Cards ${pl.plays}/2</span>${S.mode=='ready'?'':`<span class="${pl.attacked?'used':'ok'}">Attack</span>`}<span class="${pl.moved?'used':'ok'}">Move</span><span class="${pl.sold?'used':'ok'}">Sell</span>${pl.land=='Flare Peaks'?`<span class="${pl.flare?'used':'ok'}">Flare</span>`:''}`:'';
  const L=my?G.legal(S):[];
  if(rp){rpControls();info();flushLog();return}
- $('gctl').innerHTML=S.need?[0,1,2].map(l=>`<button class="gbtn big gfp" data-fl="${l}">${S.need.kind=='atk'?'⚔':'🛡'} Lane ${l+1}</button>`).join(''):S.phase=='setup'?`<button class="gbtn big" id="gdone">Done, start the match</button>`:S.phase=='main'?`<button class="gbtn big" id="gend" ${my?'':'disabled'}>End turn</button>${L.some(a=>a.t=='flare')?`<button class="gbtn" id="gflare" title="Flare Peaks: once per turn, lose 1 Health to gain 1 Resource">Flare: −1 Health → +1 ${orb('fire')}</button>`:''}`:`<button class="gbtn big" id="gagain">Play again</button><button class="gbtn big" id="gwatch">Watch replay</button>`;
- if(S.phase=='main'&&my&&L.some(a=>a.t=='build'))$('gctl').insertAdjacentHTML('afterbegin',`<button class="gbtn big" id="gbld">Build lane ${G.nextLane(S,0)+1}: ${G.laneCost(S,0)} Resources</button>`);
- if(S.phase!='over')$('gctl').insertAdjacentHTML('beforeend',`<button class="gbtn" id="ghtog" title="Every now and then Mermus the pigeon drops a hint scroll">Mermus hints: ${hintsOn?'On':'Off'}</button>`);
+ $('gctl').innerHTML=S.need?[0,1,2].map(l=>`<button class="gbtn big gfp" data-fl="${l}">${S.need.kind=='atk'?'⚔':'🛡'} Lane ${l+1}</button>`).join(''):S.phase=='setup'?(S.act==0?`<button class="gbtn big" id="gdone">Done, start the match</button>`:`<div class="gtip">Your friend is placing their free creatures…</div>`):S.phase=='main'?`<button class="gbtn big" id="gend" ${my?'':'disabled'}>End turn</button>${L.some(a=>a.t=='flare')?`<button class="gbtn" id="gflare" title="Flare Peaks: once per turn, lose 1 Health to gain 1 Resource">Flare: −1 Health → +1 ${orb('fire')}</button>`:''}`:`<button class="gbtn big" id="gagain">Play again</button><button class="gbtn big" id="gwatch">Watch replay</button>`;
+ if(S.phase=='main'&&my&&L.some(a=>a.t=='build'))$('gctl').insertAdjacentHTML('afterbegin',`<button class="gbtn big" id="gbld">${mode=='build'?'Cancel building':'Build a lane: '+G.laneCost(S,0)+' Resources'}</button>`);
+ if(S.phase!='over'&&!S.online)$('gctl').insertAdjacentHTML('beforeend',`<button class="gbtn" id="ghtog" title="Every now and then Mermus the pigeon drops a hint scroll">Mermus hints: ${hintsOn?'On':'Off'}</button>`);
  if($('ghtog'))$('ghtog').onclick=()=>{setHints(!hintsOn);if(!hintsOn)pigClear();render()};
  if($('gwatch'))$('gwatch').onclick=()=>watch(rec);
  $('gctl').querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{const n0=S.ev.length;run({t:'focus',lane:+b.dataset.fl});sfx('tab');render();fx(n0);if(S.phase=='main'&&S.act==1&&!busy)aiLoop()});
- if($('gbld'))$('gbld').onclick=()=>{sel=null;mode=null;doAct({t:'build'})};
+ if($('gbld'))$('gbld').onclick=()=>{sel=null;const B=G.legal(S).filter(a=>a.t=='build');if(mode=='build'){mode=null;render();return}if(B.length==1){mode=null;doAct(B[0]);return}mode='build';sfx('tab');render()};
  if($('gdone'))$('gdone').onclick=()=>{sel=null;doAct({t:'setupDone'})};
  if($('gend'))$('gend').onclick=()=>{sel=null;mode=null;doAct({t:'end'})};
  if($('gflare'))$('gflare').onclick=()=>doAct({t:'flare'});
@@ -664,12 +671,12 @@ function overScreen(){const w=S.winner;const d=document.createElement('div');d.c
  $('gmain').appendChild(d);$('gre').onclick=start;$('gset').onclick=setupScreen;$('grw').onclick=()=>watch(rec);sfx(w==0?'magic':'close')}
 function flushLog(){const box=$('glog');if(!box)return;for(;seen.log<S.log.length;seen.log++){const e=S.log[seen.log];const p=document.createElement('p');p.className=e.k;p.textContent=e.t;box.appendChild(p)}while(box.children.length>120)box.firstChild.remove();box.scrollTop=box.scrollHeight}
 // ---------------- selection + targets ----------------
-function actsFor(){if(!S||S.act!=0||busy||rp)return[];const L=G.legal(S);if(!sel)return[];
+function actsFor(){if(!S||S.act!=0||busy||rp)return[];const L=G.legal(S);if(mode=='build')return L.filter(a=>a.t=='build');if(!sel)return[];
  if(S.phase=='setup')return L.filter(a=>a.t=='setup'&&a.card==sel.id);
  if(mode=='move')return L.filter(a=>a.t=='move'&&a.c==sel.id);
  if(sel.kind=='hand')return L.filter(a=>a.t=='play'&&a.card==sel.id);return[]}
 function highlight(){const A=actsFor();const q=s=>$('gmain').querySelector(s);
- A.forEach(a=>{if(a.t=='setup'||a.t=='move'){const e=q(`.glane[data-side="0"][data-lane="${a.lane}"]`);e&&e.classList.add('tg');return}
+ A.forEach(a=>{if(a.t=='setup'||a.t=='move'||a.t=='build'){const e=q(`.glane[data-side="0"][data-lane="${a.lane}"]`);e&&e.classList.add('tg');return}
   if(a.lane!=null){const own=S.p[0].lanes[a.lane];const e=own?q(`[data-id="${own.id}"]`):q(`.glane[data-side="0"][data-lane="${a.lane}"]`);e&&e.classList.add('tg')}
   else if(a.tgt!=null){const e=q(`[data-id="${a.tgt}"]`);e&&e.classList.add('tg')}
   else if(a.ring){const e=q(`.gslot[data-slot="ring"][data-side="1"]`);e&&e.classList.add('tg')}})}
@@ -717,7 +724,7 @@ function wire(){const m=$('gmain');if(rp)return;
   // clicking a glowing target
   let hits=[];
   if(cEl){const id=+cEl.dataset.id;hits=A.filter(a=>a.tgt==id||(side==0&&a.lane==l&&S.p[0].lanes[l]&&S.p[0].lanes[l].id==id&&a.tgt==null))}
-  else if(side==0)hits=A.filter(a=>(a.t=='setup'||a.t=='move'||a.t=='play')&&a.lane==l);
+  else if(side==0)hits=A.filter(a=>(a.t=='setup'||a.t=='move'||a.t=='play'||a.t=='build')&&a.lane==l);
   if(hits.length==1){sel=null;mode=null;doAct(hits[0]);return}
   if(hits.length>1){sel=Object.assign({},sel,{menu:hits});sfx('tab');render();return}
   if(cEl){const id=+cEl.dataset.id;mode=null;sel=sel&&sel.id==id?null:{kind:'board',id};sfx('tab');render()}});
@@ -820,7 +827,7 @@ function pigCheck(){if(!hintsOn||rp||!S||S.phase!='main'){return}
  if(busy||pig.turn==S.turnNo)return;pig.turn=S.turnNo;pig.since++;
  const a=getHint();if(!a||a.t=='end')return;
  const go=pig.n==0||pig.since>=4||(pig.since>=2&&(strongHint(a)||Math.random()<.35));
- if(go){pig.since=0;pig.n++;setTimeout(()=>{if(S&&S.act==0&&S.phase=='main'&&!rp&&hintsOn)fly()},500)}}
+ if(go){pig.since=0;pig.n++;setTimeout(()=>{if(S&&S.act==0&&S.phase=='main'&&!rp&&hintsOn&&!S.online)fly()},500)}}
 function fly(){pigClear();const L=layer(),W=L.clientWidth,gm=$('gmain');if(!gm)return;
  const lr=L.getBoundingClientRect(),mid=gm.querySelector('.gmid'),mr=(mid||gm).getBoundingClientRect();
  const p=document.createElement('img');p.className='gpig';p.src='ox/pigeon0.png';p.alt='';
@@ -888,17 +895,17 @@ function netHost(){netClose();NET.role='host';NET.code=newCode();regDecks();
  .catch(()=>netMsg('Online play is blocked on this page. It works on the GitHub site: guardiansofeterneahtcg.github.io'))}
 function netJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=5){netMsg('Codes are 5 letters and numbers.');return}
  netClose();NET.role='guest';NET.code=code;regDecks();netMsg('Joining '+code+'…');
- const hello=()=>netSend({t:'hello',key:opts.you,deck:G.DECKS[opts.you]});
+ const hello=()=>netSend({t:'hello',key:opts.you,deck:G.DECKS[opts.you],prof:prof()});
  if(useBC()){NET.bc=new BroadcastChannel('goe-'+code);netWire(onGuestData);hello();return}
  loadPeer().then(()=>{NET.peer=new window.Peer();NET.peer.on('open',()=>{const c=NET.peer.connect('goe-eternea-'+code,{reliable:true});c.on('open',()=>{NET.conn=c;netWire(onGuestData);hello()})});
   NET.peer.on('error',e=>netMsg(e.type=='peer-unavailable'?'No game found with that code.':'Couldn’t connect ('+esc(e.type||'error')+').'))})
  .catch(()=>netMsg('Online play is blocked on this page. It works on the GitHub site: guardiansofeterneahtcg.github.io'))}
 function onHostData(m){
- if(m.t=='hello'&&!S){const gk='Friend:'+(m.key||'deck');G.DECKS[gk]=Object.assign({},m.deck||G.DECKS.Ignar,{name:(m.deck&&m.deck.name)||m.key||'Friend'});NET.gdeck=gk;startOnline(gk);return}
+ if(m.t=='hello'&&!S){const gk='Friend:'+(m.key||'deck');G.DECKS[gk]=Object.assign({},m.deck||G.DECKS.Ignar,{name:(m.deck&&m.deck.name)||m.key||'Friend'});NET.gdeck=gk;NET.gprof=m.prof||{};startOnline(gk);return}
  if(m.t=='act'&&S&&S.online&&S.act==1&&S.phase!='over'){const L=G.legal(S),nk=x=>{const y=Object.assign({},x);delete y.aim;delete y.label;return JSON.stringify(y)},j=nk(m.a),hit=L.find(x=>JSON.stringify(x)==JSON.stringify(m.a))||L.find(x=>nk(x)==j);if(!hit&&m.a.t!='end')return netSync();
   const n0=S.ev.length;run(hit||m.a);render();fx(n0);netSync()}}
 function startOnline(gk){pigClear();rpStop();rp=null;const seed=((Math.random()*4e9)>>>0)||7;const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};
- S=G.newGame(Object.assign({you:opts.you,them:gk,diff:'normal',seed},MO));S.online=1;rec=null;seen.log=0;sel=null;mode=null;$('gnew').style.display='';
+ S=G.newGame(Object.assign({you:opts.you,them:gk,diff:'normal',seed,online:1},MO));S.online=1;const hp0=prof(),gp=NET.gprof||{};S.hname=hp0.name;S.hhelm=hp0.helm;S.gname=String(gp.name||'').slice(0,16);S.ghelm=String(gp.helm||'');rec=null;seen.log=0;sel=null;mode=null;$('gnew').style.display='';
  $('gtitle').textContent=`Online: ${dname(opts.you)} vs ${dname(gk)}`;board();sfx('open');render();netSync()}
 function netSync(){if(NET.role=='host'&&S)netSend({t:'state',st:JSON.stringify(S)})}
 const SWAPW=[['You','They'],['Your','Their'],['you','they'],['your','their'],['yours','theirs']];
