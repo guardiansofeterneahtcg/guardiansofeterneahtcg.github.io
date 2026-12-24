@@ -338,7 +338,9 @@ const css=`
 .gopt{width:170px;padding:10px 8px;background:#3a3024;border:2px solid var(--edge);box-shadow:inset 1px 1px 0 #5a4e3c;color:var(--or);text-shadow:1px 1px 0 #000;font:700 16px Cinzel,serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
 .gopt img{height:86px;image-rendering:pixelated}
 .gopt small{font:400 13px "Alegreya Sans",sans-serif;color:#d8c8a8}
-.gopt.on{background:#5a4528;outline:2px solid var(--yel)}.gopt:disabled{opacity:.5;cursor:default}
+.gopt{background:linear-gradient(#00000038,#00000070),url(wood3.png) 0 0/192px 96px #4a3622!important;box-shadow:inset 1px 1px 0 #9a7a52,inset -1px -1px 0 #1e140a,0 2px 4px #0008!important}
+.gopt.on{background:linear-gradient(#ffcf6a22,#00000040),url(wood3.png) 0 0/192px 96px #6a4a28!important;outline:2px solid var(--yel)}
+.gopt.gnewdk{background:linear-gradient(#00000060,#00000090),url(wood3.png) 0 0/192px 96px #3a2a1a!important}.gopt:disabled{opacity:.5;cursor:default}
 .gnewdk{border-style:dashed}
 .gask{position:absolute;inset:0;z-index:40;background:#000a;display:grid;place-items:center}.gask .panel{padding:16px 22px;max-width:360px;text-align:center;color:#f0e0c0;font:16px "Alegreya Sans",sans-serif}.gask p{margin:0 0 12px}.gask .panel>div{display:flex;gap:8px;justify-content:center}
 .gsel{background:#1c1610;border:2px solid var(--edge);color:#f0e0c0;font:14px "Alegreya Sans",sans-serif;padding:4px 6px}
@@ -375,6 +377,10 @@ const css=`
 .glane{position:relative}.gfoc{position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;font:800 11px Cinzel,serif;padding:1px 5px;border:1px solid #000;white-space:nowrap;z-index:3}.gfoc.a{background:#ffb02a;color:#2a1000}.gfoc.d{background:#8fd3ff;color:#001a2a;top:-2px;bottom:auto}.gfp{min-width:0!important;padding:8px 10px!important}
 .gc.spent{transform:rotate(-7deg);filter:brightness(.6) saturate(.6)}.gc.spent::after{content:'SPENT';position:absolute;left:50%;top:40%;transform:translateX(-50%) rotate(7deg);font:800 11px Cinzel,serif;background:#000c;color:#ff981f;padding:1px 5px;border:1px solid #ff981f;z-index:4}
 .glh{display:block;font:700 11px Cinzel,serif;color:#e8c068;margin-top:4px}.gclosed{color:#7a6a52;font-style:italic}.glane:has(.gclosed){background:repeating-linear-gradient(45deg,#0000 0 8px,#0003 8px 16px);border-style:dotted!important;opacity:.7}
+.gonline{margin:14px auto 4px;max-width:560px;padding:12px 16px 14px;background:url(stone.png) var(--stone,#4a4034);background-size:128px;image-rendering:pixelated;border:2px solid var(--edge,#1a140e);box-shadow:inset 1px 1px 0 var(--hi,#7a6a52),inset -1px -1px 0 #2a241c,0 6px 18px #000a;text-align:center}
+.gonline h3{margin:0 0 4px}.gonline *{image-rendering:auto}.gonline .gnote{color:#e8d8b8;text-shadow:1px 1px 0 #000}
+.gonline .gtog{justify-content:center;flex-wrap:wrap}
+#gnetmsg{margin:0}#gnetmsg.on{margin-top:10px;padding:8px 10px;background:#0009;border:1px solid #000;box-shadow:inset 0 0 0 1px #5a4a36;color:#f2e6cf;text-align:center}
 .gcode{display:inline-block;font:800 30px Cinzel,serif;letter-spacing:6px;color:#ffb02a;background:#000a;border:2px solid #8a6a2a;padding:2px 12px;margin:6px 0;text-shadow:2px 2px 0 #000}
 .gmid{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:10px 0;font:600 14px "Alegreya Sans",sans-serif;color:var(--yel);text-shadow:1px 1px 0 #000;text-align:center;position:relative}
 .gmid::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:linear-gradient(90deg,#0000,#8a6a2a 12%,#e8c068 50%,#8a6a2a 88%,#0000);box-shadow:0 1px 0 #000a,0 -1px 0 #000a}
@@ -425,7 +431,7 @@ const css=`
 .ginfo h4{margin:0 0 2px;font:700 16px Cinzel,serif;color:var(--or);text-shadow:1px 1px 0 #000}
 .ginfo .sub{color:#b9a888;font-size:12px;margin-bottom:4px}
 .ginfo .bt{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.gbtn{min-height:32px;padding:3px 10px;background:linear-gradient(#ffffff22,#0003),url(wood.png) #5b3a20;background-size:auto,192px;image-rendering:pixelated;border:2px solid var(--edge);box-shadow:inset 1px 1px 0 #8a7a62;color:var(--or);font:700 13px "Alegreya Sans",sans-serif;text-shadow:1px 1px 0 #000;cursor:pointer}
+.gbtn{min-height:32px;padding:3px 10px;background:linear-gradient(#ffffff22,#0003),url(wood3.png) #5b3a20;background-size:auto,192px;image-rendering:pixelated;border:2px solid var(--edge);box-shadow:inset 1px 1px 0 #8a7a62;color:var(--or);font:700 13px "Alegreya Sans",sans-serif;text-shadow:1px 1px 0 #000;cursor:pointer}
 .gbtn:hover{filter:brightness(1.2)}.gbtn:disabled{opacity:.45;cursor:default;filter:none}
 .gbtn.big{min-height:40px;font-size:15px}
 .gctl{display:flex;flex-wrap:wrap;gap:5px;padding:8px;border-bottom:2px solid var(--edge)}
@@ -532,10 +538,10 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  <div class="gtog">Their deck:<select id="gthem" class="gsel">${them.map(([k,t])=>`<option value="${esc(k)}" ${(opts.them||'')==k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  <div class="gtog"><img src="ox/pigeon1.png" alt="" style="width:48px;height:48px;image-rendering:pixelated" title="Mermus">Hints from Mermus the pigeon:<button class="gbtn ${hintsOn?'on':''}" data-hint="1">On</button><button class="gbtn ${hintsOn?'':'on'}" data-hint="0">Off</button></div>
  <button class="gbtn big" id="gstart">Start the match</button>
- <h3 class="rs">Play online with a friend</h3>
+ <div class="gonline"><h3 class="rs">Play online with a friend</h3>
  <p class="gnote" style="margin-top:0">Pick your deck above first. One of you hosts and shares the code, the other joins with it.</p>
  <div class="gtog"><button class="gbtn big" id="ghost">Host a game</button><input id="gcodein" class="gsel" maxlength="5" placeholder="CODE" style="width:90px;text-transform:uppercase;text-align:center;font:700 16px Cinzel,serif"><button class="gbtn big" id="gjoin">Join</button></div>
- <div id="gnetmsg" class="gnote" style="text-align:center"></div>
+ <div id="gnetmsg" class="gnote"></div></div>
  ${replayList()}
  <p class="gnote">Kronesis cards are still drafts, so their text may change. Both Guardians start at 15 Health.</p></div>`;
  $('gbody').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{opts.you=b.dataset.deck;sfx('tab');setupScreen()});
@@ -848,7 +854,7 @@ function rpControls(){const N=rp.frames.length-1;
 // ---------------- online play with room codes ----------------
 const NET={role:null,conn:null,peer:null,code:null,bc:null,gdeck:null};
 const PJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
-function netMsg(t){const b=$('gnetmsg');if(b){b.innerHTML=t;b.style.cssText='text-align:center;background:#000a;border:1px solid #8a6a2a;padding:8px;margin-top:6px;color:#f2e6cf';try{b.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
+function netMsg(t){const b=$('gnetmsg');if(b){b.innerHTML=t;b.classList.add('on');try{b.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
 function loadPeer(){return new Promise((ok,no)=>{if(window.Peer)return ok();const tm=setTimeout(()=>no(new Error('timeout')),6000);const s=document.createElement('script');s.src=PJS;s.onload=()=>{clearTimeout(tm);window.Peer?ok():no(new Error('load'))};s.onerror=()=>{clearTimeout(tm);no(new Error('load'))};document.head.appendChild(s)})}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let k=0;k<5;k++)c+=A[Math.floor(Math.random()*A.length)];return c}
 function netSend(m){try{if(NET.bc)NET.bc.postMessage(Object.assign({from:NET.role},m));else if(NET.conn&&NET.conn.open)NET.conn.send(m)}catch(e){}}

@@ -16,6 +16,12 @@ img{display:block;max-width:100%;image-rendering:auto}img.px,.px img{image-rende
 button{font:inherit;cursor:pointer;color:inherit}
 .rs{color:var(--or);text-shadow:1px 1px 0 #000}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* wood finish */
+.tile,.dtab,.ptab{background:linear-gradient(#00000040,#00000078),url(wood3.png) 0 0/192px 96px #4a3622!important;box-shadow:inset 1px 1px 0 #9a7a52,inset -1px -1px 0 #1e140a,0 2px 4px #0007!important}
+.tile:hover,.dtab:hover,.ptab:hover{background:linear-gradient(#00000018,#00000050),url(wood3.png) 0 0/192px 96px #5a4228!important}
+.dtab[aria-pressed=true],.ptab.on{background:linear-gradient(#ff7a3a30,#00000050),url(wood3.png) 0 0/192px 96px #6b3a1c!important;box-shadow:inset 0 0 0 1px var(--or),inset 1px 1px 0 #c89a62,0 2px 4px #0007!important}
+.tile .th{background:radial-gradient(#3a2c1ccc,#120c06ee)!important}
 </style>
 </head>
 <body>
@@ -69,7 +75,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .book.jump .slot{animation:fadein .5s steps(6)}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .ctrl{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px;position:relative;z-index:4}
-.btn{min-height:40px;padding:6px 16px;background:linear-gradient(#ffffff22,#0003),url(wood.png) #5b3a20;background-size:auto,192px;image-rendering:pixelated;border:2px solid var(--edge);box-shadow:inset 1px 1px 0 #8a7a62,inset -1px -1px 0 #241d15;color:var(--or);text-shadow:1px 1px 0 #000;font-weight:700;transition:filter .2s steps(2),transform .1s steps(2)}
+.btn{min-height:40px;padding:6px 16px;background:linear-gradient(#ffffff22,#0003),url(wood3.png) #5b3a20;background-size:auto,192px;image-rendering:pixelated;border:2px solid var(--edge);box-shadow:inset 1px 1px 0 #8a7a62,inset -1px -1px 0 #241d15;color:var(--or);text-shadow:1px 1px 0 #000;font-weight:700;transition:filter .2s steps(2),transform .1s steps(2)}
 .btn:hover{filter:brightness(1.25)}.btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.45;cursor:default;filter:none}
 .btn:focus-visible,.tab:focus-visible{outline:2px solid var(--yel);outline-offset:1px}
@@ -401,9 +407,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261223c"></script>
-<script src="news.js?v=20261223c"></script>
-<script src="game.js?v=20261223c"></script>
+<script src="cards.js?v=20261223d"></script>
+<script src="news.js?v=20261223d"></script>
+<script src="game.js?v=20261223d"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -537,12 +543,14 @@ const db=$('db'),dbb=$('dbbody'),C=window.CARDS||[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const typeIcon=c=>c.t=='Creature'?(c.r=='Defender'?'shield':'sword'):c.t=='Ring'?'gem':c.t=='Action'?(c.c=='Kronesis'?'ice':'flame'):c.t=='Perma'?'chest':c.t=='Attachment'?'lock':'coins';
 let F={tab:'All',q:'',type:'',sort:'no'};
+const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Snowfolk Scout": "Uncommon", "Frocrabula": "Common", "Snowfolk Iceguard": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Peaks": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
+const srch=c=>{const m=/GOE1-(\d{3})/.exec(c.no||'');const r=m&&RARN[m[1]];return (c.n+' '+(c.a||'')+' '+(c.d||'')+' '+(c.f||'')+' '+(c.no||'')+' '+(r?r+' '+(c.no||'')+'-'+r+' '+RARW[r]:'')+' '+(RARK[c.n]||'')).toLowerCase()};
 const order=C.map((c,i)=>i);
-const list=()=>{let r=C.map((c,i)=>({c,i})).filter(({c})=>(F.tab=='All'||c.c==F.tab)&&(!F.type||c.t==F.type)&&(!F.q||(c.n+' '+(c.a||'')+' '+(c.d||'')+' '+(c.f||'')).toLowerCase().includes(F.q)));
+const list=()=>{let r=C.map((c,i)=>({c,i})).filter(({c})=>(F.tab=='All'||c.c==F.tab)&&(!F.type||c.t==F.type)&&(!F.q||srch(c).includes(F.q)));
  const k={no:(a,b)=>a.i-b.i,name:(a,b)=>a.c.n.localeCompare(b.c.n),cost:(a,b)=>a.c.s-b.c.s,power:(a,b)=>(b.c.p??-1)-(a.c.p??-1),vigor:(a,b)=>(b.c.v??-1)-(a.c.v??-1)}[F.sort];return r.sort(k)};
 const drawGrid=()=>{$('dbt').textContent='Card Database';
  dbb.innerHTML=`<div class="dbbar">${['All','Ignar','Kronesis','Share'].map(t=>`<button class="dtab" data-tab="${t}" aria-pressed="${F.tab==t}">${t}</button>`).join('')}
- <input id="dbq" type="search" placeholder="Search names and text" value="${esc(F.q)}" aria-label="Search cards">
+ <input id="dbq" type="search" placeholder="Search names, text, number or rarity" value="${esc(F.q)}" aria-label="Search cards">
  <select id="dbtype" aria-label="Type"><option value="">All types</option>${['Creature','Action','Ring','Attachment','Perma','Landscape'].map(t=>`<option ${F.type==t?'selected':''}>${t}</option>`).join('')}</select>
  <select id="dbsort" aria-label="Sort"><option value="no">Sort: number</option><option value="name">Sort: name</option><option value="cost">Sort: cost</option><option value="power">Sort: Power</option><option value="vigor">Sort: Vigor</option></select>
  <span class="dbcount" id="dbcount"></span></div><div class="grid" id="dbgrid"></div>`;
