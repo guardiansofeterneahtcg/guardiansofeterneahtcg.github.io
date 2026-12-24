@@ -23,7 +23,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .dtab[aria-pressed=true],.ptab.on{background:linear-gradient(#ff7a3a30,#00000050),url(wood3.png) 0 0/192px 96px #6b3a1c!important;box-shadow:inset 0 0 0 1px var(--or),inset 1px 1px 0 #c89a62,0 2px 4px #0007!important}
 .tile .th{background:radial-gradient(#3a2c1ccc,#120c06ee)!important}
 .tabs[data-sec=lore] .tab[data-sec=play],.tabs[data-sec=play] .tab[data-sec=lore]{display:none}
-.ptabs .ptab{white-space:nowrap;padding-left:2px!important;padding-right:2px!important;flex:1 1 0;min-width:0}.ptabs #ptPlay{flex-grow:1.6}
+.ptabs .ptab{white-space:nowrap;padding-left:2px!important;padding-right:2px!important;flex:1 1 0;min-width:0;overflow:hidden}.ptabs #ptPlay{flex-grow:2;font-size:.82em!important;letter-spacing:-.2px}
+.ldc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 6px}.ldc div{border:2px solid #6b4a2c;border-radius:3px;background:#ffffff40;text-align:center;font-size:12.5px;color:var(--soft);padding:5px 2px}.ldc b{display:block;font-size:19px;color:#7a1d0c}
 </style>
 </head>
 <body>
@@ -228,7 +229,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes blink{50%{opacity:.35}}
 .toc{list-style:none;padding:0!important;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .toc li{margin:0}
-.toc button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:1px dashed #8a6a4a;padding:5px 2px;text-align:left;color:var(--ink);font-size:14.5px;line-height:1.15;min-height:40px}
+.toc button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:1px dashed #8a6a4a;padding:3px 2px;text-align:left;color:var(--ink);font-size:14px;line-height:1.1;min-height:35px}
 .toc button:hover{background:#0000000f;color:#7a1d0c}
 .toc img{width:24px;height:24px;flex:none}
 .toc i{margin-left:auto;font-style:normal;color:var(--soft)}
@@ -240,8 +241,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .wl{display:grid;grid-template-columns:150px 1fr;gap:14px;margin-bottom:10px}
 .wl>img{border:2px solid #3a2414;box-shadow:2px 3px 0 #0004}
 .cont{display:block;width:100%;text-align:left;background:#0000000d;border:1px solid #8a6a4a66;padding:6px 8px;margin-bottom:6px;font:15px Alegreya,Georgia,serif;color:var(--ink);transition:background .2s steps(2),transform .2s steps(2)}
-.cont:hover{background:#00000018;transform:translateX(3px)}
-.cont .sp{display:flex;gap:4px;align-items:flex-end;height:40px;margin-bottom:3px}
+.cont:hover{background:#00000018}
+.cont .sp{display:flex;gap:4px;align-items:flex-end;height:34px;margin-bottom:2px}
 .cont .sp img{height:100%;width:auto}
 .anat{display:grid;grid-template-columns:178px 1fr;gap:22px;align-items:center}
 .anat .legend{border-left:2px solid #7a5a3a66;padding-left:12px!important;margin:0}
@@ -268,7 +269,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .kinds div:hover img{transform:translateY(-4px) rotate(-2deg)}
 .kinds b{display:block;margin-top:5px;font-size:15px}
 .kinds span{display:block;font-size:12.5px;line-height:1.25;color:var(--soft)}
-.bd{display:grid;grid-template-columns:48px repeat(3,50px);gap:6px;justify-content:center;align-items:center;margin:2px 0 10px}
+.bd{display:grid;grid-template-columns:48px repeat(3,44px);gap:5px;justify-content:center;align-items:center;margin:2px 0 10px}
 .sl{aspect-ratio:685/989;border:2px solid #6b4a2c;border-radius:3px;display:grid;place-items:center;font-size:11px;text-align:center;color:var(--soft);background:#ffffff40}
 .sl.b{border-style:dashed}
 .gu{aspect-ratio:685/989;background:#2a1a0e;border-radius:3px;display:grid;place-items:center;font-size:10.5px;color:#f3dfb0;text-align:center}
@@ -335,7 +336,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <div class="store" id="store"></div>
 <div id="lb"><img alt=""></div>
 <style>
-.wmap{position:relative;margin:-4px 0 4px}
+.wmap{position:relative;margin:-8px 0 0}
 .emap{width:100%;cursor:pointer;filter:drop-shadow(0 6px 6px #0006);image-rendering:pixelated}
 #mtip{position:fixed;z-index:45;padding:2px 7px;background:#000c;border:1px solid #5a4e3c;font:600 14px Alegreya Sans,sans-serif;pointer-events:none;opacity:0;transition:opacity .12s steps(2);white-space:nowrap}
 #mtip .w{color:#fff}#mtip .n{color:#ffff00}
@@ -411,25 +412,31 @@ button{font:inherit;cursor:pointer;color:inherit}
 <script>
 {
 const $=id=>document.getElementById(id);
-const LOREPG=['cover','legend','hollowed','world'];const I=n=>`<img class="px" src="ic/${n}.png" alt="">`;
+const LOREPG=['cover','contents','legend','hollowed','pure','world'];const I=n=>`<img class="px" src="ic/${n}.png" alt="">`;
 const P=[
 {k:'cover',t:'Cover',ic:'book',w:'ig',tip:'Click Next or press the right arrow key to open the book.',cls:'cover',h:`<div class="bt"><small>the</small>Book of Eternea</div><img class="lg" src="logo.png" alt="Guardians of Eternea" style="width:258px"><div class="ht" style="font-size:20px">Lore &amp; How to Play</div><div class="row">${['soul','helm','heart','sword','gem','ice'].map(I).join('')}</div><div class="go">▶ Turn the page</div>`},
 {k:'contents',t:'Contents',ic:'scroll',w:'ig',tip:'Click a chapter here or in the Chapters panel to jump to it.',h:`<h2>${I('scroll')}Contents</h2><ul class="toc" id="toc"></ul>`},
-{k:'legend',t:'The legend',ic:'soul',w:'ig',tip:'This book guards the way to the Stone of Souls.',h:`<h2>${I('soul')}The legend</h2>
-<div style="display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:start"><p style="margin:0">The world gained free will and emotions from the gods, who made the <b>Stone of Souls</b> as a resting place for the dead and guarded access to it with the <b>Book of Eternea</b>.</p><img class="px" src="ic/soul.png" alt="" style="width:92px;height:92px"></div>
-<p style="margin-top:12px">Then a war broke out. Nine elemental <b>Hollowed</b> warriors protected the stone until <b>Cerberus</b> sent his brother and his army to war, killing the Hollowed and claiming the stone and its power over death.</p>
+{k:'legend',t:'The legend',ic:'tome',w:'ig',tip:'This book guards the way to the Stone of Souls.',h:`<h2>${I('tome')}The legend</h2>
+<div style="display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:start"><p style="margin:0">The gods gave the world free will and emotions. Together they made the <b>Stone of Souls</b>, a resting place for the souls of the good, hid it, and guarded the way to it with the <b>Book of Eternea</b>.</p><img class="px" src="ic/soul.png" alt="" style="width:92px;height:92px"></div>
+<p style="margin-top:12px">Then <b>Gunmar</b>, god of death, betrayed the others. He joined his brother <b>Cerberus</b>, the cast-out god of the underworld, and the demon <b>Hades</b> led their army to war. Nine elemental <b>Hollowed</b> warriors protected the stone until all of them fell, and Cerberus took the stone and its power over death.</p>
 <div class="note" style="text-align:center;font-style:italic">You are holding the Book of Eternea.</div><i class="stain" style="right:26px;bottom:46px"></i>`},
 {k:'hollowed',t:'The Hollowed',ic:'helm',w:'ig',tip:'There were nine Hollowed, one for each element.',h:`<h2>${I('helm')}The Hollowed</h2>
 <div style="display:flex;justify-content:center;gap:6px;margin:4px 0 14px">${['yin','yang','fire','earth','nature','metal','lightning','organism','water'].map(e=>`<img class="px" src="ic/helm_${e}.png" alt="${e} Hollowed" title="${e[0].toUpperCase()+e.slice(1)}">`).join('')}</div>
 <p>The Hollowed are warriors who choose to be stripped of all emotion to better the world.</p>
-<p>Using the <b>Stone of Souls</b> grants them the power of the gods, but at the risk of losing their own soul.</p>`},
+<p>Using the <b>Stone of Souls</b> grants them the power of the gods, but at the risk of losing their own soul.</p>
+<p>When the nine fell, their souls were pulled into the stone. Cerberus holds them still.</p>`},
+{k:'pure',t:'The pure of heart',ic:'spirit',w:'ig',tip:'Only one soul can use the Stone of Souls safely.',h:`<h2>${I('spirit')}The pure of heart</h2>
+<p>Only one soul in all of Eternea is truly <b>pure of heart</b>. Only they can use the Stone of Souls without losing themselves.</p>
+<p>With it, they could end the war between the underworld, the spirit realm and the world of the living.</p>
+<p>No one knows who it is. They might not know it either.</p>
+<span class="margin">could it be you?</span>`},
 {k:'goal',t:'The goal',ic:'heart',w:'ig',tip:'Creatures have Vigor. Only Guardians have Health.',h:`<h2>${I('heart')}The goal</h2>
 <div class="big"><img class="px" src="ic/heart.png" alt=""><div><b>15</b><span>Health for each Guardian</span></div></div>
 <p>Each player has a <b>Guardian</b> with <b>15 Health</b>. Your creatures fight in up to three lanes that you build. Bring the other Guardian down to <b>0</b> and you win.</p>
 <div class="note">Creatures don't have Health. They have <b>Vigor</b>, the damage they can take before they're destroyed.</div>
 <p class="sm">2 players · ages 14+ · about 30 to 90 minutes</p>`},
-{k:'world',t:'The world',ic:'map',w:'ig',tip:'Ignar hits hard. Kronesis slows you down with Frost and Freeze.',h:`<h2>${I('map')}The world</h2>
-<div class="wmap"><img class="px emap" src="map_px.png" alt="Map of Eternea. Click a land to read about it."></div><p style="font-size:15px;margin:2px 0 8px">Click any land on the map to read its story. Every deck comes from a continent of Eternea.</p>
+{k:'world',t:'The world',ic:'wmap',w:'ig',tip:'Ignar hits hard. Kronesis slows you down with Frost and Freeze.',h:`<h2>${I('wmap')}The world</h2>
+<div class="wmap"><img class="px emap" src="map_px.png" alt="Map of Eternea. Click a land to read about it."></div><p style="font-size:15px;margin:2px 0 8px">Click any land on the map to read its story. Every deck comes from a continent of Eternea. Ignar and Kronesis have fought over land for centuries, and the <b>Night of Steam</b> turned it into hatred.</p>
 <button class="cont" data-w="ig"><div class="sp"><img class="px" src="spr/troxbaby.png" alt=""><img class="px" src="spr/rotan.png" alt=""><img class="px" src="spr/tunk.png" alt=""></div><b>Ignar</b> · fire. Landscape: Flare Peaks.</button>
 <button class="cont" data-w="kr"><div class="sp"><img class="px" src="spr/icecrab.png" alt=""><img class="px" src="spr/kronch.png" alt=""><img class="px" src="spr/mimic.png" alt=""></div><b>Kronesis</b> · ice and sea. Landscape: Frostfang Peaks.</button>`},
 {k:'reading',t:'Reading a card',ic:'card',w:'ig',tip:'Each cost icon on a card is 1 Resource.',h:`<h2>${I('card')}Reading a card</h2>
@@ -446,11 +453,11 @@ const P=[
 <div class="gu">Guardian<br>15</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
 <span></span><div class="sl b">Ring</div><div class="sl b">Land-<br>scape</div><div class="sl b">Perma</div><div class="who">YOU</div></div>
 <ul style="font-size:15px"><li><b>Up to 3 lanes</b>, one creature in each. You start with only the <b>middle lane</b>.</li><li>Only <b>1 Ring</b> and <b>1 Perma</b> out at once. A new one replaces the old.</li><li>Permas <b>can't be destroyed</b>.</li></ul>`},
-{k:'lanes',t:'Building lanes',ic:'build',w:'ig',tip:'A 300+ Power hit breaks an empty lane in one go.',h:`<h2>${I('tower')}Building lanes</h2>
-<p style="font-size:15px">You start with only your <b>middle lane</b>. Once a turn you can build another one.</p>
+{k:'lanes',t:'Building lanes',ic:'build',w:'ig',tip:'A 300+ Power hit breaks an empty lane in one go.',h:`<h2>${I('build')}Building lanes</h2>
+<p style="font-size:15px">You start with only your <b>middle lane</b>. Once a turn you can build another one, on whichever side you want.</p>
 <ul style="font-size:15px"><li>2nd lane: <b>2 Resources</b>. 3rd lane: <b>3 Resources</b>.</li><li>Creatures can only go in lanes you've built. If you face a lane they haven't built, you hit their Guardian.</li></ul>
 <p style="font-size:15px;margin-bottom:4px">If their lane is <b>built but empty</b>, you can attack the lane instead of their Guardian. Lanes take damage by the Guardian chart:</p>
-<div class="bd" style="grid-template-columns:repeat(3,1fr);gap:6px;text-align:center"><div class="sl">Under 150<br><b>1</b></div><div class="sl">150+<br><b>2</b></div><div class="sl">300+<br><b>3</b></div></div>
+<div class="ldc"><div>Under 150 Power<b>1</b></div><div>150+ Power<b>2</b></div><div>300+ Power<b>3</b></div></div>
 <p style="font-size:15px;margin-top:8px">Put a token on the lane for each point. At <b>3</b> the lane breaks, goes back to not built, and that Guardian loses <b>3 Health</b>. You always keep at least 1 lane.</p>`},
 {k:'setup',t:'Setting up',ic:'dice',w:'ig',tip:'If you go first, you can’t attack on turn 1.',h:`<h2>${I('dice')}Setting up</h2><ul class="steps">${[['map','Put your <b>Landscape</b> in the middle of your back row.'],['card','Shuffle. Both players draw <b>7</b>.'],['dice','Roll dice. Highest goes first, but <b>can’t attack</b> on their first turn.'],['sword','You start with only your <b>middle lane</b>. Put a <b>1★ creature</b> from your hand into it for free.'],['map','Use your Landscape’s <b>Start</b> ability.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>`},
 {k:'turn',t:'Your turn',ic:'hourglass',w:'ig',tip:'Selling doesn’t count as one of your 2 cards.',h:`<h2>${I('hourglass')}Your turn</h2><ul class="steps" style="font-size:15px">${[['card','<b>Draw</b> 1.'],['gem','<b>Gain 3 Resources.</b> They carry over, up to 9.'],['chest','<b>Play</b> up to 2 cards of any type.'],['tower','<b>Build</b> 1 lane. The 2nd lane costs 2 Resources, the 3rd costs 3.'],['map','<b>Move</b> 1 creature to an empty lane.'],['sword','<b>Attack</b> with 1 creature. Actions don’t use it up.'],['hourglass','<b>End</b>: end-of-turn effects happen.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
@@ -506,16 +513,16 @@ lb.onclick=()=>lb.classList.remove('on');
 
 /* ---------- clickable world map ---------- */
 const LORE={
- 10:{n:'Ignar',img:'lore/ig6.jpg',w:'ig',t:['Land of fire, ash and lava. Home of the Trox, the Phoenixes, the Sparks and the Sentinels.','Its Landscape is <b>Flare Peaks</b>.']},
- 18:{n:'Kronesis',img:'lore/kr4.jpg',w:'kr',t:['A frozen continent split in two by a thick sheet of ice.','Above the ice are the snow cities of <b>Frosthold</b>, where the Snowfolk keep their lamps lit through an endless winter while the Sentinels guard the walls. Below is <b>the Deep</b>, a dark sea of glowing fish, giant crabs and hungry hunters, where Mermada rules the reef.','Its Landscape is <b>Frostfang Peaks</b>.']},
+ 10:{n:'Ignar',img:'lore/ig6.jpg',w:'ig',t:['Land of fire, ash and lava. Home of the Trox, the Phoenixes, the Sparks and the Sentinels.','Its god is <b>Angnar</b>, a giant of cooling lava with fire in the cracks of his skin.','On the <b>Night of Steam</b>, an eruption hit the edge of the ice and a whole Snowfolk city fell into the sea. Kronesis has never forgiven it.','Its Landscape is <b>Flare Peaks</b>.']},
+ 18:{n:'Kronesis',img:'lore/kr4.jpg',w:'kr',t:['A frozen continent split in two by a thick sheet of ice.','Above the ice are the snow cities of <b>Frosthold</b>, where the Snowfolk keep their lamps lit through an endless winter while the Sentinels guard the walls. Below is <b>the Deep</b>, a dark sea of glowing fish, giant crabs and hungry hunters, where Mermada rules the reef.','Its god is <b>Ondrith</b>, the Tide Mother. Her creatures began in the Deep, and some evolved onto the ice.','Its Landscape is <b>Frostfang Peaks</b>.']},
  38:{ref:18},
- 1:{n:'Uncharted land',img:'lore/r1.jpg',t:['Rolling forests and wide green grassland.']},
+ 1:{n:'Sylvara',img:'lore/r1.jpg',t:['Rolling forests and wide green grassland.','Uncharted. Its story has not been told yet.']},
  2:{n:'Uncharted isle',img:'lore/r2.jpg',t:['A small wooded island in the far north-west.']},
- 3:{n:'Uncharted land',img:'lore/r3.jpg',t:['Dark pine forest wrapped around a deep lake.']},
- 7:{n:'Uncharted land',img:'lore/r7.jpg',t:['Sweeping sand dunes under a hot sun.']},
- 12:{n:'Uncharted land',img:'lore/r12.jpg',t:['More desert, cut off from the north by a narrow channel.']},
- 13:{n:'Uncharted land',img:'lore/r13.jpg',t:['Snow-capped mountains and rocky foothills.']},
- 16:{n:'Uncharted land',img:'lore/r16.jpg',t:['A second mountain range with snowy peaks.']},
+ 3:{n:'Tonarris',img:'lore/r3.jpg',t:['Dark pine forest wrapped around a deep lake.','Uncharted. Its story has not been told yet.']},
+ 7:{n:'Ferrova',img:'lore/r7.jpg',t:['Sweeping sand dunes under a hot sun.','Uncharted. Its story has not been told yet.']},
+ 12:{n:'Ferrova',img:'lore/r12.jpg',t:['More of Ferrova\'s desert, cut off from the north by a narrow channel.','Uncharted. Its story has not been told yet.']},
+ 13:{n:'Terrak',img:'lore/r13.jpg',t:['Snow-capped mountains and rocky foothills.','Uncharted. Its story has not been told yet.']},
+ 16:{n:'Terrak',img:'lore/r16.jpg',t:['The other half of Terrak, a mountain range with snowy peaks.','Uncharted. Its story has not been told yet.']},
  0:{n:'The sea',img:'lore/kr1.jpg',t:['The waters between the continents.']}
 };
 const loreOf=id=>{let L=LORE[id];if(L&&L.ref!=null)L=LORE[L.ref];return L};
