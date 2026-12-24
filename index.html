@@ -427,9 +427,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261224m"></script>
-<script src="news.js?v=20261224m"></script>
-<script src="game.js?v=20261224m"></script>
+<script src="cards.js?v=20261224n"></script>
+<script src="news.js?v=20261224n"></script>
+<script src="game.js?v=20261224n"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -718,7 +718,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key=='Ar
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 
 // ---- sound effects (original, RuneScape-inspired UI sounds) ----
-const SFXN=['page','click','tab','pop','open','close','magic'];let sfxOn=true,sctx=null;const SB={};
+const SFXN=['page','click','tab','pop','open','close','magic','crunch','crunch2'];let sfxOn=true,sctx=null;const SB={};
 try{sfxOn=localStorage.getItem('goe-sfx')!=='off'}catch(e){}
 const sfxInit=()=>{if(sctx)return;try{sctx=new(window.AudioContext||window.webkitAudioContext)();
  SFXN.forEach(n=>fetch('sfx/'+n+'.wav').then(r=>r.arrayBuffer()).then(b=>sctx.decodeAudioData(b)).then(d=>{SB[n]=d}).catch(()=>{}))}catch(e){sctx=null}};
