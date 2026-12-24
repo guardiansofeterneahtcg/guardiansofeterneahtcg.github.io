@@ -879,8 +879,8 @@ function netJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if
  .catch(()=>netMsg('Online play is blocked on this page. It works on the GitHub site: guardiansofeterneahtcg.github.io'))}
 function onHostData(m){
  if(m.t=='hello'&&!S){const gk='Friend:'+(m.key||'deck');G.DECKS[gk]=Object.assign({},m.deck||G.DECKS.Ignar,{name:(m.deck&&m.deck.name)||m.key||'Friend'});NET.gdeck=gk;startOnline(gk);return}
- if(m.t=='act'&&S&&S.online&&S.act==1&&S.phase!='over'){const L=G.legal(S),j=JSON.stringify(m.a);if(!L.some(x=>JSON.stringify(x)==j)&&m.a.t!='end')return netSync();
-  const n0=S.ev.length;run(m.a);render();fx(n0);netSync()}}
+ if(m.t=='act'&&S&&S.online&&S.act==1&&S.phase!='over'){const L=G.legal(S),nk=x=>{const y=Object.assign({},x);delete y.aim;delete y.label;return JSON.stringify(y)},j=nk(m.a),hit=L.find(x=>JSON.stringify(x)==JSON.stringify(m.a))||L.find(x=>nk(x)==j);if(!hit&&m.a.t!='end')return netSync();
+  const n0=S.ev.length;run(hit||m.a);render();fx(n0);netSync()}}
 function startOnline(gk){pigClear();rpStop();rp=null;const seed=((Math.random()*4e9)>>>0)||7;const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};
  S=G.newGame(Object.assign({you:opts.you,them:gk,diff:'normal',seed},MO));S.online=1;rec=null;seen.log=0;sel=null;mode=null;$('gnew').style.display='';
  $('gtitle').textContent=`Online: ${dname(opts.you)} vs ${dname(gk)}`;board();sfx('open');render();netSync()}
