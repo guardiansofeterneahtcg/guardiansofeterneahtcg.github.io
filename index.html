@@ -25,6 +25,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .tabs[data-sec=lore] .tab[data-sec=play],.tabs[data-sec=play] .tab[data-sec=lore]{display:none}
 .ptabs .ptab{white-space:nowrap;padding-left:2px!important;padding-right:2px!important;flex:1 1 0;min-width:0;overflow:hidden}.ptabs #ptPlay{flex-grow:2;font-size:.82em!important;letter-spacing:-.2px}
 .ldc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 6px}.ldc div{border:2px solid #6b4a2c;border-radius:3px;background:#ffffff40;text-align:center;font-size:12.5px;color:var(--soft);padding:5px 2px}.ldc b{display:block;font-size:19px;color:#7a1d0c}
+.cur[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -185,7 +186,7 @@ button{font:inherit;cursor:pointer;color:inherit}
     <div class="ptabs" role="tablist"><button class="ptab on" id="ptLore" role="tab" aria-selected="true">Lore</button><button class="ptab" id="ptPlay" role="tab" aria-selected="false">How to Play</button><button class="ptab" id="ptNews" role="tab" aria-selected="false">News<i class="newdot" id="newdot"></i></button></div>
     <div id="chapView">
     <div class="tabs" id="tabs" data-sec="lore"></div>
-    <div class="cur"><span class="rs">Reading:</span> <span id="curname" style="color:var(--yel);text-shadow:1px 1px 0 #000"></span></div>
+    <div class="cur" hidden><span class="rs">Reading:</span> <span id="curname" style="color:var(--yel);text-shadow:1px 1px 0 #000"></span></div>
     </div>
     <div id="newsView" hidden><div class="news" id="news"></div></div>
   </div>
@@ -224,7 +225,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .cover .lg{width:262px;max-width:100%;filter:drop-shadow(2px 3px 0 #000)}
 .cover .row{display:flex;gap:6px}
 .cover .row img{width:40px;height:40px}
-.cover .ht{font:700 26px Cinzel,Georgia,serif;color:#ffd27a;text-shadow:2px 2px 0 #000}.cover .bt{font:800 32px/1.05 Cinzel,Georgia,serif;color:#ffe6a0;text-shadow:2px 2px 0 #000;letter-spacing:.02em}.cover .bt small{display:block;font-size:15px;color:#f3dfb0;font-weight:400;margin-bottom:4px}
+.cover .ht{font:700 26px Cinzel,Georgia,serif;color:#ffd27a;text-shadow:2px 2px 0 #000}.cover .bt{font:800 26px/1.1 Cinzel,Georgia,serif;color:#ffe6a0;text-shadow:2px 2px 0 #000;letter-spacing:0;max-width:100%}.cover .bt small{display:block;font-size:15px;color:#f3dfb0;font-weight:400;margin-bottom:4px}
 .cover .go{font-size:15px;color:#f3dfb0;opacity:.9;animation:blink 1.4s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
 .toc{list-style:none;padding:0!important;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
@@ -418,7 +419,7 @@ const P=[
 {k:'contents',t:'Contents',ic:'scroll',w:'ig',tip:'Click a chapter here or in the Chapters panel to jump to it.',h:`<h2>${I('scroll')}Contents</h2><ul class="toc" id="toc"></ul>`},
 {k:'legend',t:'The legend',ic:'tome',w:'ig',tip:'This book guards the way to the Stone of Souls.',h:`<h2>${I('tome')}The legend</h2>
 <div style="display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:start"><p style="margin:0">The gods gave the world free will and emotions. Together they made the <b>Stone of Souls</b>, a resting place for the souls of the good, hid it, and guarded the way to it with the <b>Book of Eternea</b>.</p><img class="px" src="ic/soul.png" alt="" style="width:92px;height:92px"></div>
-<p style="margin-top:12px">Then <b>Gunmar</b>, god of death, betrayed the others. He joined his brother <b>Cerberus</b>, the cast-out god of the underworld, and the demon <b>Hades</b> led their army to war. Nine elemental <b>Hollowed</b> warriors protected the stone until all of them fell, and Cerberus took the stone and its power over death.</p>
+<p style="margin-top:12px">Then <b>Gunmar</b>, god of death, betrayed the others. He joined his brother <b>Cerberus</b>, the cast-out god of the underworld, and the demon <b>Ruinox</b> led their army to war. Nine elemental <b>Hollowed</b> warriors protected the stone until all of them fell, and Cerberus took the stone and its power over death.</p>
 <div class="note" style="text-align:center;font-style:italic">You are holding the Book of Eternea.</div><i class="stain" style="right:26px;bottom:46px"></i>`},
 {k:'hollowed',t:'The Hollowed',ic:'helm',w:'ig',tip:'There were nine Hollowed, one for each element.',h:`<h2>${I('helm')}The Hollowed</h2>
 <div style="display:flex;justify-content:center;gap:6px;margin:4px 0 14px">${['yin','yang','fire','earth','nature','metal','lightning','organism','water'].map(e=>`<img class="px" src="ic/helm_${e}.png" alt="${e} Hollowed" title="${e[0].toUpperCase()+e.slice(1)}">`).join('')}</div>
@@ -428,8 +429,7 @@ const P=[
 {k:'pure',t:'The pure of heart',ic:'spirit',w:'ig',tip:'Only one soul can use the Stone of Souls safely.',h:`<h2>${I('spirit')}The pure of heart</h2>
 <p>Only one soul in all of Eternea is truly <b>pure of heart</b>. Only they can use the Stone of Souls without losing themselves.</p>
 <p>With it, they could end the war between the underworld, the spirit realm and the world of the living.</p>
-<p>No one knows who it is. They might not know it either.</p>
-<span class="margin">could it be you?</span>`},
+<p>No one knows who it is. They might not know it either.</p>`},
 {k:'goal',t:'The goal',ic:'heart',w:'ig',tip:'Creatures have Vigor. Only Guardians have Health.',h:`<h2>${I('heart')}The goal</h2>
 <div class="big"><img class="px" src="ic/heart.png" alt=""><div><b>15</b><span>Health for each Guardian</span></div></div>
 <p>Each player has a <b>Guardian</b> with <b>15 Health</b>. Your creatures fight in up to three lanes that you build. Bring the other Guardian down to <b>0</b> and you win.</p>
@@ -489,7 +489,7 @@ const P=[
 {k:'keywords',t:'Keywords',ic:'ice',w:'kr',tip:'A creature can’t be Frozen two turns in a row.',h:`<h2>${I('ice')}Keywords</h2><div class="kw">${[['ice','<b>Frost:</b> 50 less Power until the end of its next turn. Doesn’t stack.'],['ice','<b>Freeze:</b> can’t attack on its next turn. Can’t be Frozen two turns in a row.'],['shield','<b>Shield:</b> blocks the next hit completely, then breaks. Only one at a time.'],['skull','<b>Poison:</b> loses 50 Vigor at the start of its owner’s turn.'],['flame','<b>Sacrifice:</b> destroy one of your own creatures to pay for something.']].map(([i,t])=>`<div>${I(i)}<span>${t}</span></div>`).join('')}</div>`},
 {k:'deck',t:'Making a deck',ic:'book',w:'ig',tip:'Max 2 copies of a card, or 1 if it’s half-banned.',h:`<h2>${I('book')}Making a deck</h2><ul class="steps">${[['card','<b>34 to 54</b> cards plus <b>1 Landscape</b>.'],['map','Cards come from your Landscape’s continent. SHARE cards go in anything, and some Rings let you use 2 continents.'],['chest','Up to <b>2 copies</b> of a card, or 1 if it’s half-banned.'],['dice','Use dice or counters for Health, Resources and damage.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
 <div class="note">Starter decks: <b style="color:#b3261e">Ignar</b> (fire, Flare Peaks) and <b style="color:#2a6fa8">Kronesis</b> (ice and sea, Frostfang Peaks).</div><i class="stain" style="left:30px;top:120px;transform:scale(.8)"></i>`},
-{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:22px"><small>here ends</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Katie Gator</div>`}
+{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:20px"><small>here ends</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Katie Gator</div>`}
 ];
 const N=P.length;
 const ORB={Ignar:'fire',Kronesis:'water',Share:'share'};
