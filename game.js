@@ -551,6 +551,19 @@ function botDeck(){let t=opts.them;if(!t)t=opts.diff=='easy'?'rstart':opts.diff=
 function autoThem(){const k=opts.you;const c=STARTER[k]?k:dkCont(myDecks().find(x=>dkKey(x)==k)||{land:'Flare Peaks'});return c=='Ignar'?'Kronesis':'Ignar'}
 const HELMS=['','yin','yang','fire','earth','nature','metal','lightning','organism','water'];function helmSrc(h){return HELMS.includes(h)&&h?'ic/helm_'+h+'.png':'ox/ic_helm.png'}
 function prof(){return{name:String(store.get('goe-name','')||'').slice(0,16),helm:String(store.get('goe-helm','')||'')}}
+let custAfter=null;
+function custDot(){const d=document.getElementById('custDot');if(d)d.classList.toggle('on',!store.get('goe-cust-seen',false))}
+function custOpen(after){custAfter=after||null;store.set('goe-cust-seen',true);custDot();let box=document.getElementById('custBox');
+ if(!box){box=document.createElement('div');box.id='custBox';box.innerHTML='<div class="panel cb" style="position:relative"><button class="x cx" id="custX" aria-label="Close">✕</button><h3>Your Guardian</h3><div class="cprev"><img id="custImg" alt=""><b id="custName"></b></div><label for="custIn">Name</label><input id="custIn" maxlength="16" placeholder="You"><div class="cnote" id="custNote"></div><label>Helmet</label><div class="chelms" id="custHelms"></div><button class="cdone" id="custDone">Done</button></div>';document.body.appendChild(box);
+  box.addEventListener('click',e=>{if(e.target===box)custClose()});box.querySelector('#custX').onclick=custClose;box.querySelector('#custDone').onclick=custClose;
+  const inp=box.querySelector('#custIn');inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')custClose()});
+  inp.oninput=()=>{const v=inp.value.slice(0,16),n=box.querySelector('#custNote');if(hasBad(v)){n.textContent='That name isn\x27t allowed.';store.set('goe-name','')}else{n.textContent='';store.set('goe-name',v)}custPaint()}}
+ box.querySelector('#custIn').value=prof().name;box.querySelector('#custNote').textContent='';custPaint();box.classList.add('on');try{sfx('open')}catch(e){};setTimeout(()=>box.querySelector('#custIn').focus(),50)}
+function custPaint(){const p=prof(),box=document.getElementById('custBox');if(!box)return;box.querySelector('#custImg').src=helmSrc(p.helm);box.querySelector('#custName').textContent=safeName(p.name)||'You';
+ const H=box.querySelector('#custHelms');H.innerHTML=HELMS.map(h=>`<button class="${p.helm==h?'on':''}" data-helm="${h}" title="${h?h[0].toUpperCase()+h.slice(1):'Steel'}"><img src="${helmSrc(h)}" alt=""></button>`).join('');
+ H.querySelectorAll('[data-helm]').forEach(b=>b.onclick=()=>{store.set('goe-helm',b.dataset.helm);try{sfx('tab')}catch(e){}custPaint()})}
+function custClose(){const box=document.getElementById('custBox');if(box)box.classList.remove('on');try{sfx('close')}catch(e){}if(custAfter){const f=custAfter;custAfter=null;f()}}
+(function custInit(){const go=()=>{const b=document.getElementById('custBtn');if(b)b.onclick=()=>custOpen();custDot()};if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 function who(i){if(i==0){const p=prof();return{name:p.name||'You',helm:p.helm}}if(S&&S.online){const n=S.guest?S.hname:S.gname,h=S.guest?S.hhelm:S.ghelm;return{name:n||'Opponent',helm:h||''}}return{name:'Opponent',helm:''}}
 function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('gnew').style.display='none';$('gtitle').textContent='Play a Match';
  const D=myDecks();if(!STARTER[opts.you]&&!D.some(d=>dkKey(d)==opts.you))opts.you='Ignar';
@@ -560,9 +573,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  const them=[['','Picked by difficulty'],['Ignar','Ignar starter'],['Kronesis','Kronesis starter'],['rstart','Random starter'],['rdeck','Random deck'],['meta','Meta deck']].concat(D.filter(dkOk).map(d=>[dkKey(d),d.name]));
  const cur=D.find(d=>dkKey(d)==opts.you);
  $('gbody').innerHTML=`<div class="gsetup">
- <h3 class="rs">Your Guardian</h3>
- <div class="gtog">Name:<input id="gname" class="gsel" maxlength="16" placeholder="You" value="${esc(prof().name)}" style="width:150px"></div>
- <div class="ghelms">${HELMS.map(h=>`<button class="ghelm ${prof().helm==h?'on':''}" data-helm="${h}" title="${h?h[0].toUpperCase()+h.slice(1):'Steel'}"><img src="${helmSrc(h)}" alt=""></button>`).join('')}</div>
+ <div class="gtog" style="justify-content:center"><img src="${helmSrc(prof().helm)}" alt="" style="width:36px;height:36px;image-rendering:pixelated">Playing as <b>${esc(prof().name||'You')}</b><button class="gbtn" id="gcust">Customize</button></div>
  <h3 class="rs">Choose your deck</h3>
  <div class="gpick">${deckOpt('Ignar',STARTER.Ignar[0],'Ignar','Starter deck. '+STARTER.Ignar[1])}${deckOpt('Kronesis',STARTER.Kronesis[0],'Kronesis','Starter deck. '+STARTER.Kronesis[1])}
  ${D.map(d=>deckOpt(dkKey(d),dkArt(d),d.name,`${esc(dkCont(d))} · ${dkCount(d)} cards${dkOk(d)?'':' (not ready)'}`)).join('')}
@@ -587,7 +598,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  $('gbody').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>watch(store.get('goe-replays',[])[+b.dataset.rp]));
  $('gthem').onchange=e=>{opts.them=e.target.value||null;sfx('tab')};
  $('gbuild').onclick=()=>builder(null);if($('gedit'))$('gedit').onclick=()=>builder(cur);if($('gdelc'))$('gdelc').onclick=()=>delDeck(cur);
- $('gstart').onclick=start;$('gname').oninput=e=>{const v=e.target.value.slice(0,16);if(hasBad(v)){e.target.value=filt(v);store.set('goe-name','');return}store.set('goe-name',v)};$('gbody').querySelectorAll('[data-helm]').forEach(b=>b.onclick=()=>{store.set('goe-helm',b.dataset.helm);sfx('tab');setupScreen()});$('ghost').onclick=()=>{sfx('tab');netHost()};$('gjoin').onclick=()=>{sfx('tab');netJoin($('gcodein').value)};$('gcodein').onkeydown=e=>{if(e.key=='Enter')$('gjoin').click()};lobConnect();lobDraw()}
+ $('gstart').onclick=start;$('gcust').onclick=()=>{sfx('tab');custOpen(()=>setupScreen())};$('ghost').onclick=()=>{sfx('tab');netHost()};$('gjoin').onclick=()=>{sfx('tab');netJoin($('gcodein').value)};$('gcodein').onkeydown=e=>{if(e.key=='Enter')$('gjoin').click()};lobConnect();lobDraw()}
 // ---------------- deck builder ----------------
 let bd=null;
 const KORD={Creature:0,Action:1,Ring:2,Perma:3,Attachment:4};
