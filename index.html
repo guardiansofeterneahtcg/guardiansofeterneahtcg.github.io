@@ -221,7 +221,15 @@ button{font:inherit;cursor:pointer;color:inherit}
 .log .g{color:#0000ff}.log .t{color:#7f0000}.log b{color:#000}
 .ctabs{display:flex;gap:4px;margin-top:6px}
 .ctabs span{padding:3px 12px;background:#2f281f;border:1px solid var(--edge);font-size:13px}
+.chat .ctabs{margin:0 0 6px;align-items:center}#gchatst{margin-left:auto;opacity:.8}
+.crow{display:flex;gap:6px;margin-top:6px}.crow input{flex:1;min-width:0;padding:6px 10px;font:15px inherit;background:url(paper.png) #d8c79f;background-size:256px;image-rendering:pixelated;border:2px solid var(--edge);color:#000;outline:none}
+.crow button{padding:6px 16px;font:inherit;color:#ffb000;background:#3b3126;border:2px solid var(--edge);cursor:pointer;text-shadow:1px 1px 0 #000}.crow button:hover{background:#4a3e30}
+.log .n{color:#0000ff;font-weight:bold}
+.chat .ch{cursor:pointer;color:#ffb000}.chat .ch.on{background:#4a3e30;color:#fff;box-shadow:inset 0 0 0 1px #ffb000}.chat .ch .dot{color:#ff4040}
+.cbig{margin-left:6px;padding:2px 9px;font:16px inherit;color:#ffb000;background:#2f281f;border:1px solid var(--edge);cursor:pointer}
+#gchatbox.big{position:absolute;z-index:30;display:flex;flex-direction:column;box-sizing:border-box}#gchatbox.big .log{flex:1;height:auto;width:100%;box-sizing:border-box}#gchatbox.big>*{align-self:stretch}#gchatbox.big .ctabs{justify-content:flex-start}
 </style>
+<div class="panel chat" id="gchatbox"><div class="ctabs"><span class="rs ch on" data-ch="1">Global 1</span><span class="rs ch" data-ch="2">Global 2</span><span class="rs ch" data-ch="3">Global 3</span><span id="gchatst">Connecting...</span><button id="gchatbig" class="cbig" title="Full screen chat" aria-label="Full screen chat">⛶</button></div><div class="log" id="gchatlog"></div><div class="crow"><input id="gchatin" maxlength="120" placeholder="Say something nice..." aria-label="Global chat message"><button id="gchatsend">Send</button></div></div>
 <p style="text-align:center;font-size:13px;color:#cdb79a;text-shadow:1px 1px 0 #000;margin:10px 0 4px">Guardians of Eternea · made by Katie Gator <svg class="doodle" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M11 16 C4 11 1 8 2 5 C3 2 7 1 9 3 C10 4 11 5 11 6 C11 5 12 3 14 2 C17 1 20 3 20 6 C20 9 16 12 11 16" fill="#c0200c" stroke="#2a0a04" stroke-width="1.3" stroke-linejoin="round" transform="rotate(-6 11 9)"/></svg></p>
 </div>
 <div class="tip" id="tip"></div>
@@ -427,9 +435,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261224r"></script>
-<script src="news.js?v=20261224r"></script>
-<script src="game.js?v=20261224r"></script>
+<script src="cards.js?v=20261225c"></script>
+<script src="news.js?v=20261225c"></script>
+<script src="game.js?v=20261225c"></script>
 <script>
 {
 const $=id=>document.getElementById(id);

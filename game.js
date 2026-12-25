@@ -387,7 +387,7 @@ const css=`
 .gonline{margin:14px auto 4px;max-width:560px;padding:12px 16px 14px;background:url(stone.png) var(--stone,#4a4034);background-size:128px;image-rendering:pixelated;border:2px solid var(--edge,#1a140e);box-shadow:inset 1px 1px 0 var(--hi,#7a6a52),inset -1px -1px 0 #2a241c,0 6px 18px #000a;text-align:center}
 .gonline h3{margin:0 0 4px}.gonline *{image-rendering:auto}.gonline .gnote{color:#e8d8b8;text-shadow:1px 1px 0 #000}
 .gonline .gtog{justify-content:center;flex-wrap:wrap}
-#gnetmsg{margin:0}#gnetmsg.on{margin-top:10px;padding:8px 10px;background:#0009;border:1px solid #000;box-shadow:inset 0 0 0 1px #5a4a36;color:#f2e6cf;text-align:center}
+.gchat{height:150px;overflow:auto;background:#0008;border:1px solid #000;padding:6px 8px;font-size:13px;line-height:1.35;margin-top:6px;text-align:left}.gchat .me b{color:#9fe09f}.gchat b{color:#ffd27a}.glob{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;background:#0007;border:1px solid #000;margin-top:5px}.mchat{margin-top:8px}.mchat .gchat{height:110px}#gnetmsg{margin:0}#gnetmsg.on{margin-top:10px;padding:8px 10px;background:#0009;border:1px solid #000;box-shadow:inset 0 0 0 1px #5a4a36;color:#f2e6cf;text-align:center}
 .gcode{display:inline-block;font:800 30px Cinzel,serif;letter-spacing:6px;color:#ffb02a;background:#000a;border:2px solid #8a6a2a;padding:2px 12px;margin:6px 0;text-shadow:2px 2px 0 #000}
 .gmid{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:10px 0;font:600 14px "Alegreya Sans",sans-serif;color:var(--yel);text-shadow:1px 1px 0 #000;text-align:center;position:relative}
 .gmid::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:linear-gradient(90deg,#0000,#8a6a2a 12%,#e8c068 50%,#8a6a2a 88%,#0000);box-shadow:0 1px 0 #000a,0 -1px 0 #000a}
@@ -576,7 +576,9 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  <div class="gonline"><h3 class="rs">Play online with a friend</h3>
  <p class="gnote" style="margin-top:0">Pick your deck above first. One of you hosts and shares the code, the other joins with it.</p>
  <div class="gtog"><button class="gbtn big" id="ghost">Host a game</button><input id="gcodein" class="gsel" maxlength="5" placeholder="CODE" style="width:90px;text-transform:uppercase;text-align:center;font:700 16px Cinzel,serif"><button class="gbtn big" id="gjoin">Join</button></div>
- <div id="gnetmsg" class="gnote"></div></div>
+ <div id="gnetmsg" class="gnote"></div>
+ <h3 class="rs">Open matches</h3><div id="globby"></div>
+</div>
  ${replayList()}
  <p class="gnote">Kronesis cards are still drafts, so their text may change. Both Guardians start at 15 Health.</p></div>`;
  $('gbody').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{opts.you=b.dataset.deck;sfx('tab');setupScreen()});
@@ -585,7 +587,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  $('gbody').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>watch(store.get('goe-replays',[])[+b.dataset.rp]));
  $('gthem').onchange=e=>{opts.them=e.target.value||null;sfx('tab')};
  $('gbuild').onclick=()=>builder(null);if($('gedit'))$('gedit').onclick=()=>builder(cur);if($('gdelc'))$('gdelc').onclick=()=>delDeck(cur);
- $('gstart').onclick=start;$('gname').oninput=e=>store.set('goe-name',e.target.value.slice(0,16));$('gbody').querySelectorAll('[data-helm]').forEach(b=>b.onclick=()=>{store.set('goe-helm',b.dataset.helm);sfx('tab');setupScreen()});$('ghost').onclick=()=>{sfx('tab');netHost()};$('gjoin').onclick=()=>{sfx('tab');netJoin($('gcodein').value)};$('gcodein').onkeydown=e=>{if(e.key=='Enter')$('gjoin').click()}}
+ $('gstart').onclick=start;$('gname').oninput=e=>{const v=e.target.value.slice(0,16);if(hasBad(v)){e.target.value=filt(v);store.set('goe-name','');return}store.set('goe-name',v)};$('gbody').querySelectorAll('[data-helm]').forEach(b=>b.onclick=()=>{store.set('goe-helm',b.dataset.helm);sfx('tab');setupScreen()});$('ghost').onclick=()=>{sfx('tab');netHost()};$('gjoin').onclick=()=>{sfx('tab');netJoin($('gcodein').value)};$('gcodein').onkeydown=e=>{if(e.key=='Enter')$('gjoin').click()};lobConnect();lobDraw()}
 // ---------------- deck builder ----------------
 let bd=null;
 const KORD={Creature:0,Action:1,Ring:2,Perma:3,Attachment:4};
@@ -632,7 +634,7 @@ function replayList(){const L=store.get('goe-replays',[]);if(!L.length)return ''
 function start(){pigClear();pig.turn=-1;pig.since=99;pig.n=0;rpStop();rp=null;regDecks();const seed=((Math.random()*4e9)>>>0)||7;const them=botDeck();const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};S=G.newGame(Object.assign({you:opts.you,them,diff:opts.diff,seed},MO));S.human=1;rec={v:2,mo:MO,rg:S.rg,mode:'build',when:Date.now(),you:dname(opts.you),them:dname(them),yk:opts.you,tk:them,decks:{[opts.you]:G.DECKS[opts.you],[them]:G.DECKS[them]},diff:opts.diff,seed,acts:[]};seen.log=0;sel=null;mode=null;$('gnew').style.display='';
  $('gtitle').textContent=`${rec.you} vs ${rec.them} · ${opts.diff[0].toUpperCase()+opts.diff.slice(1)}`;
  board();sfx('open');render()}
-function board(){$('gbody').innerHTML=`<div class="gmain" id="gmain"></div><div class="gside"><div class="ginfo" id="ginfo"></div><div class="gflags" id="gflags"></div><div class="gctl" id="gctl"></div><div class="glog" id="glog"></div></div>`}
+function board(){$('gbody').innerHTML=`<div class="gmain" id="gmain"></div><div class="gside"><div class="ginfo" id="ginfo"></div><div class="gflags" id="gflags"></div><div class="gctl" id="gctl"></div><div class="glog" id="glog"></div>${S&&S.online?`<div class="mchat"><div id="mchatlog" class="gchat"></div><div class="gtog"><input id="mchatin" class="gsel" maxlength="120" placeholder="Chat..." style="flex:1;min-width:0"><button class="gbtn" id="mchatsend">Send</button></div></div>`:''}</div>`;if($('mchatsend')){$('mchatsend').onclick=mchatSend;$('mchatin').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')mchatSend()};mchatDraw()}}
 // ---------------- drawing ----------------
 const def=c=>G.defs()[c.name]||{};
 function cardFace(c,o){o=o||{};const d=def(c);let h='';
@@ -889,11 +891,59 @@ function rpControls(){const N=rp.frames.length-1;
 // ---------------- online play with room codes ----------------
 const NET={role:null,conn:null,peer:null,code:null,bc:null,gdeck:null};
 const PJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+// ---- word filter (slurs are base64 so they are not plain text in the source) ----
+const LEET={'0':'o','1':'i','!':'i','|':'i','3':'e','4':'a','@':'a','5':'s','$':'s','7':'t','+':'t','9':'g','6':'g','8':'b'};
+function lnorm(s){return String(s).toLowerCase().split('').map(c=>LEET[c]||c).join('')}
+function wrx(w,whole){const p=w.split('').map(c=>c+'+').join('[\\W_]*');
+ return whole?new RegExp('(?<![a-z])'+p+'(?![a-z])','g'):new RegExp(p+'[a-z]*','g')}
+const BADRX=[...atob('bmlnZ2VyLG5pZ2dhLG5pZ2dhaCxuaWdndWgsZmFnZ290LGZhZ290LHJldGFyZCx0cmFubnksdHJhbm5pZSx3ZXRiYWNrLGJlYW5lcixyYWdoZWFkLHRvd2VsaGVhZCxqaWdhYm9vLHBvcmNobW9ua2V5LGt5a2Usc2FuZG5pZ2dlcixjaGlua3ksZ29va3MsemlwcGVyaGVhZCxnb2xsaXdvZyxzaGVtYWxlLG5lZ3JvaWQsY29vbmFzcw==').split(',').map(w=>wrx(w,0)),...atob('ZmFnLGZhZ3MsY29vbixjb29ucyxzcGljLHNwaWNzLHNwaWNrLGdvb2sscGFraSxwYWtpcyxkeWtlLGR5a2VzLGtpa2Usa2lrZXMsY2hpbmssY2hpbmtzLG5pZyxuaWdzLHRhcmQscmV0YXJkcyx3b3Asd29wcyxzcG9vayxzcG9va3M=').split(',').map(w=>wrx(w,1))];
+function filt(s){s=String(s||'');const n=lnorm(s);const hits=[];for(const r of BADRX){r.lastIndex=0;let m;while((m=r.exec(n))){hits.push([m.index,m.index+m[0].length]);if(!m[0].length)r.lastIndex++}}
+ if(!hits.length)return s;const a=s.split('');for(const [x,y] of hits)for(let k=x;k<y;k++)if(/\S/.test(a[k]))a[k]='*';return a.join('')}
+function hasBad(s){return filt(s)!==String(s||'')}
+function safeName(s){s=String(s||'').slice(0,16);return hasBad(s)?'Guardian':s}
+// ---- global lobby + chat over a free public relay (MQTT) ----
+const LOB={cl:null,games:{},chat:[],chats:{1:[],2:[],3:[]},ch:1,unread:{},last:0,hb:null,state:'off'};
+const MQJS='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',LT='goe-eternea-v1/',BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+function loadMq(){return new Promise((ok,no)=>{if(window.mqtt)return ok();const s=document.createElement('script');s.src=MQJS;s.onload=()=>window.mqtt?ok():no();s.onerror=no;document.head.appendChild(s)})}
+function lobConnect(bi){if(LOB.cl||LOB.state=='connecting')return;LOB.state='connecting';bi=bi||0;
+ loadMq().then(()=>{const cl=window.mqtt.connect(BROKERS[bi],{clientId:'goe_'+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:5000});
+  let up=false;const fail=setTimeout(()=>{if(!up){try{cl.end(true)}catch(e){}LOB.cl=null;LOB.state='off';if(bi+1<BROKERS.length)lobConnect(bi+1);else{LOB.state='down';lobDraw()}}},9000);
+  cl.on('connect',()=>{up=true;clearTimeout(fail);LOB.state='on';cl.subscribe([LT+'lobby/+',LT+'chat',LT+'chat2',LT+'chat3']);lobDraw();if(NET.role=='host'&&NET.code&&!S)lobAnnounce()});
+  cl.on('message',(t,buf)=>{let m=null;try{m=buf.length?JSON.parse(buf.toString()):null}catch(e){return}
+   if(t.startsWith(LT+'lobby/')){const code=t.slice((LT+'lobby/').length);if(!m||!m.code)delete LOB.games[code];else LOB.games[code]=m;lobDraw()}
+   else if(/chat[23]?$/.test(t)&&m&&m.t){const c=t.endsWith('chat2')?2:t.endsWith('chat3')?3:1;LOB.chats[c].push({n:safeName(m.n),t:filt(String(m.t).slice(0,120)),ts:m.ts||Date.now()});LOB.chats[c]=LOB.chats[c].slice(-80);if(c!=LOB.ch)LOB.unread[c]=1;chatDraw()}});
+  cl.on('close',()=>{if(LOB.state=='on'){LOB.state='connecting';lobDraw()}});cl.on('reconnect',()=>{});
+  LOB.cl=cl}).catch(()=>{LOB.state='down';lobDraw()})}
+function lobPub(code,obj){try{LOB.cl&&LOB.cl.publish(LT+'lobby/'+code,obj?JSON.stringify(obj):'',{retain:true,qos:0})}catch(e){}}
+function lobAnnounce(){if(!NET.code)return;const p=prof();lobPub(NET.code,{code:NET.code,name:safeName(p.name)||'Guardian',deck:dname(opts.you),ts:Date.now()});
+ clearInterval(LOB.hb);LOB.hb=setInterval(()=>{if(NET.role=='host'&&NET.code&&!S)lobPub(NET.code,{code:NET.code,name:safeName(prof().name)||'Guardian',deck:dname(opts.you),ts:Date.now()});else lobUnannounce()},20000)}
+function lobUnannounce(){clearInterval(LOB.hb);LOB.hb=null;if(NET.code)lobPub(NET.code,null)}
+function lobDraw(){const b=$('globby');if(!b)return;if(LOB.state!='on'){b.innerHTML=`<p class="gnote">${LOB.state=='down'?'The match browser could not connect right now. You can still host and join with a code.':'Connecting...'}</p>`;return}
+ const now=Date.now(),L=Object.values(LOB.games).filter(g=>g&&g.code&&now-(g.ts||0)<70000&&g.code!==NET.code);
+ b.innerHTML=L.length?L.map(g=>`<div class="glob"><span><b>${esc(safeName(g.name))}</b> · ${esc(filt(String(g.deck||'').slice(0,30)))}</span><button class="gbtn" data-joincode="${esc(g.code)}">Join</button></div>`).join(''):'<p class="gnote">No open matches right now. Host one and it will show up here for everyone!</p>';
+ b.querySelectorAll('[data-joincode]').forEach(x=>x.onclick=()=>{sfx('tab');netJoin(x.dataset.joincode)})}
+function chatDraw(){const b=document.getElementById('gchatlog');if(!b)return;b.innerHTML=(LOB.chats[LOB.ch]||[]).map(c=>`<p><span class="n">${esc(c.n)}:</span> ${esc(c.t)}</p>`).join('')||'<p>No messages yet. Say hi!</p>';b.scrollTop=b.scrollHeight;document.querySelectorAll('#gchatbox .ch').forEach(x=>{const c=+x.dataset.ch;x.classList.toggle('on',c==LOB.ch);x.innerHTML='Global '+c+(LOB.unread[c]?' <span class="dot">•</span>':'')})}
+function chatStat(){const e=document.getElementById('gchatst');if(e)e.textContent=LOB.state=='on'?'Online':LOB.state=='down'?'Chat is offline right now':'Connecting...'}
+(function mainChat(){const go=()=>{const i=document.getElementById('gchatin'),bt=document.getElementById('gchatsend');if(!i||!bt)return;bt.onclick=chatSend;document.querySelectorAll('#gchatbox .ch').forEach(x=>x.onclick=()=>{LOB.ch=+x.dataset.ch;LOB.unread[LOB.ch]=0;chatDraw();try{sfx('tab')}catch(e){}});
+ const box=document.getElementById('gchatbox'),big=document.getElementById('gchatbig');
+ const fit=()=>{if(!box.classList.contains('big'))return;const v=document.getElementById('view');if(!v)return;const r=v.getBoundingClientRect();Object.assign(box.style,{left:(r.left+scrollX)+'px',top:(r.top+scrollY)+'px',width:r.width+'px',height:r.height+'px'})};
+ big.onclick=()=>{const on=!box.classList.contains('big');box.classList.toggle('big',on);big.textContent=on?'✕':'⛶';big.title=on?'Close full screen':'Full screen chat';if(on)fit();else box.removeAttribute('style');const l=document.getElementById('gchatlog');if(l)l.scrollTop=l.scrollHeight};
+ addEventListener('resize',fit);i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')chatSend()});chatDraw();chatStat();setTimeout(lobConnect,800);setInterval(chatStat,2000)};if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+function chatSend(){const i=document.getElementById('gchatin');if(!i)return;const t=i.value.trim().slice(0,120);if(!t||!LOB.cl||LOB.state!='on')return;const now=Date.now();if(now-LOB.last<1500)return;LOB.last=now;
+ try{LOB.cl.publish(LT+'chat'+(LOB.ch>1?LOB.ch:''),JSON.stringify({n:safeName(prof().name)||'Guardian',t:filt(t),ts:now}))}catch(e){}i.value=''}
+setInterval(()=>{if($('globby')&&LOB.state=='on')lobDraw()},15000);
+// ---- in-match chat ----
+NET.chat=[];NET.clast=0;
+function mchatDraw(){const b=$('mchatlog');if(!b)return;b.innerHTML=NET.chat.map(c=>`<div class="${c.me?'me':''}"><b>${esc(c.n)}:</b> ${esc(c.t)}</div>`).join('')||'<div class="gnote">Chat with your opponent here.</div>';b.scrollTop=b.scrollHeight}
+function mchatSend(){const i=$('mchatin');if(!i)return;const t=i.value.trim().slice(0,120);if(!t)return;const now=Date.now();if(now-NET.clast<1000)return;NET.clast=now;
+ const n=safeName(prof().name)||'You';netSend({t:'chat',n,txt:filt(t)});NET.chat.push({n,t:filt(t),me:1});NET.chat=NET.chat.slice(-60);i.value='';mchatDraw()}
+function mchatGot(m){NET.chat.push({n:safeName(m.n)||'Opponent',t:filt(String(m.txt||'').slice(0,120))});NET.chat=NET.chat.slice(-60);mchatDraw();sfx('tab')}
+
 function netMsg(t){const b=$('gnetmsg');if(b){b.innerHTML=t;b.classList.add('on');try{b.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
 function loadPeer(){return new Promise((ok,no)=>{if(window.Peer)return ok();const tm=setTimeout(()=>no(new Error('timeout')),6000);const s=document.createElement('script');s.src=PJS;s.onload=()=>{clearTimeout(tm);window.Peer?ok():no(new Error('load'))};s.onerror=()=>{clearTimeout(tm);no(new Error('load'))};document.head.appendChild(s)})}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let k=0;k<5;k++)c+=A[Math.floor(Math.random()*A.length)];return c}
 function netSend(m){try{if(NET.bc)NET.bc.postMessage(Object.assign({from:NET.role},m));else if(NET.conn&&NET.conn.open)NET.conn.send(m)}catch(e){}}
-function netClose(){try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}try{NET.bc&&NET.bc.close()}catch(e){}NET.role=NET.conn=NET.peer=NET.bc=null}
+function netClose(){if(NET.role=='host')lobUnannounce();try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}try{NET.bc&&NET.bc.close()}catch(e){}NET.role=NET.conn=NET.peer=NET.bc=null}
 function useBC(){return /[?&]bc=1/.test(location.search)}
 function netWire(onData){if(NET.bc){NET.bc.onmessage=e=>{if(e.data.from!==NET.role)onData(e.data)};return}
  NET.conn.on('data',onData);NET.conn.on('close',()=>{if(NET.role){netMsg('Your friend left the match.');if(S&&S.phase!='over')say('The connection was lost.','r')}})}
@@ -901,21 +951,21 @@ function netHost(){netClose();NET.role='host';NET.code=newCode();regDecks();
  netMsg('Starting online play...');
  const ready=c=>{NET.conn=c;netWire(onHostData)};
  if(useBC()){NET.bc=new BroadcastChannel('goe-'+NET.code);netWire(onHostData);netMsg(`Your code: <b class="gcode">${NET.code}</b><br>Send it to your friend. Waiting for them to join...`);return}
- loadPeer().then(()=>{NET.peer=new window.Peer('goe-eternea-'+NET.code);NET.peer.on('open',()=>netMsg(`Your code: <b class="gcode">${NET.code}</b><br>Send it to your friend. Waiting for them to join...`));NET.peer.on('connection',c=>{c.on('open',()=>ready(c))});NET.peer.on('error',e=>netMsg('Online play couldn\x27t start here ('+esc(e.type||'error')+'). Try the GitHub site.'))})
+ loadPeer().then(()=>{NET.peer=new window.Peer('goe-eternea-'+NET.code);NET.peer.on('open',()=>{netMsg(`Your code: <b class="gcode">${NET.code}</b><br>Send it to your friend, or they can find you in Open matches below. Waiting for them to join...`);lobConnect();lobAnnounce()});NET.peer.on('connection',c=>{c.on('open',()=>ready(c))});NET.peer.on('error',e=>netMsg('Online play couldn\x27t start here ('+esc(e.type||'error')+'). Try the GitHub site.'))})
  .catch(()=>netMsg('Online play is blocked on this page. It works on the GitHub site: guardiansofeterneahtcg.github.io'))}
-function netJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=5){netMsg('Codes are 5 letters and numbers.');return}
+function netJoin(code){NET.chat=[];code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=5){netMsg('Codes are 5 letters and numbers.');return}
  netClose();NET.role='guest';NET.code=code;regDecks();netMsg('Joining '+code+'...');
  const hello=()=>netSend({t:'hello',key:opts.you,deck:G.DECKS[opts.you],prof:prof()});
  if(useBC()){NET.bc=new BroadcastChannel('goe-'+code);netWire(onGuestData);hello();return}
  loadPeer().then(()=>{NET.peer=new window.Peer();NET.peer.on('open',()=>{const c=NET.peer.connect('goe-eternea-'+code,{reliable:true});c.on('open',()=>{NET.conn=c;netWire(onGuestData);hello()})});
   NET.peer.on('error',e=>netMsg(e.type=='peer-unavailable'?'No game found with that code.':'Couldn\x27t connect ('+esc(e.type||'error')+').'))})
  .catch(()=>netMsg('Online play is blocked on this page. It works on the GitHub site: guardiansofeterneahtcg.github.io'))}
-function onHostData(m){
+function onHostData(m){if(m&&m.t=='chat')return mchatGot(m);
  if(m.t=='hello'&&!S){const gk='Friend:'+(m.key||'deck');G.DECKS[gk]=Object.assign({},m.deck||G.DECKS.Ignar,{name:(m.deck&&m.deck.name)||m.key||'Friend'});NET.gdeck=gk;NET.gprof=m.prof||{};startOnline(gk);return}
  if(m.t=='act'&&S&&S.online&&S.act==1&&S.phase!='over'){const L=G.legal(S),nk=x=>{const y=Object.assign({},x);delete y.aim;delete y.label;return JSON.stringify(y)},j=nk(m.a),hit=L.find(x=>JSON.stringify(x)==JSON.stringify(m.a))||L.find(x=>nk(x)==j);if(!hit&&m.a.t!='end')return netSync();
   const n0=S.ev.length;run(hit||m.a);render();fx(n0);netSync()}}
-function startOnline(gk){pigClear();rpStop();rp=null;const seed=((Math.random()*4e9)>>>0)||7;const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};
- S=G.newGame(Object.assign({you:opts.you,them:gk,diff:'normal',seed,online:1},MO));S.online=1;const hp0=prof(),gp=NET.gprof||{};S.hname=hp0.name;S.hhelm=hp0.helm;S.gname=String(gp.name||'').slice(0,16);S.ghelm=String(gp.helm||'');rec=null;seen.log=0;sel=null;mode=null;$('gnew').style.display='';
+function startOnline(gk){lobUnannounce();NET.chat=[];pigClear();rpStop();rp=null;const seed=((Math.random()*4e9)>>>0)||7;const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};
+ S=G.newGame(Object.assign({you:opts.you,them:gk,diff:'normal',seed,online:1},MO));S.online=1;const hp0=prof(),gp=NET.gprof||{};S.hname=safeName(hp0.name);S.hhelm=hp0.helm;S.gname=safeName(gp.name);S.ghelm=String(gp.helm||'');rec=null;seen.log=0;sel=null;mode=null;$('gnew').style.display='';
  $('gtitle').textContent=`Online: ${dname(opts.you)} vs ${dname(gk)}`;board();sfx('open');render();netSync()}
 function netSync(){if(NET.role=='host'&&S)netSend({t:'state',st:JSON.stringify(S)})}
 const SWAPW=[['You','They'],['Your','Their'],['you','they'],['your','their'],['yours','theirs']];
@@ -923,7 +973,7 @@ function flipText(t){return t.replace(/\b(You|They|Your|Their|you|they|your|thei
 function flipState(st){const v=JSON.parse(st);v.p.reverse();v.p[0].name='You';v.p[1].name='Opponent';v.act=1-v.act;v.first=1-v.first;if(v.winner===0||v.winner===1)v.winner=1-v.winner;
  v.log.forEach(e=>{e.t=flipText(e.t);if(e.k=='t')e.k='o';else if(e.k=='o')e.k='t'});
  v.ev.forEach(e=>{['i','ti'].forEach(k=>{if(e[k]===0||e[k]===1)e[k]=1-e[k]})});v.online=1;v.guest=1;return v}
-function onGuestData(m){if(m.t!='state')return;const was=S&&S.guest;const n0=was?S.ev.length:0;S=flipState(m.st);busy=false;
+function onGuestData(m){if(m&&m.t=='chat')return mchatGot(m);if(m.t!='state')return;const was=S&&S.guest;const n0=was?S.ev.length:0;S=flipState(m.st);busy=false;
  if(!was){pigClear();rpStop();rp=null;rec=null;seen.log=0;sel=null;mode=null;$('gnew').style.display='';$('gtitle').textContent='Online match';board();sfx('open')}
  render();if(was)fx(n0)}
 })();
