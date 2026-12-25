@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Showcase · Guardians of Eternea</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b120b;font-family:Georgia,serif;color:#f3e6c8}
+#scene{position:fixed;inset:0;perspective:1400px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 40%,#0000 30%,#000a 100%),url(stone.png);background-size:auto,192px 192px;image-rendering:pixelated}
+#lamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 45%,#ffd59a22,#0000 70%)}
+#tbl{position:absolute;left:50%;bottom:-20vh;height:122vh;width:auto;transform:translateX(-50%);transform-origin:50% 40%;image-rendering:pixelated;filter:drop-shadow(0 20px 30px #000c);transition:transform 1s cubic-bezier(.3,.9,.3,1)}
+body.point #tbl{transform:translateX(-50%) translateY(4vh) scale(1.45)}
+#ptr{position:fixed;left:0;top:0;width:0;height:0;z-index:5;display:none;pointer-events:none}
+body.point #ptr{display:block}
+#pstick{position:absolute;left:-60px;top:-19px;width:640px;height:auto;image-rendering:pixelated;filter:drop-shadow(0 10px 8px #0009)}
+#phand{position:absolute;image-rendering:pixelated;filter:drop-shadow(0 12px 10px #0009)}
+#tableX{position:absolute;left:50%;top:58%;width:min(95vh,1000px);height:min(95vh,1000px);transform:translate(-50%,-50%) rotateX(58deg) rotateZ(var(--rz,0deg));transform-style:preserve-3d;transition:transform 1.2s ease}
+#map{position:absolute;inset:0;background:#e9d7ae url(showmap.jpg) center/100% 100%;background-blend-mode:multiply;border:14px solid #6b4423;box-shadow:0 0 0 3px #2a1a0c,0 40px 80px #000c;outline:2px solid #c9a66b55;outline-offset:-22px}
+#map:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0000 55%,#3a220e66 100%)}
+#stage{position:absolute;left:50%;top:50%;width:330px;height:476px;margin:-250px 0 0 -165px;transform-style:preserve-3d;pointer-events:none}
+#holder{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .15s linear}
+#card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .4s;pointer-events:auto;cursor:pointer}
+#card.out{transform:translateY(120vh) rotateZ(-14deg);opacity:0}
+#card.flip .face{transform:rotateY(180deg)}
+#card.flip .back{transform:rotateY(0)}
+.face,.back{position:absolute;inset:0;backface-visibility:hidden;transition:transform .6s ease;border-radius:0;box-shadow:0 18px 40px #000b,0 0 0 2px #000}
+.back{transform:rotateY(-180deg);background:#111 url(dbimg/back.png) center/cover}
+.face img.full{width:100%;height:100%;display:block}
+.shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#0000 35%,#fff3 48%,#0000 60%);background-size:250% 100%;background-position:var(--sx,100%) 0;mix-blend-mode:screen}
+/* built card face for cards without a finished image */
+.bc{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;background:#2b2b2b;border:10px solid #555}
+.bc.Ignar{background:linear-gradient(#5a1e10,#2a0e08);border-color:#b8541f}
+.bc.Kronesis{background:linear-gradient(#123552,#0a1a2a);border-color:#5aa0c8}
+.bc.Share{background:linear-gradient(#4a4232,#25211a);border-color:#b39a62}
+.bc .top{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:20px;text-shadow:0 2px 0 #000}
+.bc .st{color:#ffd75e;font-size:16px}
+.bc .art{flex:1;margin:8px 0;background:#0006 center/contain no-repeat;border:2px solid #0008;display:flex;align-items:center;justify-content:center;font-size:60px;opacity:.95;image-rendering:pixelated}
+.bc .ty{font-size:13px;opacity:.85;margin-bottom:4px}
+.bc .tx{font-size:13.5px;line-height:1.3;background:#0005;padding:6px 8px;min-height:84px}
+.bc .tx b{color:#ffd27a}
+.bc .pv{display:flex;justify-content:space-between;margin-top:6px;font-weight:bold;font-size:17px}
+.bc .no{font-size:10px;opacity:.6;text-align:right;margin-top:2px}
+/* hand */
+.hand{position:absolute;pointer-events:none;display:none}
+body.showhand .hand{display:block}
+#handFront{left:249px;top:-5px;width:972px;height:auto;image-rendering:pixelated;transform:translateZ(6px) scaleX(-1)}
+/* UI */
+#ui{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(560px,92vw);z-index:10;transition:opacity .3s}
+body.clean #ui,body.clean #help{opacity:0;pointer-events:none}
+#q{width:100%;padding:12px 16px;font:18px Georgia,serif;background:#2a1a0ee6;color:#f3e6c8;border:2px solid #c9a66b;outline:none}
+#q::placeholder{color:#c9a66b99}
+#res{list-style:none;margin:0;padding:0;background:#1d120ae6;border:2px solid #c9a66b;border-top:0;max-height:52vh;overflow:auto;display:none}
+#res li{padding:8px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #c9a66b22}
+#res li small{opacity:.6}
+#res li.on,#res li:hover{background:#c9a66b33}
+#help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-size:13px;color:#e8d5aacc;background:#0007;padding:6px 12px;z-index:10;transition:opacity .3s;white-space:nowrap}
+#help b{color:#ffd27a}
+</style>
+</head>
+<body class="showhand">
+<div id="scene">
+ <div id="lamp"></div>
+ <img id="tbl" src="tbl/f00.png" alt="">
+ <div id="ptr"><img id="pstick" src="stick.png" alt=""><img id="phand" src="hand_point.png" alt=""></div>
+ <div id="stage"><div id="holder">
+    <div id="card" class="out"><div class="face"><div id="face" style="position:absolute;inset:0"></div><div class="shine"></div></div><div class="back"><div class="shine"></div></div></div>
+  <img id="handFront" class="hand" src="hand.png" alt="">
+ </div></div>
+</div>
+<div id="ui"><input id="q" placeholder="Search a card, or type hand" autocomplete="off" spellcheck="false"><ul id="res"></ul></div>
+<div id="help"><b>Enter</b> pick · <b>← →</b> next card · <b>Space</b> flip · <b>R</b> turn table · <b>P</b> pointer stick · <b>H</b> hide this for recording</div>
+<script src="cards.js"></script>
+<script>
+const C=(window.CARDS||[]).slice(),$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let cur=-1,sel=0,list=[];
+// card faces
+const ICON={Creature:'⚔',Action:'✦',Ring:'◯',Perma:'▣',Landscape:'⛰',Attachment:'✚'};
+function face(c){if(c.img)return `<img class="full" src="dbimg/${esc(c.img)}.png" alt="${esc(c.n)}">`;
+ const art=c.art?`style="background-image:url(dbcut/${esc(c.art)}.png)"`:'';
+ return `<div class="bc ${esc(c.c)}"><div class="top"><span>${esc(c.n)}</span><span class="st">${c.s?'★'.repeat(Math.min(c.s,8)):''}</span></div>
+ <div class="art" ${art}>${c.art?'':ICON[c.t]||'✦'}</div><div class="ty">${esc(c.c)} · ${esc(c.t)}${c.r?' · '+esc(c.r):''}</div>
+ <div class="tx">${c.a?`<b>${esc(c.a)}:</b> `:''}${esc(c.d)}</div>
+ ${c.t=='Creature'?`<div class="pv"><span>⚔ ${c.p==null?'?':c.p}</span><span>❤ ${c.v==null?'?':c.v}</span></div>`:''}<div class="no">${esc(c.no||'')}</div></div>`}
+let slide=1,anim=null;
+function tween(from,to,ms,ease,done){const t0=performance.now();anim=t=>{let k=Math.min(1,(t-t0)/ms);slide=from+(to-from)*ease(k);if(k>=1){anim=null;done&&done()}}}
+const easeIn=k=>k*k*k,easeOut=k=>1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);
+function show(i){if(i<0)i=C.length-1;if(i>=C.length)i=0;const card=$('card');const go=()=>{cur=i;card.classList.remove('flip');$('face').innerHTML=face(C[i]);slide=1;tween(1,0,850,easeOut)};
+ card.classList.remove('out');if(cur<0){go();return}tween(slide,1,450,easeIn,go)}
+// search
+function search(){const q=$('q').value.trim().toLowerCase();list=[];
+ if(!q){$('res').style.display='none';return}
+ if('hand'.startsWith(q)||q.includes('hand'))list.push({hand:1});
+ C.forEach((c,i)=>{const h=(c.n+' '+(c.no||'')+' '+c.c+' '+c.t).toLowerCase();if(h.includes(q))list.push({i})});
+ list=list.slice(0,40);sel=0;
+ $('res').innerHTML=list.map((x,k)=>x.hand?`<li data-k="${k}">✋ Hand <small>${document.body.classList.contains('showhand')?'hide it':'show it'}</small></li>`:`<li data-k="${k}">${esc(C[x.i].n)} <small>${esc(C[x.i].no||'')} · ${esc(C[x.i].c)}</small></li>`).join('')||'<li>No cards found</li>';
+ $('res').style.display='block';mark()}
+function mark(){[...$('res').children].forEach((li,k)=>li.classList.toggle('on',k==sel))}
+function pick(k){const x=list[k];if(!x)return;if(x.hand)document.body.classList.toggle('showhand');else show(x.i);$('q').value='';$('res').style.display='none';$('q').blur()}
+$('q').addEventListener('input',search);
+$('q').addEventListener('keydown',e=>{if(e.key=='ArrowDown'){sel=Math.min(sel+1,list.length-1);mark();e.preventDefault()}else if(e.key=='ArrowUp'){sel=Math.max(sel-1,0);mark();e.preventDefault()}else if(e.key=='Enter')pick(sel);else if(e.key=='Escape'){$('q').value='';search();$('q').blur()}e.stopPropagation()});
+$('res').addEventListener('mousedown',e=>{const li=e.target.closest('li[data-k]');if(li){e.preventDefault();pick(+li.dataset.k)}});
+// keys
+const PH={gx:157.14,gy:83.62,w:167};let HS=.55;function sizeHand(){const h=$('phand'),k=window.HS||HS;h.style.left=(-PH.gx*3*k)+'px';h.style.top=(-PH.gy*3*k)+'px';h.style.width=(PH.w*3*k)+'px';$('pstick').style.top=(-20-12*k)+'px'}
+let rz=0,pointing=false,stickIn=0,frame=0,turning=0;
+const FR=[...Array(36)].map((_,i)=>{const im=new Image();im.src='tbl/f'+String(i).padStart(2,'0')+'.png';return im});
+function turn(){if(turning)return;turning=9;const step=()=>{frame=(frame+1)%36;$('tbl').src=FR[frame].src;if(--turning>0)setTimeout(step,45)};step()}
+function togglePoint(){pointing=!pointing;sizeHand();document.body.classList.toggle('point',pointing);if(pointing){tween(slide,1,450,easeIn)}else{tween(slide,0,700,easeOut)}}
+addEventListener('keydown',e=>{if(e.target==$('q'))return;const k=e.key.toLowerCase();
+ if(k=='h')document.body.classList.toggle('clean');else if(k=='arrowright')show(cur+1);else if(k=='arrowleft')show(cur-1);
+ else if(k==' '){$('card').classList.toggle('flip');e.preventDefault()}else if(k=='r')turn();else if(k=='p')togglePoint();
+ else if(k=='/'||k=='f'){$('q').focus();e.preventDefault()}});
+$('card').onclick=()=>$('card').classList.toggle('flip');
+// gentle hold motion + mouse tilt
+let mx=0,my=0,mxp=innerWidth/2,myp=innerHeight/2;addEventListener('mousemove',e=>{mxp=e.clientX;myp=e.clientY;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+(function loop(t){if(anim)anim(t);const s=t/1000,h=$('holder');
+ h.style.transform=`translate(${slide*innerWidth*.75}px,${slide*innerHeight*.9}px) rotateZ(${slide*-18}deg) translateY(${Math.sin(s*1.3)*5}px) rotateZ(${Math.sin(s*.9)*1.6-2}deg) rotateY(${mx*22+Math.sin(s*.7)*3}deg) rotateX(${-my*16+4}deg)`;
+ if(pointing){stickIn=Math.min(1,stickIn+.025)}else stickIn=0;
+ if(pointing){const e=1-Math.pow(1-stickIn,3),ax=-700,ay=innerHeight+120,L=580,tx=ax+(mxp-ax)*e,ty=ay+(myp-ay)*e,an=Math.atan2(myp-ay,mxp-ax),O=-12*(window.HS||HS),k=window.PS||1,gx=tx-k*(L*Math.cos(an)-O*Math.sin(an)),gy=ty-k*(L*Math.sin(an)+O*Math.cos(an));
+  $('ptr').style.transform=`translate(${gx}px,${gy+Math.sin(s*2)*2}px) rotate(${an*180/Math.PI}deg) scale(${k})`}
+ document.querySelectorAll('.shine').forEach(e=>e.style.setProperty('--sx',(50-mx*120)+'%'));requestAnimationFrame(loop)})(0);
+show(0);
+</script>
+</body>
+</html>
