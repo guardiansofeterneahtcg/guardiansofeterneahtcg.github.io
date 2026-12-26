@@ -447,9 +447,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261225f"></script>
-<script src="news.js?v=20261225f"></script>
-<script src="game.js?v=20261225f"></script>
+<script src="cards.js?v=20261226a"></script>
+<script src="news.js?v=20261226a"></script>
+<script src="game.js?v=20261226a"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -471,8 +471,8 @@ const P=[
 <p>With it, they could end the war between the underworld, the spirit realm and the world of the living.</p>
 <p>No one knows who it is. They might not know it either.</p>`},
 {k:'goal',t:'The goal',ic:'heart',w:'ig',tip:'Creatures have Vigor. Only Guardians have Health.',h:`<h2>${I('heart')}The goal</h2>
-<div class="big"><img class="px" src="ic/heart.png" alt=""><div><b>15</b><span>Health for each Guardian</span></div></div>
-<p>Each player has a <b>Guardian</b> with <b>15 Health</b>. Your creatures fight in up to three lanes that you build. Bring the other Guardian down to <b>0</b> and you win.</p>
+<div class="big"><img class="px" src="ic/heart.png" alt=""><div><b>18</b><span>Health for each Guardian</span></div></div>
+<p>Each player has a <b>Guardian</b> with <b>18 Health</b>. Your creatures fight in up to three lanes that you build. Bring the other Guardian down to <b>0</b> and you win.</p>
 <div class="note">Creatures don't have Health. They have <b>Vigor</b>, the damage they can take before they're destroyed.</div>
 <p class="sm">2 players · ages 14+ · about 30 to 90 minutes</p>
 <span class="margin hand" style="transform:rotate(-3deg)">Vigor is NOT Health. I mix them up too lol</span>`},
@@ -490,9 +490,9 @@ const P=[
 <p class="sm" style="margin-top:10px"><b>SHARE</b> cards have silver icons and can go in any deck.</p>`},
 {k:'board',t:'The board',ic:'tower',w:'ig',tip:'Permas can\x27t be destroyed. Only you can swap yours out.',h:`<h2>${I('tower')}The board</h2>
 <div class="bd"><div class="who">THEM</div><span></span><div class="sl b">Ring</div><div class="sl b">Land-<br>scape</div><div class="sl b">Perma</div>
-<div class="gu">Guardian<br>15</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
+<div class="gu">Guardian<br>18</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
 <span></span><div class="mid">↕ attacks go straight across ↕</div>
-<div class="gu">Guardian<br>15</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
+<div class="gu">Guardian<br>18</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
 <span></span><div class="sl b">Ring</div><div class="sl b">Land-<br>scape</div><div class="sl b">Perma</div><div class="who">YOU</div></div>
 <ul style="font-size:15px"><li><b>Up to 3 lanes</b>, one creature in each. You start with only the <b>middle lane</b>.</li><li>Only <b>1 Ring</b> and <b>1 Perma</b> out at once. A new one replaces the old.</li><li>Permas <b>can't be destroyed</b>.</li></ul>
 <span class="margin hand side" style="transform:rotate(4deg)">the middle lane matters most, trust me</span>`},
@@ -513,7 +513,7 @@ const P=[
 <span class="margin hand" style="transform:rotate(-3deg)">damage sticks, so chip away at the big guys</span>`},
 {k:'empty-lane',t:'Empty lanes',ic:'lane',w:'ig',tip:'Defenders can hit the Guardian too if nothing is across.',h:`<h2>${I('lane')}Empty lanes</h2>
 <p style="font-size:15px">If <b>nothing is across</b>, your creature hits the enemy <b>Guardian</b> instead. Attackers and Defenders both can. If they built that lane, you can hit the <b>lane</b> instead.</p>
-<div class="fight"><div class="c" id="a2" style="width:100px"><img src="img/forcy.jpg" alt="Forcy"></div><span class="ar">→</span><div class="empty" style="width:90px">Empty<br>lane</div><div class="gh"><div class="gu" id="g2">Guardian<br><b id="h2" style="color:#ffd27a;font-size:18px">15</b></div><span class="dmg" id="n2" style="top:10%">−3</span></div></div>
+<div class="fight"><div class="c" id="a2" style="width:100px"><img src="img/forcy.jpg" alt="Forcy"></div><span class="ar">→</span><div class="empty" style="width:90px">Empty<br>lane</div><div class="gh"><div class="gu" id="g2">Guardian<br><b id="h2" style="color:#ffd27a;font-size:18px">18</b></div><span class="dmg" id="n2" style="top:10%">−3</span></div></div>
 <p class="cap" id="c2">Forcy gets +150 when its lane across is empty, so it hits for 300.</p><button class="btn" id="b2">Attack!</button>
 <p class="sm" style="margin-top:10px;text-align:center">A creature can attack at most twice a turn, and only if a card lets it.</p>`},
 {k:'guardian',t:'Hurting the Guardian',ic:'skull',w:'ig',tip:'300 Power on the Guardian is 3 Health.',h:`<h2>${I('skull')}Hurting the Guardian</h2>
@@ -533,7 +533,7 @@ const P=[
 <div class="exn"><button class="btn" id="eP">◀</button><button class="btn" id="eN">Next step</button></div>`},
 {k:'keywords',t:'Keywords',ic:'ice',w:'kr',tip:'A creature can\x27t be Frozen two turns in a row.',h:`<h2>${I('ice')}Keywords</h2><div class="kw">${[['ice','<b>Frost:</b> 50 less Power until the end of its next turn. Doesn\x27t stack.'],['icecube','<b>Freeze:</b> can\x27t attack on its next turn. Can\x27t be Frozen two turns in a row.'],['shield','<b>Shield:</b> blocks the next hit completely, then breaks. Only one at a time.'],['skull','<b>Poison:</b> loses 50 Vigor at the start of its owner\x27s turn.'],['flame','<b>Sacrifice:</b> destroy one of your own creatures to pay for something.']].map(([i,t])=>`<div>${I(i)}<span>${t}</span></div>`).join('')}</div>
 <span class="margin hand" style="transform:rotate(-3deg)">if one of these confuses you, ask me on discord!</span>`},
-{k:'deck',t:'Making a deck',ic:'book',w:'ig',tip:'Max 2 copies of a card, or 1 if it\x27s half-banned.',h:`<h2>${I('book')}Making a deck</h2><ul class="steps">${[['card','<b>34 to 54</b> cards plus <b>1 Landscape</b>.'],['map','Cards come from your Landscape\x27s continent. SHARE cards go in anything, and some Rings let you use 2 continents.'],['chest','Up to <b>2 copies</b> of a card, or 1 if it\x27s half-banned.'],['dice','Use dice or counters for Health, Resources and damage.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
+{k:'deck',t:'Making a deck',ic:'book',w:'ig',tip:'Max 2 copies of a card, or 1 if it\x27s half-banned.',h:`<h2>${I('book')}Making a deck</h2><ul class="steps">${[['card','<b>40 to 54</b> cards plus <b>1 Landscape</b>.'],['map','Cards come from your Landscape\x27s continent. SHARE cards go in anything, and some Rings let you use 2 continents.'],['chest','Up to <b>2 copies</b> of a card, or 1 if it\x27s half-banned.'],['dice','Use dice or counters for Health, Resources and damage.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
 <div class="note">Starter decks: <b style="color:#b3261e">Ignar</b> (fire, Flare Peaks) and <b style="color:#2a6fa8">Kronesis</b> (ice and sea, Frostfang Peaks).</div><i class="stain" style="left:30px;top:120px;transform:scale(.8)"></i>
 <span class="margin hand" style="transform:rotate(2deg)">start with a starter deck, then swap cards in one at a time</span>`},
 {k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:20px"><small>here ends</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Katie Gator</div><span class="margin hand" style="transform:rotate(-2deg);color:#ffd27a;text-align:center">thank you for playing my game :)</span>`}
@@ -656,11 +656,11 @@ $('b1').onclick=()=>{const a=$('a1'),t=$('d1');if(busy)return;busy=1;
  if(t.classList.contains('dead')){t.classList.remove('dead');$('c1').textContent='Trox-Teen (300 Power) attacks Fruladin (220 Vigor).';$('b1').textContent='Attack!';busy=0;return}
  a.style.transform='translateX(50px)';setTimeout(()=>{a.style.transform='';t.classList.add('hit');$('n1').classList.add('go')},380);
  setTimeout(()=>{t.classList.remove('hit');t.classList.add('dead');$('c1').textContent='Fruladin is destroyed. The extra 80 damage is wasted.';$('b1').textContent='Reset';$('n1').classList.remove('go');busy=0;say('<b>Fruladin</b> is destroyed!','t')},1250)};
-let hp=15;
+let hp=18;
 $('b2').onclick=()=>{const a=$('a2');if(busy)return;busy=1;
- if(hp<15){hp=15;$('h2').textContent=hp;$('c2').textContent='Forcy gets +150 when its lane across is empty, so it hits for 300.';$('b2').textContent='Attack!';busy=0;return}
- a.style.transform='translateX(120px)';setTimeout(()=>{a.style.transform='';$('n2').classList.add('go');hp=12;$('h2').textContent=hp},420);
- setTimeout(()=>{$('c2').textContent='300 Power means the Guardian loses 3 Health. 15 → 12.';$('b2').textContent='Reset';$('n2').classList.remove('go');busy=0;say('The enemy Guardian loses <b>3 Health</b>.','t')},1250)};
+ if(hp<18){hp=18;$('h2').textContent=hp;$('c2').textContent='Forcy gets +150 when its lane across is empty, so it hits for 300.';$('b2').textContent='Attack!';busy=0;return}
+ a.style.transform='translateX(120px)';setTimeout(()=>{a.style.transform='';$('n2').classList.add('go');hp=15;$('h2').textContent=hp},420);
+ setTimeout(()=>{$('c2').textContent='300 Power means the Guardian loses 3 Health. 18 → 15.';$('b2').textContent='Reset';$('n2').classList.remove('go');busy=0;say('The enemy Guardian loses <b>3 Health</b>.','t')},1250)};
 
 /* example turn */
 const ex=[["back","Start","You have 2 Resources saved and Trox-Teen in your middle lane.",2,0,12],["back","Draw","You draw 1. You're 3 Health behind, so you draw 1 more.",2,0,12],["back","Resources","2 saved + 3 new = 5.",5,0,12],["rotan","Play Rotan","Rotan (5★) goes into your empty left lane. That's all 5 Resources and your 1st card.",0,1,12],["back","Sell","You sell a card you don't need for 1 Resource. This doesn't count as a card played.",1,1,12],["bullet","Flaming Bullet","It hits an enemy creature with 50 Vigor left. It's destroyed, and their Guardian loses 1 Health. Your 2nd card.",0,2,11],["troxteen","Move","Trox-Teen moves to your empty right lane. Nothing is across from it.",0,2,11],["troxteen","Attack","Trox-Teen hits the Guardian for 300. The chart says that's 3 Health.",0,2,8],["sunring","End of turn","If you had Sun Ring out, it would deal 50 to every damaged enemy creature. They went from 12 to 8.",0,2,8]];

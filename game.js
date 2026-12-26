@@ -11,8 +11,8 @@ let DEF={};
 function defs(){if(Object.keys(DEF).length)return DEF;(window.CARDS||[]).forEach(c=>{DEF[c.n]={name:c.n,kind:KIND[c.t]||'A',cont:c.c,stars:c.s||0,role:c.r||'',pw:c.p==null?(c.t=='Creature'?50:0):c.p,vg:c.v||0,
  tags:tagsFor(c.n),text:c.d||'',abil:c.a||'',img:c.img||'',art:c.art||'',type:c.t}});return DEF}
 const DECKS={
- Ignar:{land:'Flare Peaks',list:[['Trox-Baby',2],['Phoenix-Baby',1],['Cinder',1],['Trap-Trap',1],['Frusk-Spirit',1],['Sparky',1],['Fruladin',2],['Rhoneus',2],['Forcy',1],['Trox-Teen',1],['Tunk - Sentinel',1],['Rotan',1],['Katunk - Sentinel',1],['Phoenix - Teen',1],['Sun Ring',1],['Ring Of Fury',2],['Flaming Bullet',1],['Boiling Blood',1],['Inferni Talisman',1],['Village 1/3',1],['Sparky Spark Spark',1],['Sleeping Spark',1],['Bellowdrake - Smith',1],['Baby Drake',1],['Meteor',1],['The Sky Is Falling',1],['Trox Beetle',2],['Evolved Spark',1],['Sparkified',1]]},
- Kronesis:{land:'Frostfang Peaks',list:[['Icyscrub',1],['Pale Shrimp',1],['Pale Jellyfish',1],['Pale Unicuda',2],['Pale Mimic',1],['Snowfolk Scout',1],['Frocrabula',2],['Snowfolk Iceguard',1],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',1],['Kronch Chomp',1],['Rimehorn Ram',1],['Pale Kraken',1],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',1],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',1],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1]]}
+ Ignar:{land:'Flare Peaks',list:[['Trox-Baby',2],['Phoenix-Baby',2],['Cinder',2],['Trap-Trap',2],['Frusk-Spirit',2],['Sparky',1],['Fruladin',2],['Rhoneus',2],['Forcy',1],['Trox-Teen',1],['Tunk - Sentinel',1],['Rotan',1],['Katunk - Sentinel',1],['Phoenix - Teen',1],['Sun Ring',1],['Ring Of Fury',2],['Flaming Bullet',2],['Boiling Blood',1],['Inferni Talisman',2],['Village 1/3',1],['Sparky Spark Spark',1],['Sleeping Spark',1],['Bellowdrake - Smith',1],['Baby Drake',1],['Meteor',1],['The Sky Is Falling',1],['Trox Beetle',2],['Evolved Spark',1],['Sparkified',1]]},
+ Kronesis:{land:'Frostfang Peaks',list:[['Icyscrub',1],['Pale Shrimp',1],['Pale Jellyfish',1],['Pale Unicuda',2],['Pale Mimic',1],['Snowfolk Scout',1],['Frocrabula',2],['Snowfolk Iceguard',1],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',2],['Kronch Chomp',2],['Rimehorn Ram',1],['Pale Kraken',2],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',2],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',2],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1]]}
 };
 const short=n=>n.replace(' - Sentinel','').replace(' - Teen','-Teen').replace(' - Smith','').replace(' 1/3','').replace('The Sky Is Falling','Sky Is Falling');
 G.short=short;
@@ -23,11 +23,11 @@ const die=S=>1+Math.floor(rnd(S)*6);
 function mkPlayer(S,deckName,name){const D=defs(),dk=DECKS[deckName],deck=[];
  dk.list.forEach(([n,x])=>{for(let i=0;i<x;i++){const d=D[n];if(!d)return;deck.push(Object.assign({id:++S.uid},JSON.parse(JSON.stringify(d))))}});
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(rnd(S)*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- return{name,deckName,land:dk.land,deck,hand:[],disc:[],lanes:[null,null,null],open:1,lo:[false,true,false],lh:[0,0,0],built:0,ring:null,perma:null,hp:15,res:0,T:0,done:0,
+ return{name,deckName,land:dk.land,deck,hand:[],disc:[],lanes:[null,null,null],open:1,lo:[false,true,false],lh:[0,0,0],built:0,ring:null,perma:null,hp:18,res:0,T:0,done:0,
   plays:0,sold:false,moved:false,attacked:false,flare:false,ff:false,kindle:false,firstC:false,rotan:-1,shrimpT:-1}}
 G.newGame=function(o){const S={nocatch:!!o.nocatch,reshuf:!!o.reshuf,sd:o.sd||0,chartL:!!o.chartL,big:o.big,hits:!!o.hits,lk2:o.lk2||0,ovf:!!o.ovf,gl:!!o.gl,lk:o.lk||3,lhp:o.lhp||300,mode:o.mode||'',rg:o.rg||3,seed:(o.seed>>>0)||((Math.random()*4e9)>>>0),uid:0,p:[],log:[],ev:[],phase:'setup',diff:o.diff||'normal',turnNo:0,winner:null};
  const you=o.you||'Ignar',them=o.them||(you=='Ignar'?'Kronesis':'Ignar');
- S.p=[mkPlayer(S,you,'You'),mkPlayer(S,them,'Opponent')];if(o.diff=='expert'){S.boss=1;S.p[1].hp=S.p[1].mhp=20}
+ S.p=[mkPlayer(S,you,'You'),mkPlayer(S,them,'Opponent')];if(o.diff=='expert'){S.boss=1;S.p[1].hp=S.p[1].mhp=23}
  S.p.forEach(P=>P.lh=[S.lhp,S.lhp,S.lhp]);S.first=rnd(S)<.5?0:1;S.act=0;if(S.mode=='build'&&o.sv=='two'){const q=S.p[1-S.first];q.open=2;q.lo[0]=true}S.sv=o.sv||'none';
  S.p.forEach(pl=>draw(S,pl,7,true));
  // computer places its free 1-star creatures right away
@@ -393,6 +393,27 @@ const css=`
 .gmid{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:10px 0;font:600 14px "Alegreya Sans",sans-serif;color:var(--yel);text-shadow:1px 1px 0 #000;text-align:center;position:relative}
 .gmid::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:linear-gradient(90deg,#0000,#8a6a2a 12%,#e8c068 50%,#8a6a2a 88%,#0000);box-shadow:0 1px 0 #000a,0 -1px 0 #000a}
 .gmid span{position:relative;padding:4px 14px;background:#231d16;border:1px solid #8a6a2a;box-shadow:inset 1px 1px 0 #5a4e3c,0 2px 6px #000a;max-width:86%}
+.garena{position:relative;display:flex;flex-direction:column;gap:4px;isolation:isolate;border:1px solid #000;box-shadow:inset 0 0 40px #000c}
+.gfloor{position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;background-size:720px auto;background-repeat:repeat;image-rendering:pixelated;pointer-events:none}
+.gfloor.ig{background-image:linear-gradient(#0006,#0004),url(arena/ignar.jpg)}
+.gfloor.kr{background-image:linear-gradient(#06142eb0,#06142e99),url(arena/kronesis.jpg)}
+.gfloorw{position:absolute;left:0;right:0;bottom:0;top:calc(var(--split,50%) - 16px);z-index:-1;pointer-events:none;filter:drop-shadow(0 -2px 1px #0009)}
+.gfloorw .gfloor{-webkit-mask:radial-gradient(circle 17px at 50% 0,#0000 96%,#000 100%) top/34px 17px repeat-x,linear-gradient(#000,#000) 0 16px/100% 100% no-repeat;mask:radial-gradient(circle 17px at 50% 0,#0000 96%,#000 100%) top/34px 17px repeat-x,linear-gradient(#000,#000) 0 16px/100% 100% no-repeat}
+.garena .gzone{background:none!important;box-shadow:none!important;border-color:#0000!important}
+.garena .gmid::before{opacity:.35}
+.garena .glane{border:2px solid #fff3;background:#0004;box-shadow:inset 0 0 14px #000a}
+.garena .gzone.ig .glane{border-color:#ffb02a77;box-shadow:inset 0 0 16px #ff6a1a44,0 0 10px #ff6a1a33;color:#ffcf8a}
+.garena .gzone.kr .glane{border-color:#8fd3ff88;box-shadow:inset 0 0 16px #4aa8e844,0 0 10px #8fd3ff33;color:#cfeeff}
+@media (min-width:760px){.garena .glanes{transform:perspective(1000px) rotateX(14deg);transform-origin:50% 60%}}
+.ghand .gc{transition:transform .12s steps(3)}
+.ghand .gc:hover{transform:translateY(-12px) scale(1.06);z-index:3;position:relative}
+.gc.sel{animation:gselp 1s steps(4) infinite}
+@keyframes gselp{50%{box-shadow:0 0 0 2px #ffe94a,0 0 18px #ffd000}}
+.gbanner{position:absolute;left:0;right:0;top:42%;z-index:40;pointer-events:none;text-align:center;font:700 30px "Cinzel","Alegreya Sans",serif;letter-spacing:4px;color:#fff;text-shadow:0 2px 0 #000,0 0 18px #fff8;padding:10px 0;background:linear-gradient(90deg,#0000,#000c 20%,#000c 80%,#0000)}
+.gbanner.ig{color:#ffd08a;text-shadow:0 2px 0 #000,0 0 18px #ff6a1a}.gbanner.kr{color:#d8f4ff;text-shadow:0 2px 0 #000,0 0 18px #4aa8e8}
+.gvig{position:absolute;inset:0;z-index:35;pointer-events:none;box-shadow:inset 0 0 90px 30px #c41a0a}
+.gwhite{position:absolute;inset:0;z-index:34;pointer-events:none;background:#fff}
+.gshard{position:absolute;z-index:16;pointer-events:none}
 .gzone{padding:6px;position:relative;border:1px solid #000;display:flex;flex-direction:column;gap:4px}
 .gzone.opp{background:linear-gradient(#5a1c1270,#2a0e0a80);box-shadow:inset 0 0 0 1px #a0402a55,inset 0 -18px 30px -18px #000}
 .gzone.me{background:linear-gradient(#0e223a80,#16344c70);box-shadow:inset 0 0 0 1px #3a7aa055,inset 0 18px 30px -18px #000}
@@ -535,7 +556,7 @@ function myDecks(){return store.get('goe-decks',[])}
 function dkKey(d){return 'deck:'+d.id}
 function dkCount(d){return d.list.reduce((a,[n,x])=>a+x,0)}
 function dkCont(d){return (G.defs()[d.land]||{}).cont||'Ignar'}
-function dkOk(d){const n=dkCount(d);return n>=34&&n<=54}
+function dkOk(d){const n=dkCount(d);return n>=40&&n<=54}
 function regDecks(){myDecks().forEach(d=>{G.DECKS[dkKey(d)]={land:d.land,list:d.list,name:d.name}})}
 function dname(k){if(G.DECKS[k]&&G.DECKS[k].name)return G.DECKS[k].name;const d=myDecks().find(x=>dkKey(x)==k);return d?d.name:k}
 function dkArt(d){const D=G.defs();for(const[n]of d.list){const x=D[n];if(x&&x.type=='Creature'&&x.art)return 'dbcut/'+x.art+'.png'}return STARTER[dkCont(d)][0]}
@@ -544,9 +565,9 @@ function randDeck(){const D=G.defs(),R=a=>a[Math.floor(Math.random()*a.length)];
  cr.filter(c=>c.stars<=1).forEach(c=>{if(n()<9)add(c,2)});
  for(let i=0;i<200&&Object.entries(L).filter(([k])=>D[k].type=='Creature').reduce((a,b)=>a+b[1],0)<24;i++){const c=R(cr);if(Math.random()<1.4/(c.stars||1))add(c,1)}
  for(let i=0;i<200&&n()<40;i++)add(R(ot.length?ot:P),1);
- for(let i=0;i<300&&n()<34;i++)add(R(P),1);
+ for(let i=0;i<300&&n()<40;i++)add(R(P),1);
  G.DECKS['Random deck']={land:land.name,list:Object.entries(L),name:'Random '+land.cont+' deck'};return 'Random deck'}
-const META={Ignar:[["Trox-Baby",1],["Phoenix-Baby",1],["Cinder",1],["Trap-Trap",1],["Frusk-Spirit",1],["Sparky",1],["Fruladin",2],["Rhoneus",2],["Forcy",1],["Trox-Teen",2],["Tunk - Sentinel",2],["Rotan",2],["Katunk - Sentinel",1],["Phoenix - Teen",1],["Sun Ring",1],["Ring Of Fury",2],["Boiling Blood",1],["Village 1/3",1],["Sparky Spark Spark",2],["Sleeping Spark",1],["Bellowdrake - Smith",1],["Baby Drake",1],["Meteor",1],["The Sky Is Falling",1],["Trox Beetle",2],["Evolved Spark",1],["Sparkified",2]],Kronesis:[["Pale Shrimp",2],["Pale Jellyfish",1],["Pale Unicuda",2],["Pale Mimic",1],["Snowfolk Scout",1],["Frocrabula",2],["Snowfolk Iceguard",1],["Rimewall - Sentinel",1],["Unicuda",2],["Abyssal Angler",1],["Frost Narwhal",1],["Kronch Chomp",1],["Pale Kraken",1],["Mermada",1],["Frosthold Warden",1],["Permafrost - Sentinel",1],["Megathero - Teen",1],["Ice Shard",1],["Thaw",1],["Riptide",1],["Cold Snap",2],["Blizzard",1],["Ring of Rime",2],["Village 1/3",1],["Meteor",2],["The Sky Is Falling",1],["Queen of the Pale",1]]};
+const META={Ignar:[["Trox-Baby",2],["Phoenix-Baby",2],["Cinder",2],["Trap-Trap",1],["Frusk-Spirit",1],["Sparky",2],["Fruladin",2],["Rhoneus",2],["Forcy",1],["Trox-Teen",2],["Tunk - Sentinel",2],["Rotan",2],["Katunk - Sentinel",1],["Phoenix - Teen",1],["Sun Ring",1],["Ring Of Fury",2],["Boiling Blood",1],["Village 1/3",1],["Sparky Spark Spark",2],["Sleeping Spark",1],["Bellowdrake - Smith",1],["Baby Drake",1],["Meteor",1],["The Sky Is Falling",1],["Trox Beetle",2],["Evolved Spark",1],["Sparkified",2]],Kronesis:[["Pale Shrimp",2],["Pale Jellyfish",2],["Pale Unicuda",2],["Pale Mimic",1],["Snowfolk Scout",2],["Frocrabula",2],["Snowfolk Iceguard",1],["Rimewall - Sentinel",2],["Unicuda",2],["Abyssal Angler",2],["Frost Narwhal",1],["Kronch Chomp",1],["Pale Kraken",1],["Mermada",1],["Frosthold Warden",1],["Permafrost - Sentinel",1],["Megathero - Teen",1],["Ice Shard",2],["Thaw",2],["Riptide",1],["Cold Snap",2],["Blizzard",1],["Ring of Rime",2],["Village 1/3",1],["Meteor",2],["The Sky Is Falling",1],["Queen of the Pale",1]]};
 function metaDeck(){const c=Math.random()<.5?'Ignar':'Kronesis';G.DECKS['Meta deck']={land:G.DECKS[c].land,list:META[c].map(x=>x.slice()),name:c+' meta deck'};return 'Meta deck'}
 function botDeck(){let t=opts.them;if(!t)t=opts.diff=='easy'?'rstart':opts.diff=='normal'?'rdeck':'meta';if(t=='rstart')return Math.random()<.5?'Ignar':'Kronesis';if(t=='rdeck')return randDeck();if(t=='meta')return metaDeck();return t}
 function autoThem(){const k=opts.you;const c=STARTER[k]?k:dkCont(myDecks().find(x=>dkKey(x)==k)||{land:'Flare Peaks'});return c=='Ignar'?'Kronesis':'Ignar'}
@@ -569,7 +590,7 @@ function who(i){if(i==0){const p=prof();return{name:p.name||'You',helm:p.helm}}i
 function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('gnew').style.display='none';$('gtitle').textContent='Play a Match';
  const D=myDecks();if(!STARTER[opts.you]&&!D.some(d=>dkKey(d)==opts.you))opts.you='Ignar';
  if(opts.them&&!STARTER[opts.them]&&!['rstart','rdeck','meta'].includes(opts.them)&&!D.some(d=>dkKey(d)==opts.them))opts.them=null;
- const deckOpt=(k,img,t,desc,ok)=>`<button class="gopt ${opts.you==k?'on':''}" data-deck="${k}" ${ok===false?'disabled title="Needs 34 to 54 cards"':''}><img src="${img}" alt="">${esc(t)}<small>${desc}</small></button>`;
+ const deckOpt=(k,img,t,desc,ok)=>`<button class="gopt ${opts.you==k?'on':''}" data-deck="${k}" ${ok===false?'disabled title="Needs 40 to 54 cards"':''}><img src="${img}" alt="">${esc(t)}<small>${desc}</small></button>`;
  const dif=(k,t,desc)=>`<button class="gopt ${opts.diff==k?'on':''}" data-diff="${k}">${t}<small>${desc}</small></button>`;
  const them=[['','Picked by difficulty'],['Ignar','Ignar starter'],['Kronesis','Kronesis starter'],['rstart','Random starter'],['rdeck','Random deck'],['meta','Meta deck']].concat(D.filter(dkOk).map(d=>[dkKey(d),d.name]));
  const cur=D.find(d=>dkKey(d)==opts.you);
@@ -581,7 +602,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  <button class="gopt gnewdk" id="gbuild"><img src="ox/ic_chest.png" alt="">Build a deck<small>Make your own from any cards.</small></button></div>
  ${cur?`<div class="gtog"><button class="gbtn" id="gedit">Edit ${esc(cur.name)}</button><button class="gbtn" id="gdelc">Delete ${esc(cur.name)}</button></div>`:''}
  <h3 class="rs">Choose your opponent</h3>
- <div class="gpick">${dif('easy','Easy','Plays almost at random. Uses a starter deck.')}${dif('normal','Normal','Makes solid plays. Builds its own deck.')}${dif('hard','Hard','Thinks ahead. Uses a meta deck.')}${dif('expert','Expert','Plans its whole turn with a meta deck. Starts with 20 Health and gets +1 Resource a turn.')}</div>
+ <div class="gpick">${dif('easy','Easy','Plays almost at random. Uses a starter deck.')}${dif('normal','Normal','Makes solid plays. Builds its own deck.')}${dif('hard','Hard','Thinks ahead. Uses a meta deck.')}${dif('expert','Expert','Plans its whole turn with a meta deck. Starts with 23 Health and gets +1 Resource a turn.')}</div>
  <div class="gtog">Their deck:<select id="gthem" class="gsel">${them.map(([k,t])=>`<option value="${esc(k)}" ${(opts.them||'')==k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  <div class="gtog"><img src="ox/pigeon1.png" alt="" style="width:48px;height:48px;image-rendering:pixelated" title="Mermus">Hints from Mermus the pigeon:<button class="gbtn ${hintsOn?'on':''}" data-hint="1">On</button><button class="gbtn ${hintsOn?'':'on'}" data-hint="0">Off</button></div>
  <button class="gbtn big" id="gstart">Start the match</button>
@@ -623,7 +644,7 @@ function drawBuilder(){const D=G.defs(),cont=dkCont(bd),n=dkCount(bd);
   <div class="gdbg">${P.map(c=>{const k=bcount(c.name);return `<div class="gdc ${k?'in':''}" data-n="${esc(c.name)}" title="${esc(c.name+(c.text?': '+c.text:''))}"><div class="gc">${cardFace({name:c.name})}<span class="gcost">${c.stars}${orb(ORB[c.cont]||'share')}</span></div><div class="gdcb"><button class="gbtn" data-k="-1" aria-label="Remove one">−</button><b>${k}/2</b><button class="gbtn" data-k="1" aria-label="Add one">+</button></div></div>`}).join('')||'<p class="gtip">No cards match.</p>'}</div></div>
  <div class="gdbr"><label class="gdlab">Deck name<input class="gsel" id="gdn" maxlength="28" value="${esc(bd.name)}"></label>
   <div class="gdlab">Landscape<div class="gdland">${lands.map(l=>`<button class="gbtn ${bd.land==l.name?'on':''}" data-land="${esc(l.name)}">${orb(ORB[l.cont])} ${esc(l.name)}</button>`).join('')}</div></div>
-  <div class="gdcnt ${n>=34&&n<=54?'ok':''}">${n} cards <small>(34 to 54, up to 2 of each)</small></div>
+  <div class="gdcnt ${n>=40&&n<=54?'ok':''}">${n} cards <small>(40 to 54, up to 2 of each)</small></div>
   <div class="gdlist">${rows.map(([nm,x])=>`<div class="gdrow"><span>${x}×</span><b title="${esc(nm)}">${esc(G.short(nm))}</b><i>${(D[nm]||{}).stars||0}${orb(ORB[(D[nm]||{}).cont]||'share')}</i><button class="gbtn" data-r="${esc(nm)}" aria-label="Remove one">−</button></div>`).join('')||'<p class="gtip">Click cards on the left to add them. Cards from your Landscape\x27s continent and Share cards can go in.</p>'}</div>
   <div class="gdbt"><button class="gbtn" id="gdfill">Start from the ${cont} starter</button><button class="gbtn" id="gdclr">Clear</button>
   ${myDecks().some(x=>x.id==bd.id)?'<button class="gbtn" id="gddel">Delete deck</button>':''}</div>
@@ -643,7 +664,7 @@ function drawBuilder(){const D=G.defs(),cont=dkCont(bd),n=dkCount(bd);
 function setHints(v){hintsOn=v;store.set('goe-hints',v);sfx('tab')}
 function replayList(){const L=store.get('goe-replays',[]);if(!L.length)return '';
  return `<h3 class="rs">Your last matches</h3><div class="grps">${L.map((r,k)=>`<div class="grpi"><span>${esc(r.you)} vs ${esc(r.them)} · ${esc(r.diff[0].toUpperCase()+r.diff.slice(1))} · <i class="${r.res==0?'w':r.res==1?'l':''}">${r.res==0?'Won':r.res==1?'Lost':'Draw'}</i><br><small style="color:#b9a888">${esc(new Date(r.when).toLocaleDateString(undefined,{month:'short',day:'numeric'}))} · ${r.acts.length} moves</small></span><button class="gbtn" data-rp="${k}">Watch replay</button></div>`).join('')}</div>`}
-function start(){pigClear();pig.turn=-1;pig.since=99;pig.n=0;rpStop();rp=null;regDecks();const seed=((Math.random()*4e9)>>>0)||7;const them=botDeck();const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};S=G.newGame(Object.assign({you:opts.you,them,diff:opts.diff,seed},MO));S.human=1;rec={v:2,mo:MO,rg:S.rg,mode:'build',when:Date.now(),you:dname(opts.you),them:dname(them),yk:opts.you,tk:them,decks:{[opts.you]:G.DECKS[opts.you],[them]:G.DECKS[them]},diff:opts.diff,seed,acts:[]};seen.log=0;sel=null;mode=null;$('gnew').style.display='';
+function start(){lastAct=null;pigClear();pig.turn=-1;pig.since=99;pig.n=0;rpStop();rp=null;regDecks();const seed=((Math.random()*4e9)>>>0)||7;const them=botDeck();const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};S=G.newGame(Object.assign({you:opts.you,them,diff:opts.diff,seed},MO));S.human=1;rec={v:2,mo:MO,rg:S.rg,mode:'build',when:Date.now(),you:dname(opts.you),them:dname(them),yk:opts.you,tk:them,decks:{[opts.you]:G.DECKS[opts.you],[them]:G.DECKS[them]},diff:opts.diff,seed,acts:[]};seen.log=0;sel=null;mode=null;$('gnew').style.display='';
  $('gtitle').textContent=`${rec.you} vs ${rec.them} · ${opts.diff[0].toUpperCase()+opts.diff.slice(1)}`;
  board();sfx('open');render()}
 function board(){$('gbody').innerHTML=`<div class="gmain" id="gmain"></div><div class="gside"><div class="ginfo" id="ginfo"></div><div class="gflags" id="gflags"></div><div class="gctl" id="gctl"></div><div class="glog" id="glog"></div>${S&&S.online?`<div class="mchat"><div id="mchatlog" class="gchat"></div><div class="gtog"><input id="mchatin" class="gsel" maxlength="120" placeholder="Chat..." style="flex:1;min-width:0"><button class="gbtn" id="mchatsend">Send</button></div></div>`:''}</div>`;if($('mchatsend')){$('mchatsend').onclick=mchatSend;$('mchatin').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')mchatSend()};mchatDraw()}}
@@ -662,14 +683,20 @@ function creatureEl(i,c,lane){const p=G.pow(S,i,c),v=G.remV(S,i,c),mv=G.maxV(S,i
  return `<div class="${cls.join(' ')}" data-id="${c.id}">${cardFace(c)}<div class="gfx">${fx.join('')}</div><div class="gbad"><span class="${pc}"><img src="ox/ic_sword.png" alt="">${p}</span><span class="${vc}"><img src="ox/ic_heart.png" alt="">${v}</span></div></div>`}
 function slot(pl,k,label,i){const c=pl[k];return `<div class="gslot ${c?'full':''}" data-slot="${k}" data-side="${i}" title="${c?esc(c.name+': '+(def(c).text||'')):label}">${c?esc(G.short(c.name)):label}</div>`}
 function head(i){const pl=S.p[i],k=ORB[(G.defs()[pl.land]||{}).cont]||'share';const hp=Math.max(0,pl.hp);
- return `<div class="ghead"><div class="gg gface" data-face="${i}"><img src="${helmSrc(who(i).helm)}" alt="">${esc(who(i).name)}<span class="ghp"><i style="width:${Math.min(100,hp/(pl.mhp||15)*100)}%"></i><b>${hp} / ${pl.mhp||15}</b></span></div>
+ return `<div class="ghead"><div class="gg gface" data-face="${i}"><img src="${helmSrc(who(i).helm)}" alt="">${esc(who(i).name)}<span class="ghp"><i style="width:${Math.min(100,hp/(pl.mhp||18)*100)}%"></i><b>${hp} / ${pl.mhp||18}</b></span></div>
  <span class="gst" title="Resources">${orb(k)}${pl.res}/9</span><span class="gst" title="Cards in deck"><img src="ox/ic_chest.png" alt="">${pl.deck.length}</span>${i==1?`<span class="gst" title="Cards in hand"><img src="ic/card.png" alt="">${pl.hand.length}</span>`:''}
  ${slot(pl,'ring','Ring',i)}<div class="gslot full" title="${esc(pl.land+': '+(G.defs()[pl.land]||{}).text)}">${esc(pl.land.replace(' Peaks',''))}</div>${slot(pl,'perma','Perma',i)}</div>`}
 function lanes(i){const pl=S.p[i];return `<div class="glanes">${pl.lanes.map((c,l)=>`<div class="glane" data-lane="${l}" data-side="${i}">${c?creatureEl(i,c,l):(G.isOpen(S,i,l)?(S.mode=='build'?`empty<small class="glh">Lane damage ${'●'.repeat(S.lhp-S.p[i].lh[l])}${'○'.repeat(S.p[i].lh[l])}</small>`:'empty'):'<span class="gclosed">not built</span>')}${!S.need&&S.p[i].focus===l?'<b class="gfoc a">⚔ +100</b>':''}${!S.need&&S.p[i].dfocus===l?'<b class="gfoc d">🛡 +100</b>':''}</div>`).join('')}</div>`}
+function zk(i){return /Frost/.test(S.p[i].land||'')?'kr':'ig'}
+function arenaSplit(){const A=$('garena');if(!A)return;const m=A.querySelector('.gmid');if(m)A.style.setProperty('--split',(m.offsetTop+m.offsetHeight/2)+'px');
+ if(S&&S.phase=='main'&&S.act!==lastAct){const was=lastAct;lastAct=S.act;if(was!==null)turnBanner(S.act==0?'YOUR TURN':(S.online?'THEIR TURN':'OPPONENT\'S TURN'),zk(S.act))}}
+let lastAct=null;
+function turnBanner(t,k){const W=document.querySelector('#gm .gwin');if(!W||calm())return;const b=document.createElement('div');b.className='gbanner '+k;b.textContent=t;W.appendChild(b);
+ b.animate([{transform:'translateX(-60%) scaleY(.2)',opacity:0},{transform:'translateX(0) scaleY(1)',opacity:1,offset:.2},{transform:'translateX(0) scaleY(1)',opacity:1,offset:.75},{transform:'translateX(60%) scaleY(.2)',opacity:0}],{duration:1300,easing:'steps(12)',fill:'forwards'});setTimeout(()=>b.remove(),1350)}
 function zbg(i){const k=/Frost/.test(S.p[i].land||'')?'kr':'ig';return k=='kr'?'background:linear-gradient(#06142ecc,#06142ebb),url(bg/kr4.jpg) center/cover':'background:linear-gradient(#2a0804cc,#2a0804bb),url(bg/ig6.jpg) center/cover'}
 function render(){if(!S)return;const me=S.p[0];
  const prompt=rp?rpPrompt():S.phase=='setup'?'Free setup: pick a 1★ creature from your hand, then an empty lane. Up to three.':S.phase=='over'?'':S.need?(S.need.kind=='atk'?'Secretly pick your STRIKE lane (+100 Power when attacking from it).':'They are about to attack! Secretly pick your GUARD lane (+100 Vigor there).'):S.act==0?(mode=='move'?'Pick an empty lane to move to.':mode=='build'?'Pick which lane to build.':'Your turn.'):S.online?'Your friend is taking their turn...':'Opponent is thinking...';
- $('gmain').innerHTML=`${rp?`<div class="gohand">${S.p[1].hand.map(c=>`<div class="gc" title="${esc(c.name)}">${cardFace(c)}</div>`).join('')}</div>`:''}<div class="gzone opp" style="${zbg(1)}">${head(1)}${lanes(1)}</div><div class="gmid"><span>${esc(prompt)}</span></div><div class="gzone me" style="${zbg(0)}">${lanes(0)}${head(0)}</div><div class="ghand" id="ghand">${me.hand.map(c=>{const cs=G.cost(S,0,c);const dim=S.phase=='main'&&(cs>me.res||me.plays>=2);
+ $('gmain').innerHTML=`${rp?`<div class="gohand">${S.p[1].hand.map(c=>`<div class="gc" title="${esc(c.name)}">${cardFace(c)}</div>`).join('')}</div>`:''}<div class="garena" id="garena"><div class="gfloor ${zk(1)}"></div>${zk(0)!=zk(1)?`<div class="gfloorw"><div class="gfloor ${zk(0)}"></div></div>`:''}<div class="gzone opp ${zk(1)}">${head(1)}${lanes(1)}</div><div class="gmid"><span>${esc(prompt)}</span></div><div class="gzone me ${zk(0)}">${lanes(0)}${head(0)}</div></div><div class="ghand" id="ghand">${me.hand.map(c=>{const cs=G.cost(S,0,c);const dim=S.phase=='main'&&(cs>me.res||me.plays>=2);
   return `<div class="gcard"><div class="gc ${sel&&sel.id==c.id?'sel':''} ${dim?'dim':''}" data-hid="${c.id}">${cardFace(c)}<span class="gcost">${cs}${orb(ORB[def(c).cont]||'share')}</span></div></div>`}).join('')||'<span class="gtip">No cards in hand.</span>'}</div>`;
  // flags + controls
  const pl=me,my=S.act==0&&S.phase=='main';
@@ -761,6 +788,17 @@ function doAct(a){if(!S||busy||rp)return;if(S.guest){if(S.act!=0&&a.t!='setupDon
 // ---------------- battle effects ----------------
 const ECOL={fire:['#fff1a8','#ffb02a','#ff6a1a','#c42a0a'],spark:['#fffde0','#ffe94a','#ffd000','#ffffff'],ice:['#ffffff','#d8f4ff','#8fd3ff','#4aa8e8'],sea:['#e8fbff','#7fd8ff','#2a9ad8','#0d5a9a'],arcane:['#f4d8ff','#c08aff','#8a4ad8','#5a2a9a'],dust:['#e8d8b8','#b9a888','#8a7a62','#5a4e3c'],blood:['#ffffff','#ffd0c0','#ff5a3a','#a01010']};
 const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const _render0=render;render=function(){_render0();try{arenaSplit()}catch(e){}};
+function arenaEl(){return $('garena')}
+function shatter(el,kind){const L=fxLayer();if(!L||!el||calm())return;const c=ctr(el),cols=ECOL[kind]||ECOL.dust;
+ for(let k=0;k<14;k++){const d=document.createElement('i');d.className='gshard';const w=8+Math.random()*16,h=8+Math.random()*16;
+  d.style.cssText=`left:${c.x-w/2+(Math.random()-.5)*c.w*.6}px;top:${c.y-h/2+(Math.random()-.5)*c.h*.6}px;width:${w}px;height:${h}px;background:${cols[k%4]};clip-path:polygon(${Math.random()*50}% 0,100% ${Math.random()*60}%,${30+Math.random()*60}% 100%,0 ${30+Math.random()*60}%)`;L.appendChild(d);
+  const a=Math.random()*Math.PI*2,r=40+Math.random()*60;
+  d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+30}px) rotate(${(Math.random()-.5)*540}deg)`,opacity:0}],{duration:650+Math.random()*250,easing:'steps(8)',fill:'forwards'});setTimeout(()=>d.remove(),950)}
+ burst(c.x,c.y,kind,10,true)}
+function overlay(cls,ms,peak){const W=document.querySelector('#gm .gwin');if(!W||calm())return;const o=document.createElement('div');o.className=cls;W.appendChild(o);
+ o.animate([{opacity:0},{opacity:peak,offset:.15},{opacity:0}],{duration:ms,easing:'steps(5)',fill:'forwards'});setTimeout(()=>o.remove(),ms+20)}
+function kindOf(id){const r=G.byId(S,id);const card=r&&r[1];const d=card&&G.defs()[card.name]||{};return d.cont=='Ignar'?((card.tags||[]).includes('spark')?'spark':'fire'):d.cont=='Kronesis'?'ice':'arcane'}
 function fxLayer(){const w=document.querySelector('#gm .gwin');if(!w)return null;let L=$('gfx');if(!L){L=document.createElement('div');L.id='gfx';w.appendChild(L)}return L}
 function ctr(el){const W=document.querySelector('#gm .gwin'),w=W.getBoundingClientRect(),r=el.getBoundingClientRect(),k=(w.width/W.offsetWidth)||1,b=W.clientLeft||0,t=W.clientTop||0;
  return{x:(r.left-w.left)/k-b+r.width/k/2,y:(r.top-w.top)/k-t+r.height/k/2,w:r.width/k,h:r.height/k}}
@@ -801,20 +839,23 @@ function placeFx(el,id){const L=fxLayer();if(!L||!el.isConnected)return;const c=
   p.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx*r+(Math.random()-.5)*8}px,${dy*r+(Math.random()-.5)*8}px)`,opacity:0}],{duration:440+Math.random()*160,easing:'steps(5)',fill:'forwards'});setTimeout(()=>p.remove(),640)}}
 function floatTxt(el,txt,cls,k){const box=$('gmain');if(!box||!el||!el.isConnected)return;const R=box.getBoundingClientRect(),r=el.getBoundingClientRect();const f=document.createElement('div');f.className='gfloat '+(cls||'');f.textContent=txt;
  f.style.left=(r.left-R.left+box.scrollLeft+r.width/2-30)+'px';f.style.top=(r.top-R.top+box.scrollTop+r.height/3+(k||0)*4)+'px';box.appendChild(f);setTimeout(()=>f.remove(),1200)}
+let lastEl=null;
 function fx(n0){const box=$('gmain');if(!box||!fxLayer())return;
  // kept simple on purpose: the attacker moves onto its target, then the damage numbers pop up
  let impact=0;
  S.ev.slice(n0).forEach((e,k)=>{
-  if(e.k=='atk'){const A=spot(e.i,e.al,e.id),T=spot(e.ti,e.tl,e.tgt);if(!A||!T)return;const a=ctr(A),b=ctr(T),big=(e.st||0)>=5;
+  if(e.k=='atk'){lastEl=e.el;const A=spot(e.i,e.al,e.id),T=spot(e.ti,e.tl,e.tgt);if(!A||!T)return;const a=ctr(A),b=ctr(T),big=(e.st||0)>=5;
    const dx=b.x-a.x,dy=(b.y-a.y)+(b.y>a.y?-b.h*.25:b.h*.25),dur=big?720:620,hitAt=Math.round(dur*.45);
    A.style.zIndex=30;A.style.position='relative';sfx('tab',.5);
    A.animate([{transform:'none'},{transform:`translate(${dx*.12}px,${dy*.12}px) scale(1.06)`,offset:.12},{transform:`translate(${dx}px,${dy}px) scale(1.12)`,offset:.45},{transform:`translate(${dx*.86}px,${dy*.86}px) scale(1.05)`,offset:.58},{transform:'none'}],{duration:calm()?1:dur,easing:'steps(10)'});
    setTimeout(()=>{A.style.zIndex=''},dur+20);impact=Math.max(impact,hitAt);return}
-  if(e.k=='hit'){setTimeout(()=>{const el=spot(e.i,e.l,e.id);if(el){floatTxt(el,'−'+e.amt,'',k);sfx('crunch',.45)}},impact);return}
-  if(e.k=='face'){setTimeout(()=>{const el=box.querySelector(`.gface[data-face="${e.i}"]`);if(el){floatTxt(el,'−'+e.amt+' Health','face',k);sfx('open',.45)}},e.hit?impact:0);return}
+  if(e.k=='hit'){setTimeout(()=>{const el=spot(e.i,e.l,e.id);if(el){floatTxt(el,'−'+e.amt,'',k);sfx('crunch',.45);flash(el);shake(el,6,240);const c=ctr(el);burst(c.x,c.y,lastEl||'dust',12,e.amt>=150);if(e.amt>=200)overlay('gwhite',180,.35)}},impact);return}
+  if(e.k=='face'){setTimeout(()=>{const el=box.querySelector(`.gface[data-face="${e.i}"]`);if(el){floatTxt(el,'−'+e.amt+' Health','face',k);sfx('open',.45);shake(arenaEl(),6+e.amt*2,360);if(e.i==0)overlay('gvig',520,.55);else overlay('gwhite',160,.25)}},e.hit?impact:0);return}
   if(e.k=='frost'||e.k=='freeze'){setTimeout(()=>{const el=box.querySelector(`[data-id="${e.id}"]`);if(el)floatTxt(el,e.k=='frost'?'Frosted':'Frozen','ice',k)},impact);return}
   if(e.k=='play'){sfx(e.kind=='C'?'pop':e.kind=='A'?'magic':'tab',.45);return}
-  if(e.k=='die'){setTimeout(()=>sfx('crunch2',.5),impact+140);return}
+  if(e.k=='die'){setTimeout(()=>{sfx('crunch2',.5);const el=spot(e.i,e.lane);if(el)shatter(el,lastEl||'dust')},impact+140);return}
+  if(e.k=='place'&&e.id!=null){const el=box.querySelector(`[data-id="${e.id}"]`);if(el&&!calm()){el.animate([{transform:'translateY(-70px) scale(1.7)',opacity:0,filter:'brightness(3)'},{transform:'translateY(0) scale(1)',opacity:1,filter:'brightness(1.8)',offset:.55},{transform:'scale(.94)',offset:.7},{transform:'none',filter:'none'}],{duration:480,easing:'steps(9)'});
+   setTimeout(()=>{const c=ctr(el);burst(c.x,c.y+c.h*.35,kindOf(e.id),16,true);shake(arenaEl(),4,220)},260)}return}
   if(e.k=='sell'){sfx('click');return}
  })}
 function aiLoop(){if(S&&S.online)return;busy=true;let n=0;const step=()=>{if(rp){busy=false;return}if(S&&S.need){busy=false;render();return}if(!S||S.phase!='main'||S.act!=1||!$('gm')){busy=false;if(S)render();return}
@@ -976,7 +1017,7 @@ function onHostData(m){if(m&&m.t=='chat')return mchatGot(m);
  if(m.t=='hello'&&!S){const gk='Friend:'+(m.key||'deck');G.DECKS[gk]=Object.assign({},m.deck||G.DECKS.Ignar,{name:(m.deck&&m.deck.name)||m.key||'Friend'});NET.gdeck=gk;NET.gprof=m.prof||{};startOnline(gk);return}
  if(m.t=='act'&&S&&S.online&&S.act==1&&S.phase!='over'){const L=G.legal(S),nk=x=>{const y=Object.assign({},x);delete y.aim;delete y.label;return JSON.stringify(y)},j=nk(m.a),hit=L.find(x=>JSON.stringify(x)==JSON.stringify(m.a))||L.find(x=>nk(x)==j);if(!hit&&m.a.t!='end')return netSync();
   const n0=S.ev.length;run(hit||m.a);render();fx(n0);netSync()}}
-function startOnline(gk){lobUnannounce();NET.chat=[];pigClear();rpStop();rp=null;const seed=((Math.random()*4e9)>>>0)||7;const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};
+function startOnline(gk){lastAct=null;lobUnannounce();NET.chat=[];pigClear();rpStop();rp=null;const seed=((Math.random()*4e9)>>>0)||7;const MO={rg:3,mode:'build',lhp:3,chartL:true,lk2:3,nocatch:true};
  S=G.newGame(Object.assign({you:opts.you,them:gk,diff:'normal',seed,online:1},MO));S.online=1;const hp0=prof(),gp=NET.gprof||{};S.hname=safeName(hp0.name);S.hhelm=hp0.helm;S.gname=safeName(gp.name);S.ghelm=String(gp.helm||'');rec=null;seen.log=0;sel=null;mode=null;$('gnew').style.display='';
  $('gtitle').textContent=`Online: ${dname(opts.you)} vs ${dname(gk)}`;board();sfx('open');render();netSync()}
 function netSync(){if(NET.role=='host'&&S)netSend({t:'state',st:JSON.stringify(S)})}
