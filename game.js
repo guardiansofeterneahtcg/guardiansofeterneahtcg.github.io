@@ -11,8 +11,8 @@ let DEF={};
 function defs(){if(Object.keys(DEF).length)return DEF;(window.CARDS||[]).forEach(c=>{DEF[c.n]={name:c.n,kind:KIND[c.t]||'A',cont:c.c,stars:c.s||0,role:c.r||'',pw:c.p==null?(c.t=='Creature'?50:0):c.p,vg:c.v||0,
  tags:tagsFor(c.n),text:c.d||'',abil:c.a||'',img:c.img||'',art:c.art||'',type:c.t}});return DEF}
 const DECKS={
- Ignar:{land:'Flare Peaks',list:[['Trox-Baby',2],['Phoenix-Baby',2],['Cinder',2],['Trap-Trap',2],['Frusk-Spirit',2],['Sparky',1],['Fruladin',2],['Rhoneus',2],['Forcy',1],['Trox-Teen',1],['Tunk - Sentinel',1],['Rotan',1],['Katunk - Sentinel',1],['Phoenix - Teen',1],['Sun Ring',1],['Ring Of Fury',2],['Flaming Bullet',2],['Boiling Blood',1],['Inferni Talisman',2],['Village 1/3',1],['Sparky Spark Spark',1],['Sleeping Spark',1],['Bellowdrake - Smith',1],['Baby Drake',1],['Meteor',1],['The Sky Is Falling',1],['Trox Beetle',2],['Evolved Spark',1],['Sparkified',1]]},
- Kronesis:{land:'Frostfang Peaks',list:[['Icyscrub',1],['Pale Shrimp',1],['Pale Jellyfish',1],['Pale Unicuda',2],['Pale Mimic',1],['Snowfolk Scout',1],['Frocrabula',2],['Snowfolk Iceguard',1],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',2],['Kronch Chomp',2],['Rimehorn Ram',1],['Pale Kraken',2],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',2],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',2],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1]]}
+ Ignar:{land:'Flare Peaks',land2:'Ashen Caldera',list:[['Trox-Baby',2],['Phoenix-Baby',2],['Cinder',2],['Trap-Trap',2],['Frusk-Spirit',2],['Sparky',2],['Fruladin',2],['Rhoneus',2],['Forcy',2],['Trox-Teen',2],['Tunk - Sentinel',2],['Rotan',1],['Katunk - Sentinel',1],['Phoenix - Teen',1],['Sun Ring',1],['Ring Of Fury',2],['Flaming Bullet',2],['Boiling Blood',1],['Inferni Talisman',2],['Village 1/3',1],['Sparky Spark Spark',1],['Sleeping Spark',2],['Bellowdrake - Smith',1],['Baby Drake',2],['Meteor',1],['The Sky Is Falling',1],['Trox Beetle',2],['Evolved Spark',1],['Sparkified',1],['Ashling',1],['Hearthfire',1],['Firestorm',1],['Magma Golem',1],['Cinder Drake',1],['Phoenix - Elder',1]]},
+ Kronesis:{land:'Frostfang Peaks',land2:'Rimehorn Heights',list:[['Icyscrub',2],['Pale Shrimp',2],['Pale Jellyfish',2],['Pale Unicuda',2],['Pale Mimic',2],['Snowfolk Scout',2],['Frocrabula',2],['Snowfolk Iceguard',2],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',2],['Kronch Chomp',2],['Rimehorn Ram',1],['Pale Kraken',2],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',2],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',2],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1],['Frostbite',1],['Snowfolk Lamplighter',1],['Pale Eel',1],['Snowfolk Hunter',1],['Glacier Tortoise',1],['Abyss Leviathan',1]]}
 };
 const short=n=>n.replace(' - Sentinel','').replace(' - Teen','-Teen').replace(' - Smith','').replace(' 1/3','').replace('The Sky Is Falling','Sky Is Falling');
 G.short=short;
@@ -62,6 +62,8 @@ function pow(S,i,c,t,att){const pl=S.p[i],o=S.p[opp(i)],L=laneOf(S,i,c);let p=c.
  if(c.name=='Rhoneus'&&att&&!c.rho)p+=150;
  if(c.name=='Forcy'&&L>=0&&!o.lanes[L])p+=150;
  if(c.name=='Rimehorn Ram'&&att&&(L==0||L==2))p+=100;
+ if(c.hfT===pl.T&&S.act==i)p+=50;
+ if(c.name=='Snowfolk Hunter'&&att&&t&&frosted(S,opp(i),t))p+=100;
  if(c.name=='Tunk - Sentinel'&&att&&t&&t.role=='Attacker')p+=100;
  if(pl.ring){const r=pl.ring.name;
   if(r=='Ring Of Fury'&&c.stars<=2&&c.cont=='Ignar'&&c.basePw<=150)p+=50;
@@ -94,6 +96,7 @@ G.isOpen=isOpen;G.nextLane=nextLane;G.laneCost=laneCost;
 function laneTgt(S,i,c){const o=S.p[opp(i)],L=laneOf(S,i,c);if(o.lo[L])return L;for(const j of[L-1,L+1,L-2,L+2])if(j>=0&&j<3&&o.lo[j])return j;return -1}
 G.laneTgt=laneTgt;
 function targetOf(S,i,c,aim){const o=S.p[opp(i)];const m=o.lanes.find(x=>x&&x.name=='Mermada');if(m)return m;let L=laneOf(S,i,c);if(S.gl&&S.mode=='build'){const lj=laneTgt(S,i,c);if(lj>=0)return o.lanes[lj]||null;return null}const a=(aim==null?(c._aim==null?L:c._aim):aim);
+ if(c.name=='Pale Eel'&&o.lanes[a])return o.lanes[a];
  if(S.mode!='form')return o.lanes[L]||null;
  const here=o.lanes[a];if(here&&here.role=='Defender')return here;
  for(const j of[a-1,a+1]){const d=o.lanes[j];if(j>=0&&j<3&&d&&d.role=='Defender'&&d.blk!==S.turnNo&&!frozen(S,opp(i),d)){if(!S._peek)d.blk=S.turnNo;return d}}
@@ -103,13 +106,15 @@ function cost(S,i,card){let s=card.stars;if(card.tags.includes('phoenix')&&card.
 G.cost=cost;
 // ---------------- creatures in and out ----------------
 function place(S,i,card,lane){const pl=S.p[i];const c=card;c.dmg=0;c.bpw=0;c.bvg=0;c.basePw=c.pw;c.atk=0;c.playedT=pl.T;
- pl.lanes[lane]=c;if(pl.land=='Frostfang Peaks'&&!pl.firstC){c.bvg+=50;log(S,'Frostfang Peaks: '+short(c.name)+' gets +50 Vigor.','b')}pl.firstC=true;ev(S,{k:'place',id:c.id,st:c.stars||0,nm:c.name});return c}
+ pl.lanes[lane]=c;if(pl.land=='Frostfang Peaks'&&!pl.firstC){c.bvg+=50;log(S,'Frostfang Peaks: '+short(c.name)+' gets +50 Vigor.','b')}pl.firstC=true;if(pl.land=='Ashen Caldera'&&!pl.firstA&&c.role=='Attacker'){pl.firstA=true;c.bpw+=50;log(S,'Ashen Caldera: '+short(c.name)+' gets +50 Power.','y')}ev(S,{k:'place',id:c.id,st:c.stars||0,nm:c.name});return c}
 function destroy(S,i,c,o){o=o||{};const pl=S.p[i],L=laneOf(S,i,c);if(L<0)return;pl.lanes[L]=null;pl.disc.push(c);
  ev(S,{k:'die',id:c.id,i,lane:L,nm:c.name});
   if(c.tags.includes('pale'))pl.lanes.forEach(x=>{if(x&&has(x,'Queen of the Pale')&&(x.qb||0)<150){x.qb=(x.qb||0)+50;log(S,'Royal Brood! '+short(x.name)+' gets +50 Power.','b')}});
  if(!o.quiet)log(S,short(c.name)+(o.sac?' is sacrificed.':' is destroyed.'),o.sac?'g':'r');
  if(!o.sac&&!o.noHp&&c.role=='Attacker'&&c.stars>=3){pl.hp-=1;log(S,(i==0?'Your':'Their')+' Guardian loses 1 Health (a 3★+ Attacker fell).','r');ev(S,{k:'face',i,amt:1})}
  if(pl.perma&&pl.perma.name=='Sparkified'&&pl.perma.tgt==c.id)pl.perma.tgt=null;
+ if(pl.land=='Ashen Caldera'&&!o.sac&&pl.calT!==S.turnNo){pl.calT=S.turnNo;pl.res=Math.min(9,pl.res+1);log(S,'Ashen Caldera: +1 Resource.','y')}
+ if(c.name=='Phoenix - Elder'&&!c.reborn&&!o.sac){c.reborn=true;const k=pl.disc.indexOf(c);if(k>=0)pl.disc.splice(k,1);c.dmg=0;c.bpw=0;c.bvg=0;c.frostEnd=-1;c.freezeEnd=-1;pl.hand.push(c);log(S,'Rebirth! Phoenix-Elder returns to '+(i==0?'your':'their')+' hand.','y')}
  if(o.noTrig)return;
  if(c.tags.includes('spark'))pl.lanes.forEach(x=>{if(x&&x.name=='Evolved Spark'&&x.bpw<200){x.bpw=Math.min(200,x.bpw+100);log(S,'Evolved Spark gets +100 Power.','g')}});
  if(c.name=='Cinder'){const t=S.p[opp(i)].lanes[L];if(t){log(S,'Ember Burst hits '+short(t.name)+' for 50.','y');hurt(S,opp(i),t,50,{})}}
@@ -118,6 +123,7 @@ function destroy(S,i,c,o){o=o||{};const pl=S.p[i],L=laneOf(S,i,c);if(L<0)return;
 function hurt(S,i,c,amt,o){o=o||{};if(!c||laneOf(S,i,c)<0)return false;
  if(c.shield&&amt>0){c.shield=false;log(S,short(c.name)+'\x27s Shield blocks it.','g');return false}
  if(o.attack&&c.name=='Frocrabula')amt=Math.max(0,amt-50);
+ if(c.name=='Glacier Tortoise'&&amt>150){amt=150;log(S,'Ancient Shell: only 150 gets through.','b')}
  c.dmg+=amt;ev(S,{k:'hit',id:c.id,amt,i,l:laneOf(S,i,c),big:!!o.attack});
  if(remV(S,i,c)<=0){destroy(S,i,c,{by:o.by});return true}
  if(c.name=='Sparky'&&amt>0&&!c.lit){c.lit=true;c.bpw=Math.min(c.bpw+50,300-c.pw);log(S,'Lightbulb! Sparky gets +50 Power.','y')}
@@ -136,7 +142,7 @@ function startTurn(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)];pl.T++;S.turnNo++;if
  pl.lanes.forEach(c=>{if(c)c.atk=0});
  let n=1+(!S.nocatch&&o.hp-pl.hp>=3?1:0)+(pl.T==1&&pl.land=='Flare Peaks'?1:0);
  log(S,(i==0?'Your':'Their')+' turn '+pl.T+'. '+(i==0?'You draw ':'They draw ')+n+'.',i==0?'t':'o');
- draw(S,pl,n);pl.res=Math.min(9,pl.res+(S.rg||3)+(S.boss===i?1:0));
+ draw(S,pl,n);pl.res=Math.min(9,pl.res+(S.rg||3)+(S.boss===i?1:0)+(pl.T==1&&pl.land=='Rimehorn Heights'?1:0));
  if(pl.perma&&pl.perma.name=='Village 1/3'){pl.res=Math.min(9,pl.res+1);log(S,'Village: +1 Resource.','g')}
  if(pl.perma&&pl.perma.name=='Sparkified'&&!pl.lanes.some(x=>x&&x.id==pl.perma.tgt)){const ms=pl.lanes.filter(Boolean).sort((a,b)=>pow(S,i,b)-pow(S,i,a));if(ms.length){const T=ms[0];pl.perma.tgt=T.id;pl.perma.wasSpark=T.tags.includes('spark')&&!T.sparked;if(!T.tags.includes('spark')){T.tags.push('spark');T.sparked=1}log(S,'Sparkified moves to '+short(T.name)+'.','y')}}
  pl.lanes.forEach(c=>{if(!c)return;
@@ -149,6 +155,7 @@ function startTurn(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)];pl.T++;S.turnNo++;if
  checkDeaths(S);checkEnd(S)}
 function endTurn(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)];
  if(pl.ring&&pl.ring.name=='Sun Ring'){const ts=o.lanes.filter(x=>x&&x.dmg>0);if(ts.length){log(S,'Sun Ring burns every damaged enemy for 50.','y');ts.forEach(t=>hurt(S,opp(i),t,50,{}))}}
+ pl.lanes.slice().forEach((c,L)=>{if(c&&c.name=='Magma Golem'&&laneOf(S,i,c)>=0){const t=o.lanes[laneOf(S,i,c)];if(t){log(S,'Heatwave burns '+short(t.name)+' for 50.','y');hurt(S,opp(i),t,50,{})}}});
  pl.lanes.forEach(c=>{if(c&&c.name=='Trap-Trap'&&c.playedT!=pl.T){c.bpw-=100;log(S,'Burnout: Trap-Trap loses 100 Power.','y');if(c.pw+c.bpw<=0){destroy(S,i,c,{sac:true,quiet:true,noHp:true});log(S,'Trap-Trap burns out and is discarded.','g')}}});
  pl.done++;checkEnd(S);if(S.phase=='over')return;
  if(S.turnNo>=80){S.phase='over';S.winner=-1;log(S,'The match runs long and ends in a draw.','g');return}
@@ -182,11 +189,14 @@ G.legal=function(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)],A=[];if(S.need)return 
    case 'Shatter':targetable.filter(t=>frozen(S,opp(i),t)).forEach(t=>P({tgt:t.id}));break;
    case 'Riptide':targetable.forEach(t=>[0,1,2].forEach(l=>{if(!o.lanes[l]&&isOpen(S,opp(i),l))P({tgt:t.id,lane2:l,label:'Pull '+short(t.name)+' to lane '+(l+1)})}));break;
    case 'Cold Snap':case 'Blizzard':if(theirs.length)P({});break;
+   case 'Firestorm':targetable.forEach(t=>P({tgt:t.id}));break;
+   case 'Frostbite':targetable.filter(t=>!noIce(t)).forEach(t=>P({tgt:t.id,label:(frosted(S,opp(i),t)?'Freeze ':'Frost ')+short(t.name)}));break;
+   case 'Hearthfire':if(mine.length)P({});break;
   }});
  if(!pl.sold){pl.hand.forEach(c=>A.push({t:'sell',card:c.id}));mine.forEach(c=>A.push({t:'sell',card:c.id,board:1}))}
  if(!pl.moved)mine.forEach(c=>empt.forEach(l=>A.push({t:'move',c:c.id,lane:l})));
 if(S.mode=='build'&&!S.gl&&o.open>1)mine.forEach(c=>{if(canAttack(S,i,c)&&c.atk==0&&!targetOf(S,i,c)&&o.lo[laneOf(S,i,c)])A.push({t:'attack',c:c.id,raze:1})});
- mine.forEach(c=>{if(canAttack(S,i,c)&&c.atk==0&&!(S.mode=='ready'&&pl.faced&&!targetOf(S,i,c))){const L=laneOf(S,i,c);(S.mode=='form'&&c.role=='Attacker'?[L-1,L,L+1]:[L]).forEach(a=>{if(a>=0&&a<3)A.push({t:'attack',c:c.id,aim:a})})}});
+ mine.forEach(c=>{if(canAttack(S,i,c)&&c.atk==0&&!(S.mode=='ready'&&pl.faced&&!targetOf(S,i,c))){const L=laneOf(S,i,c);(c.name=='Pale Eel'?[0,1,2].filter(l=>l==L||o.lanes[l]):S.mode=='form'&&c.role=='Attacker'?[L-1,L,L+1]:[L]).forEach(a=>{if(a>=0&&a<3)A.push({t:'attack',c:c.id,aim:a})})}});
  if(pl.land=='Flare Peaks'&&!pl.flare&&pl.res<9&&pl.hp>1)A.push({t:'flare'});
  A.push({t:'end'});return A};
 // ---------------- applying actions ----------------
@@ -218,6 +228,8 @@ G.apply=function(S,a){const i=S.act,pl=S.p[i],o=S.p[opp(i)],oi=opp(i),who=i==0?'
   else place(S,i,c,lane);
   if(n=='Phoenix-Baby'){pl.kindle=true;log(S,'Kindle: the next Phoenix costs 2 less.','y')}
   if(n=='Icyscrub'){draw(S,pl,1);log(S,'Burrow: draw a card.','b')}
+  if(n=='Ashling'&&pl.lanes.some(x=>x&&x.id!=c.id&&x.tags.includes('spark'))){c.bpw+=50;log(S,'Kindled: Ashling gets +50 Power.','y')}
+  if(n=='Snowfolk Lamplighter'&&pl.lanes.some(x=>x&&x.id!=c.id&&x.tags.includes('snow'))){draw(S,pl,1);log(S,'Light the Way: draw a card.','b')}
   if(n=='Pale Shrimp'){pl.shrimpT=pl.T;log(S,'Flicker: other Pale creatures get +50 Power this turn.','b')}
   if(n=='Snowfolk Scout'&&T){log(S,'Spotter:','b');frost(S,oi,T)}
   if(n=='Bellowdrake - Smith'){c.choice=a.choice||'spark';log(S,'Spark Brighter: '+(c.choice=='spark'?'Sparks':'Sentinels')+' get +50 Power and +50 Vigor.','y')}
@@ -242,6 +254,9 @@ G.apply=function(S,a){const i=S.act,pl=S.p[i],o=S.p[opp(i)],oi=opp(i),who=i==0?'
   case 'Riptide':{const L=laneOf(S,oi,T);o.lanes[L]=null;o.lanes[a.lane2]=T;log(S,'Riptide drags '+short(T.name)+' to lane '+(a.lane2+1)+'.','b');ev(S,{k:'move',id:T.id});if(pl.lanes[a.lane2])freeze(S,oi,T);break}
   case 'Cold Snap':o.lanes.forEach(x=>{if(x)frost(S,oi,x)});break;
   case 'Blizzard':o.lanes.slice().forEach(x=>{if(x&&!hurt(S,oi,x,50,{}))frost(S,oi,x)});break;
+  case 'Firestorm':{const L=laneOf(S,oi,T),nb=[L-1,L+1].map(j=>j>=0&&j<3?o.lanes[j]:null).filter(Boolean);hurt(S,oi,T,100,{});if(nb.length)log(S,'Firestorm spreads 50 to the creatures next to it.','y');nb.forEach(x=>hurt(S,oi,x,50,{}));break}
+  case 'Frostbite':if(T){if(frosted(S,oi,T))freeze(S,oi,T);else frost(S,oi,T)}break;
+  case 'Hearthfire':pl.lanes.forEach(x=>{if(x){x.frostEnd=-1;x.freezeEnd=-1;x.hfT=pl.T}});log(S,'Hearthfire: your creatures thaw out and get +50 Power this turn.','y');break;
  }
  checkDeaths(S);checkEnd(S)};
 function doAttack(S,i,c,extra){const pl=S.p[i],oi=opp(i),o=S.p[oi];if(!c||laneOf(S,i,c)<0)return;c.atk++;
@@ -264,6 +279,9 @@ function doAttack(S,i,c,extra){const pl=S.p[i],oi=opp(i),o=S.p[oi];if(!c||laneOf
   if(tn=='Pale Kraken'||tCopy=='Pale Kraken'){log(S,'Thorns!','b');hurt(S,i,c,50,{})}
   if(laneOf(S,i,c)>=0&&(tn=='Pale Jellyfish'||tCopy=='Pale Jellyfish')){log(S,'Sting!','b');frost(S,i,c);if(anyOtherPale)hurt(S,i,c,50,{})}
   if(laneOf(S,i,c)>=0&&tn=='Mermada')frost(S,i,c)}
+ if(c.name=='Abyss Leviathan'&&!killed&&laneOf(S,oi,t)>=0){log(S,'Tidal Crush:','b');freeze(S,oi,t)}
+ if(killed&&c.name=='Cinder Drake'){o.hp-=1;log(S,'Scorch: '+(i==0?'their':'your')+' Guardian loses 1 Health.','r');ev(S,{k:'face',i:oi,amt:1});checkEnd(S)}
+ if(o.land=='Rimehorn Heights'&&o.rhT!==S.turnNo&&laneOf(S,i,c)>=0&&!noIce(c)){o.rhT=S.turnNo;log(S,'Rimehorn Heights:','b');frost(S,i,c)}
  if(killed&&laneOf(S,i,c)>=0){
   if(c.name=='Rotan'&&pl.rotan!=pl.T){pl.rotan=pl.T;pl.res=Math.min(9,pl.res+1);log(S,'Soul Steal: +1 Resource.','y')}
   if(!extra&&c.atk<2){let again=false;
@@ -671,7 +689,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  <h3 class="rs">Open matches</h3><div id="globby"></div>
 </div>
  ${replayList()}
- <p class="gnote">Kronesis cards are still drafts, so their text may change. Both Guardians start at 15 Health.</p></div>`;
+ <p class="gnote">Kronesis cards are still drafts, so their text may change. Both Guardians start at 18 Health.</p></div>`;
  $('gbody').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{opts.you=b.dataset.deck;sfx('tab');setupScreen()});
  $('gbody').querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{opts.diff=b.dataset.diff;sfx('tab');setupScreen()});
  $('gbody').querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>{setHints(b.dataset.hint=='1');setupScreen()});
@@ -837,7 +855,7 @@ function info(){const box=$('ginfo');if(!box)return;
   else h+=`<div class="gtip">${G.cost(S,0,c)>S.p[0].res?'Not enough Resources.':S.p[0].plays>=2?'You already played 2 cards this turn.':'Nothing to use it on right now.'}</div>`;
   const s=L.find(a=>a.t=='sell'&&a.card==c.id&&!a.board);if(s)bt.push(`<button class="gbtn" data-sell="hand">Sell for 1 Resource</button>`)}
  if(sel.kind=='board'&&side==0&&S.phase=='main'&&S.act==0){const at=L.find(a=>a.t=='attack'&&a.c==c.id);
-  if(at){const t=G.targetOf(S,0,c);const p=G.pow(S,0,c,t,true);bt.push(`<button class="gbtn" id="gatk">Attack ${t?esc(G.short(t.name))+' ('+p+')':'their Guardian (−'+G.chart(p)+')'}</button>`);if(L.some(a=>a.t=='attack'&&a.raze&&a.c==c.id))bt.push(`<button class="gbtn" id="graze">Attack their empty lane (+${G.chart(G.pow(S,0,c,null,true))} damage)</button>`)}
+  if(at){const t=G.targetOf(S,0,c);const p=G.pow(S,0,c,t,true);bt.push(`<button class="gbtn" id="gatk">Attack ${t?esc(G.short(t.name))+' ('+p+')':'their Guardian (−'+G.chart(p)+')'}</button>`);if(c.name=='Pale Eel')S.p[1].lanes.forEach((x,l)=>{if(x&&x!==t&&L.some(q=>q.t=='attack'&&q.c==c.id&&q.aim==l))bt.push(`<button class="gbtn" data-aim="${l}">Slither: attack ${esc(G.short(x.name))} (${G.pow(S,0,c,x,true)})</button>`)});if(L.some(a=>a.t=='attack'&&a.raze&&a.c==c.id))bt.push(`<button class="gbtn" id="graze">Attack their empty lane (+${G.chart(G.pow(S,0,c,null,true))} damage)</button>`)}
   else h+=`<div class="gtip">${S.p[0].attacked?'You already attacked this turn.':S.first==0&&S.p[0].T==1?'No attacks on your first turn.':G.frozen(S,0,c)?'Frozen: it can\x27t attack this turn.':c.name=='Sleeping Spark'&&!c.woke?'It can\x27t attack until it\x27s been attacked.':''}</div>`;
   if(L.some(a=>a.t=='move'&&a.c==c.id))bt.push(`<button class="gbtn" id="gmove">${mode=='move'?'Cancel move':'Move'}</button>`);
   if(L.some(a=>a.t=='sell'&&a.card==c.id))bt.push(`<button class="gbtn" data-sell="board">Sell for 1${c.role=='Attacker'&&c.stars>=3?' (−1 Health)':''}</button>`)}
@@ -857,7 +875,7 @@ function info(){const box=$('ginfo');if(!box)return;
  pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=A[+b.dataset.a];sel=null;doAct(a)});
  pop.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const a=sel.menu[+b.dataset.m];sel=null;doAct(a)});
  pop.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const id=c.id,bd=b.dataset.sell=='board';sel=null;mode=null;doAct(bd?{t:'sell',card:id,board:1}:{t:'sell',card:id})});
- if($('gatk'))$('gatk').onclick=()=>{const id=c.id;sel=null;mode=null;doAct({t:'attack',c:id})};if($('graze'))$('graze').onclick=()=>{const id=c.id;sel=null;mode=null;doAct({t:'attack',c:id,raze:1})};
+ if($('gatk'))$('gatk').onclick=()=>{const id=c.id;sel=null;mode=null;doAct({t:'attack',c:id})};document.querySelectorAll('#gm [data-aim]').forEach(b=>b.onclick=()=>{const id=c.id,am=+b.dataset.aim;sel=null;mode=null;doAct({t:'attack',c:id,aim:am})});if($('graze'))$('graze').onclick=()=>{const id=c.id;sel=null;mode=null;doAct({t:'attack',c:id,raze:1})};
  if($('gmove'))$('gmove').onclick=()=>{mode=mode=='move'?null:'move';render()}}
 function wire(){const m=$('gmain');if(rp)return;
  m.querySelectorAll('[data-hid]').forEach(e=>e.onclick=()=>{const id=+e.dataset.hid;mode=null;sel=sel&&sel.id==id&&!sel.menu?null:{kind:'hand',id};sfx('tab');render()});
