@@ -40,12 +40,6 @@ button{font:inherit;cursor:pointer;color:inherit}
 .margin.hand.side{position:absolute;right:10px;top:200px;width:110px;margin:0;font-size:18px;text-align:center}.margin.hand.side2{position:absolute;right:20px;top:14px;width:150px;margin:0;font-size:18px;text-align:center}
 .lgw{position:relative;display:inline-block;line-height:0}
 .top .xhat{position:absolute;left:-6%;bottom:calc(100% - 5px);width:112%!important;height:auto!important;z-index:6;image-rendering:pixelated;filter:drop-shadow(1px 2px 0 #000)}
-.xlights{position:absolute;left:0;right:0;top:-12px;height:30px;pointer-events:none;z-index:4}
-.xlights svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.xlights img{position:absolute;width:16px;height:16px;image-rendering:pixelated;margin-left:-8px;animation:xbl 1.6s steps(1) infinite;filter:drop-shadow(0 0 3px var(--gl))}
-@keyframes xbl{0%{filter:brightness(1.25) drop-shadow(0 0 4px var(--gl))}50%{filter:brightness(.55)}}
-#xsnow{position:fixed;inset:0;pointer-events:none;z-index:50;image-rendering:pixelated}
-.top .xlights img{width:16px!important;height:16px!important}
 </style>
 </head>
 <body>
@@ -447,9 +441,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261226a"></script>
-<script src="news.js?v=20261226a"></script>
-<script src="game.js?v=20261226a"></script>
+<script src="cards.js?v=20261227y"></script>
+<script src="news.js?v=20261227y"></script>
+<script src="game.js?v=20261227y"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -738,13 +732,13 @@ addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key=='Ar
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 
 // ---- sound effects (original, RuneScape-inspired UI sounds) ----
-const SFXN=['page','click','tab','pop','open','close','magic','crunch','crunch2'];let sfxOn=true,sctx=null;const SB={};
+const SFXN=['page','click','tab','pop','open','close','magic','crunch','crunch2','placeA','placeB','placeC','hitU','hitG','deal','shuffle','whoosh'];let sfxOn=true,sctx=null;const SB={};
 try{sfxOn=localStorage.getItem('goe-sfx')!=='off'}catch(e){}
 const sfxInit=()=>{if(sctx)return;try{sctx=new(window.AudioContext||window.webkitAudioContext)();
- SFXN.forEach(n=>fetch('sfx/'+n+'.wav').then(r=>r.arrayBuffer()).then(b=>sctx.decodeAudioData(b)).then(d=>{SB[n]=d}).catch(()=>{}))}catch(e){sctx=null}};
-const SFX=(n,v=.5)=>{if(!sfxOn)return;sfxInit();
- if(sctx&&SB[n]){if(sctx.state=='suspended')sctx.resume();const s=sctx.createBufferSource(),g=sctx.createGain();g.gain.value=v;s.buffer=SB[n];s.connect(g).connect(sctx.destination);s.start();return}
- try{const a=new Audio('sfx/'+n+'.wav');a.volume=v;a.play().catch(()=>{})}catch(e){}};
+ SFXN.forEach(n=>fetch('sfx/'+n+'.wav?v=5').then(r=>r.arrayBuffer()).then(b=>sctx.decodeAudioData(b)).then(d=>{SB[n]=d}).catch(()=>{}))}catch(e){sctx=null}};
+const SFX=(n,v=.5,pm=1)=>{if(!sfxOn)return;sfxInit();
+ if(sctx&&SB[n]){if(sctx.state=='suspended')sctx.resume();const s=sctx.createBufferSource(),g=sctx.createGain();g.gain.value=v*(.85+Math.random()*.2);s.buffer=SB[n];const lp=SFX.last||(SFX.last={});let r;do{r=(Math.random()*2-1)*(n=='page'?.04:.09)}while(lp[n]!=null&&Math.abs(r-lp[n])<.03);lp[n]=r;s.playbackRate.value=Math.pow(2,r)*pm;s.connect(g).connect(sctx.destination);s.start();return}
+ try{const a=new Audio('sfx/'+n+'.wav?v=5');a.volume=v;try{a.preservesPitch=false;a.playbackRate=Math.pow(2,(Math.random()*2-1)*.08)}catch(e){};a.play().catch(()=>{})}catch(e){}};
 document.addEventListener('pointerdown',sfxInit,{once:true,capture:true});
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#dbOpen,#gmOpen'))return SFX('open');
@@ -768,7 +762,7 @@ $('gmOpen').onclick=()=>{window.openMatch&&window.openMatch();say('You sit down 
 const sfxL=()=>{$('sfxT').textContent='Sound effects: '+(sfxOn?'On':'Off')};sfxL();
 $('sfxT').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('goe-sfx',sfxOn?'on':'off')}catch(e){}sfxL();if(sfxOn)SFX('tab')};
 const VOLS=[{n:'Volume 1',t:[['m_book3.mp3','The Book of Eternea','2:44'],['m_stones.mp3','Under the Old Stones','1:35'],['m_flare.mp3','Flare Peaks','1:46'],['m_frost.mp3','Frostfang Tide','1:04'],['m_hearth.mp3','The Village Hearth','0:55'],['m_gym5.mp3','Gymnopédie No. 1 (Satie)','3:29']]},
- {n:'Volume 2',t:[['m_v2_marked.mp3','Marked','2:35'],['m_v2_bonfire.mp3','Bonfire','1:40']],cr:'Music by Alexander Nakarada (CC BY 4.0)'}];
+ {n:'Volume 2',t:[['v3_lantern.mp3','Lantern Market','1:35'],['v3_ashen.mp3','The Ashen Road','1:50'],['v3_cove.mp3','Frostwater Cove','1:26'],['v3_duel.mp3','Guardian Duel','1:21']]}];
 let vol=0;let TUNES=VOLS[0].t;
 let ti=0,on=false,actx=null,mcur=null,nxtTimer=null,pausedAt=0,pausedT=-1,loadTok=0;const VOL=.55,FADE=5;const BUF={},LOADING={};
 const ensure=()=>{if(!actx){try{sfxInit();actx=sctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){actx=null}}if(actx&&actx.state!='running')try{actx.resume()}catch(e){}return actx};
@@ -823,24 +817,12 @@ const fit=()=>{const vw=$('view').clientWidth-24;const m=vw<700;
  book.style.width=W+'px';stage.style.transform=`scale(${k})`;wrap.style.width=W*k+'px';wrap.style.height=H*k+'px'};
 const ro=new ResizeObserver(fit);ro.observe($('view'));
 const h=location.hash.slice(1),hi=P.findIndex(p=>p.k==h);if(hi>0)cur=hi;
+
+
 let booted=false;fit();render();booted=true;
 }
 
-/* holiday mode: Dec 1 to Jan 6 */
-(()=>{const d=new Date(),m=d.getMonth(),dd=d.getDate();if(!((m==11&&dd>=1)||(m==0&&dd<=6)))return;
- 
- const top=document.querySelector('header.top');top.style.position='relative';const L=document.createElement('div');L.className='xlights';top.appendChild(L);
- const GL={r:'#ff4040',g:'#40ff70',y:'#ffd040',b:'#4090ff'};
- const lay=()=>{const w=top.clientWidth,n=Math.max(6,Math.round(w/40)),gap=w/n;let path='M0 4',h='';
-  for(let i=0;i<n;i++){const x=gap*(i+.5),k='rgyb'[i%4];path+=` Q ${x-gap/2+gap/4} 4 ${x} 10 Q ${x+gap/4} 4 ${x+gap/2} 4`;h+=`<img src="ic/x/bulb_${k}.png" alt="" style="left:${x}px;top:8px;--gl:${GL[k]};animation-delay:${(i%4)*.4}s">`}
-  L.innerHTML=`<svg viewBox="0 0 ${w} 30" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#1d2a1d" stroke-width="2"/></svg>`+h};
- lay();addEventListener('resize',lay);
- const c=document.createElement('canvas');c.id='xsnow';document.body.appendChild(c);const x=c.getContext('2d');let W,H,F=[];
- const rs=()=>{W=c.width=Math.ceil(innerWidth/2);H=c.height=Math.ceil(innerHeight/2);c.style.width=W*2+'px';c.style.height=H*2+'px';F=Array.from({length:Math.round(W*H/2600)},()=>({x:Math.random()*W,y:Math.random()*H,v:.15+Math.random()*.35,s:Math.random()<.25?2:1,p:Math.random()*6}))};
- rs();addEventListener('resize',rs);let t=0;
- const tick=()=>{t++;if(t%2==0){x.clearRect(0,0,W,H);x.fillStyle='#ffffffcc';for(const f of F){f.y+=f.v*2;f.x+=Math.sin((f.y+f.p*30)/25)*.25;if(f.y>H){f.y=-2;f.x=Math.random()*W}x.fillRect(Math.round(f.x),Math.round(f.y),f.s,f.s)}}requestAnimationFrame(tick)};
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tick();
-})();
+
 </script>
 </body>
 </html>
