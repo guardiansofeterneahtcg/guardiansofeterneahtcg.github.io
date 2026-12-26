@@ -12,7 +12,7 @@ function defs(){if(Object.keys(DEF).length)return DEF;(window.CARDS||[]).forEach
  tags:tagsFor(c.n),text:c.d||'',abil:c.a||'',img:c.img||'',art:c.art||'',type:c.t}});return DEF}
 const DECKS={
  Ignar:{land:'Flare Peaks',list:[['Trox-Baby',2],['Phoenix-Baby',1],['Cinder',1],['Trap-Trap',1],['Frusk-Spirit',1],['Sparky',1],['Fruladin',2],['Rhoneus',2],['Forcy',1],['Trox-Teen',1],['Tunk - Sentinel',1],['Rotan',1],['Katunk - Sentinel',1],['Phoenix - Teen',1],['Sun Ring',1],['Ring Of Fury',2],['Flaming Bullet',1],['Boiling Blood',1],['Inferni Talisman',1],['Village 1/3',1],['Sparky Spark Spark',1],['Sleeping Spark',1],['Bellowdrake - Smith',1],['Baby Drake',1],['Meteor',1],['The Sky Is Falling',1],['Trox Beetle',2],['Evolved Spark',1],['Sparkified',1]]},
- Kronesis:{land:'Frostfang Peaks',list:[['Icyscrub',1],['Pale Shrimp',1],['Pale Jellyfish',1],['Pale Unicuda',2],['Pale Mimic',1],['Snowfolk Scout',1],['Frocrabula',2],['Snowfolk Iceguard',1],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',1],['Kronch Chomp',1],['Pale Kraken',1],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',1],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',1],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1]]}
+ Kronesis:{land:'Frostfang Peaks',list:[['Icyscrub',1],['Pale Shrimp',1],['Pale Jellyfish',1],['Pale Unicuda',2],['Pale Mimic',1],['Snowfolk Scout',1],['Frocrabula',2],['Snowfolk Iceguard',1],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',1],['Kronch Chomp',1],['Rimehorn Ram',1],['Pale Kraken',1],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',1],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',1],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1]]}
 };
 const short=n=>n.replace(' - Sentinel','').replace(' - Teen','-Teen').replace(' - Smith','').replace(' 1/3','').replace('The Sky Is Falling','Sky Is Falling');
 G.short=short;
@@ -60,6 +60,7 @@ function bellowFor(S,i,c){const b=S.p[i].lanes.find(x=>x&&x.name=='Bellowdrake -
 function pow(S,i,c,t,att){const pl=S.p[i],o=S.p[opp(i)],L=laneOf(S,i,c);let p=c.pw+(c.bpw||0);if(S.mode=='blind'&&att&&pl.focus===L)p+=100;
  if(c.name=='Rhoneus'&&att&&!c.rho)p+=150;
  if(c.name=='Forcy'&&L>=0&&!o.lanes[L])p+=150;
+ if(c.name=='Rimehorn Ram'&&att&&(L==0||L==2))p+=100;
  if(c.name=='Tunk - Sentinel'&&att&&t&&t.role=='Attacker')p+=100;
  if(pl.ring){const r=pl.ring.name;
   if(r=='Ring Of Fury'&&c.stars<=2&&c.cont=='Ignar'&&c.basePw<=150)p+=50;
