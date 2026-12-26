@@ -151,7 +151,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .arm{position:absolute;right:-10px;top:-6px;width:70px;height:150px;pointer-events:none;transform-origin:56px 14px;transform:rotate(4deg);transition:transform 1.1s steps(13);filter:drop-shadow(2px 4px 2px #000a)}
 .mm.play .arm{transform:rotate(24deg)}
 .arm{scale:.82}
-.arm .base{position:absolute;right:4px;top:2px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9e9ee,#8a8a95 60%,#4a4a52)}
+.arm .base{position:absolute;right:4px;top:2px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9e9ee 0 22%,#b4b4bc 22% 44%,#8a8a95 44% 70%,#4a4a52 70%)}
 .arm .rod{position:absolute;right:15px;top:14px;width:5px;height:118px;background:linear-gradient(90deg,#9a9aa5,#eeeef5,#8a8a95);border-radius:3px}
 .arm .head{position:absolute;right:9px;top:126px;width:17px;height:22px;background:linear-gradient(#c9a24a,#7a5a20);border-radius:2px}
 .mm .cap{font:700 13px Cinzel,serif;text-align:center}
@@ -441,9 +441,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261228b"></script>
-<script src="news.js?v=20261228b"></script>
-<script src="game.js?v=20261228b"></script>
+<script src="cards.js?v=20261228l"></script>
+<script src="news.js?v=20261228l"></script>
+<script src="game.js?v=20261228l"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -732,13 +732,13 @@ addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key=='Ar
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 
 // ---- sound effects (original, RuneScape-inspired UI sounds) ----
-const SFXN=['page','click','tab','pop','open','close','magic','crunch','crunch2','placeA','placeB','placeC','hitU','hitG','deal','shuffle','whoosh'];let sfxOn=true,sctx=null;const SB={};
+const SFXN=['page','click','tab','pop','open','close','magic','crunch','crunch2','placeA','placeB','placeC','hitU','hitG','deal','shuffle','whoosh','orb','orbfin'];let sfxOn=true,sctx=null;const SB={};
 try{sfxOn=localStorage.getItem('goe-sfx')!=='off'}catch(e){}
 const sfxInit=()=>{if(sctx)return;try{sctx=new(window.AudioContext||window.webkitAudioContext)();
- SFXN.forEach(n=>fetch('sfx/'+n+'.wav?v=5').then(r=>r.arrayBuffer()).then(b=>sctx.decodeAudioData(b)).then(d=>{SB[n]=d}).catch(()=>{}))}catch(e){sctx=null}};
+ SFXN.forEach(n=>fetch('sfx/'+n+'.wav?v=8').then(r=>r.arrayBuffer()).then(b=>sctx.decodeAudioData(b)).then(d=>{SB[n]=d}).catch(()=>{}))}catch(e){sctx=null}};
 const SFX=(n,v=.5,pm=1)=>{if(!sfxOn)return;sfxInit();
  if(sctx&&SB[n]){if(sctx.state=='suspended')sctx.resume();const s=sctx.createBufferSource(),g=sctx.createGain();g.gain.value=v*(.85+Math.random()*.2);s.buffer=SB[n];const lp=SFX.last||(SFX.last={});let r;do{r=(Math.random()*2-1)*(n=='page'?.04:.09)}while(lp[n]!=null&&Math.abs(r-lp[n])<.03);lp[n]=r;s.playbackRate.value=Math.pow(2,r)*pm;s.connect(g).connect(sctx.destination);s.start();return}
- try{const a=new Audio('sfx/'+n+'.wav?v=5');a.volume=v;try{a.preservesPitch=false;a.playbackRate=Math.pow(2,(Math.random()*2-1)*.08)}catch(e){};a.play().catch(()=>{})}catch(e){}};
+ try{const a=new Audio('sfx/'+n+'.wav?v=8');a.volume=v;try{a.preservesPitch=false;a.playbackRate=Math.pow(2,(Math.random()*2-1)*.08)}catch(e){};a.play().catch(()=>{})}catch(e){}};
 document.addEventListener('pointerdown',sfxInit,{once:true,capture:true});
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#dbOpen,#gmOpen'))return SFX('open');
@@ -749,7 +749,7 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#mmb'))return SFX('click',.35);
  if(t.closest('#next,#prev'))return;
  if(t.closest('button,.btn,select,input[type=range]'))return SFX('click')},true);
-window.SFX=SFX;
+window.SFX=SFX;window.SFXLAT=()=>sctx?Math.min(250,Math.round(((sctx.outputLatency||0)+(sctx.baseLatency||0))*1000)):0;
 {const N=window.NEWS||[];const nv=$('news');
  nv.innerHTML=N.map((n,i)=>`<article><time>${n.date}</time><h3>${n.title}${i==0?'<span class="newtag">new!</span>':''}</h3><p>${n.text}</p></article>`).join('')+'<div class="sig">~ Katie Gator</div>';
  let seen='';try{seen=localStorage.getItem('goe-news')||''}catch(e){}
