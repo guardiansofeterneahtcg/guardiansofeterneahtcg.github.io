@@ -441,9 +441,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261228l"></script>
-<script src="news.js?v=20261228l"></script>
-<script src="game.js?v=20261228l"></script>
+<script src="cards.js?v=20261228m"></script>
+<script src="news.js?v=20261228m"></script>
+<script src="game.js?v=20261228m"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -824,5 +824,15 @@ let booted=false;fit();render();booted=true;
 
 
 </script>
+<div id="dptr" style="position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;display:none;pointer-events:none"><img id="dstick" src="stick.png" alt="" style="position:absolute;left:-60px;width:640px;height:auto;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #0007)"><img id="dhand" src="hand_point.png" alt="" style="position:absolute;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #0007)"></div>
+<style>body.dpoint,body.dpoint *{cursor:none!important}#dptr img{max-width:none!important;max-height:none!important}</style>
+<script>(()=>{const $=i=>document.getElementById(i),SEQ=['ArrowUp','ArrowDown','ArrowUp','ArrowDown','ArrowUp','ArrowDown'];let got=[],on=false,inn=0,poke=0,mx=innerWidth/2,my=innerHeight/2,PS=.62;
+const k=.55;$('dhand').style.left=(-157.14*3*k)+'px';$('dhand').style.top=(-83.62*3*k)+'px';$('dhand').style.width=(167*3*k)+'px';$('dstick').style.top=(-20-12*k)+'px';
+const setOn=v=>{on=v;inn=0;document.body.classList.toggle('dpoint',on);$('dptr').style.display=on?'block':'none';try{window.SFX&&SFX(on?'open':'close',.5)}catch(_){}};
+addEventListener('keydown',e=>{if(on&&e.key=='PageDown'){e.preventDefault();setOn(false);got=[];return}got.push(e.key);if(got.length>6)got.shift();if(got.length==6&&got.every((x,i)=>x==SEQ[i])){got=[];if(!on)setOn(true)}},true);
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},true);
+addEventListener('pointerdown',()=>{if(on)poke=1},true);
+(function loop(t){if(on){inn=Math.min(1,inn+.03);poke=Math.max(0,poke-.08);const s=t/1000,e=1-Math.pow(1-inn,3),ax=-700,ay=innerHeight+120,L=580-Math.sin(poke*Math.PI)*-16,an=Math.atan2(my-ay,mx-ax),tx=ax+(mx-ax)*e,ty=ay+(my-ay)*e,O=-12*k,gx=tx-PS*(L*Math.cos(an)-O*Math.sin(an)),gy=ty-PS*(L*Math.sin(an)+O*Math.cos(an));
+ $('dptr').style.transform=`translate(${Math.round(gx)}px,${Math.round(gy+Math.sin(s*2)*2)}px) rotate(${an*180/Math.PI}deg) scale(${PS})`}requestAnimationFrame(loop)})(0)})();</script>
 </body>
 </html>
