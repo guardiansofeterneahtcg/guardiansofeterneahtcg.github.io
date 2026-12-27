@@ -167,7 +167,7 @@ function bestEnemy(S,i,f){const o=opp(i);const ts=S.p[o].lanes.filter(x=>x&&(!f|
 G.legal=function(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)],A=[];if(S.need)return [0,1,2].map(l=>({t:'focus',lane:l}));if(S.phase=='setup'){
   pl.hand.forEach(c=>{if(c.kind=='C'&&c.stars==1)pl.lanes.forEach((x,l)=>{if(!x&&isOpen(S,i,l))A.push({t:'setup',card:c.id,lane:l})})});if(!pl.mull&&!pl.lanes.some(Boolean))A.push({t:'mull'});A.push({t:'setupDone'});return A}
  if(S.phase!='main')return A;
- if(!pl.mull&&!pl.acted&&!S.need)A.push({t:'mull'});
+ if(!pl.mull&&!S.need)A.push({t:'mull'});
  const mine=pl.lanes.filter(Boolean),theirs=o.lanes.filter(Boolean),targetable=theirs.filter(x=>x.name!='Forcy'),empt=[0,1,2].filter(l=>!pl.lanes[l]&&isOpen(S,i,l));if(S.mode=='build'&&pl.open<3&&pl.res>=laneCost(S,i)&&!pl.builtT)[0,1,2].forEach(l=>{if(!pl.lo[l])A.push({t:'build',lane:l})});
  if(pl.plays<2)pl.hand.forEach(c=>{if(cost(S,i,c)>pl.res)return;const P=x=>A.push(Object.assign({t:'play',card:c.id},x));const n=c.name;
   if(c.kind=='C'){
@@ -204,7 +204,7 @@ if(S.mode=='build'&&!S.gl&&o.open>1)mine.forEach(c=>{if(canAttack(S,i,c)&&c.atk=
 function take(arr,id){const k=arr.findIndex(c=>c.id==id);return k<0?null:arr.splice(k,1)[0]}
 G.apply=function(S,a){const i=S.act,pl=S.p[i],o=S.p[opp(i)],oi=opp(i),who=i==0?'You':'They';
  if(a.t=='setup'){const c=take(pl.hand,a.card);place(S,i,c,a.lane);log(S,(i==0?'You place ':'They place ')+short(c.name)+' for free.',i==0?'t':'o');return}
- if(a.t=='mull'){if(pl.mull||pl.acted||(S.phase!='setup'&&S.phase!='main'))return;pl.mull=1;const n=pl.hand.length;pl.deck.push(...pl.hand.splice(0));for(let q=pl.deck.length-1;q>0;q--){const j=Math.floor(rnd(S)*(q+1));[pl.deck[q],pl.deck[j]]=[pl.deck[j],pl.deck[q]]}draw(S,pl,n,true);log(S,(i==0?'You':'They')+' mulligan and draw a new hand of '+n+'.',i==0?'t':'o');return}
+ if(a.t=='mull'){if(pl.mull||(S.phase!='setup'&&S.phase!='main'))return;pl.mull=1;const n=pl.hand.length;pl.deck.push(...pl.hand.splice(0));for(let q=pl.deck.length-1;q>0;q--){const j=Math.floor(rnd(S)*(q+1));[pl.deck[q],pl.deck[j]]=[pl.deck[j],pl.deck[q]]}draw(S,pl,n,true);log(S,(i==0?'You':'They')+' mulligan and draw a new hand of '+n+'.',i==0?'t':'o');return}
  if(a.t=='setupDone'){if(S.twoSetup&&i==0){S.act=1;return}S.phase='main';S.act=S.first;startTurn(S);return}
  if(S.phase!='main')return;
  if(a.t!='focus')pl.acted=1;
@@ -319,6 +319,7 @@ G.aiNext=function(S){const i=S.act,A=G.legal(S).filter(a=>a.t!='mull'),hard=S.di
  if(S.mode=='build'){const rz=A.filter(a=>a.raze);if(rz.length){const pl=S.p[i],o=S.p[opp(i)];if((S.razeMode!='rare'&&o.open>=pl.open)||rnd(S)<(S.razeP||.4))return rz[0]}}
  if(S.mode=='build'&&A.some(a=>a.t=='build')){const pl=S.p[i],o=S.p[opp(i)],full=[0,1,2].every(l=>!isOpen(S,i,l)||pl.lanes[l]),hasC=pl.hand.some(c=>c.kind=='C'&&cost(S,i,c)<=pl.res-laneCost(S,i));if(o.open>pl.open||(full&&(hasC||pl.res>=5))||(pl.T>=3&&rnd(S)<.35))return{t:'build'}}
  if(S.phase!='main')return{t:'end'};
+ {const pl=S.p[i];if(S.diff!='easy'&&!pl.mull&&!S.need&&pl._mq!==S.turnNo){pl._mq=S.turnNo;const n=pl.hand.length,plays=A.filter(a=>a.t=='play').length;if(n>=3&&plays==0&&pl.deck.length>=n&&G.legal(S).some(a=>a.t=='mull'))return{t:'mull'}}}
  if(S.diff=='easy'){
   const pl=S.p[i],plays=A.filter(a=>a.t=='play'),atk=A.filter(a=>a.t=='attack');
   if(plays.length&&rnd(S)<.75){const pref=plays.filter(a=>{const c=pl.hand.find(x=>x.id==a.card);return c&&c.kind=='C'});const pool=pref.length&&rnd(S)<.7?pref:plays;return pool[Math.floor(rnd(S)*pool.length)]}
@@ -925,7 +926,7 @@ function render(){if(!S)return;const me=S.p[0];
  $('gflags').innerHTML=S.phase=='main'?`<span class="${pl.plays>=2?'used':'ok'}">Cards ${pl.plays}/2</span>${S.mode=='ready'?'':`<span class="${pl.attacked?'used':'ok'}">Attack</span>`}<span class="${pl.moved?'used':'ok'}">Move</span><span class="${pl.sold?'used':'ok'}">Sell</span>${pl.land=='Flare Peaks'?`<span class="${pl.flare?'used':'ok'}">Flare</span>`:''}`:'';
  const L=my?G.legal(S):[];
  if(rp){rpControls();info();flushLog();return}
- $('gctl').innerHTML=S.need?[0,1,2].map(l=>`<button class="gbtn big gfp" data-fl="${l}"><img src="ox/${S.need.kind=='atk'?'ic_sword':'ic_shield'}.png" alt="" style="width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px"> Lane ${l+1}</button>`).join(''):S.phase=='setup'?(S.act==0?`${G.legal(S).some(x=>x.t=='mull')?'<button class="gbtn big" id="gmull" title="Shuffle your hand back and draw a new one. Only once, and only before you place anything.">Mulligan: new hand</button>':''}<button class="gbtn big" id="gdone">Done, start the match</button>`:`<div class="gtip">Your friend is placing their free creatures...</div>`):S.phase=='main'?`${my&&L.some(x=>x.t=='mull')?'<button class="gbtn" id="gmull" title="Shuffle your hand back into your deck and draw a new one. Only once, before you do anything on your first turn."><img class="gico" src="ic/card.png" alt="">Mulligan</button>':''}<button class="gbtn big" id="gend" ${my?'':'disabled'}><img class="gico" src="ox/ic_sword.png" alt="">End turn</button>${L.some(a=>a.t=='flare')?`<button class="gbtn" id="gflare" title="Flare Peaks: once per turn, lose 1 Health to gain 1 Resource"><img class="gico" src="ox/ic_flame.png" alt="">Flare <small>−1</small><img class="gico" src="ox/ic_heart.png" alt=""><small>+1</small>${orb('fire')}</button>`:''}`:`<button class="gbtn big" id="gagain">Play again</button><button class="gbtn big" id="gwatch">Watch replay</button>`;
+ $('gctl').innerHTML=S.need?[0,1,2].map(l=>`<button class="gbtn big gfp" data-fl="${l}"><img src="ox/${S.need.kind=='atk'?'ic_sword':'ic_shield'}.png" alt="" style="width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px"> Lane ${l+1}</button>`).join(''):S.phase=='setup'?(S.act==0?`${G.legal(S).some(x=>x.t=='mull')?'<button class="gbtn big" id="gmull" title="Shuffle your hand back and draw a new one. Only once, and only before you place anything.">Mulligan: new hand</button>':''}<button class="gbtn big" id="gdone">Done, start the match</button>`:`<div class="gtip">Your friend is placing their free creatures...</div>`):S.phase=='main'?`${my&&L.some(x=>x.t=='mull')?'<button class="gbtn" id="gmull" title="Shuffle your hand back into your deck and draw the same number. Once per match, any time on your turn."><img class="gico" src="ic/card.png" alt="">Mulligan</button>':''}<button class="gbtn big" id="gend" ${my?'':'disabled'}><img class="gico" src="ox/ic_sword.png" alt="">End turn</button>${L.some(a=>a.t=='flare')?`<button class="gbtn" id="gflare" title="Flare Peaks: once per turn, lose 1 Health to gain 1 Resource"><img class="gico" src="ox/ic_flame.png" alt="">Flare <small>−1</small><img class="gico" src="ox/ic_heart.png" alt=""><small>+1</small>${orb('fire')}</button>`:''}`:`<button class="gbtn big" id="gagain">Play again</button><button class="gbtn big" id="gwatch">Watch replay</button>`;
  if(S.phase=='main'&&my&&L.some(a=>a.t=='build'))$('gctl').insertAdjacentHTML('afterbegin',`<button class="gbtn" id="gbld" title="Build a new lane for ${G.laneCost(S,0)} Resources"><img class="gico" src="ox/ic_coins.png" alt="">${mode=='build'?'Cancel':'Build lane <small>'+G.laneCost(S,0)+'</small>'+orb(ORB[opts.you]||'fire')}</button>`);
  if(S.phase!='over'&&!S.online)$('gctl').insertAdjacentHTML('beforeend',`<button class="gbtn" id="ghtog" title="Every now and then Mermus the pigeon drops a hint scroll"><img class="gico" src="ox/pigeon0.png" alt="">Hints: ${hintsOn?'On':'Off'}</button>`);
  if($('ghtog'))$('ghtog').onclick=()=>{setHints(!hintsOn);if(!hintsOn)pigClear();render()};
@@ -934,7 +935,7 @@ function render(){if(!S)return;const me=S.p[0];
  if($('gbld'))$('gbld').onclick=()=>{sel=null;const B=G.legal(S).filter(a=>a.t=='build');if(mode=='build'){mode=null;render();return}if(B.length==1){mode=null;doAct(B[0]);return}mode='build';sfx('tab');render()};
  if($('gdone'))$('gdone').onclick=()=>{sel=null;doAct({t:'setupDone'})};
  if($('gmull'))$('gmull').onclick=()=>{sel=null;dealSeen=new Set();doAct({t:'mull'})};
- if(S.phase=='main'&&S.act==0&&!S.online&&!S.guest&&!rp&&!S._mAsk&&L0mull()){S._mAsk=1;const SS=S;setTimeout(()=>{if(S!==SS||!L0mull())return;askSure('Your opening hand','Keep these cards, or shuffle them back into your deck and draw a new hand? You can only do this once.',()=>{},{sure:false,yes:'Keep hand',no:'Mulligan',onNo:()=>{if(S===SS&&L0mull()){sel=null;dealSeen=new Set();doAct({t:'mull'})}}})},1700)}
+ if(S.phase=='main'&&S.act==0&&!S.online&&!S.guest&&!rp&&!S._mAsk&&L0mull()){S._mAsk=1;const SS=S;setTimeout(()=>{if(S!==SS||!L0mull())return;askSure('Your opening hand','Keep these cards, or shuffle them back into your deck and draw a new hand? You get one mulligan per match, and you can also use it later on your turn.',()=>{},{sure:false,yes:'Keep hand',no:'Mulligan',onNo:()=>{if(S===SS&&L0mull()){sel=null;dealSeen=new Set();doAct({t:'mull'})}}})},1700)}
  if($('gend'))$('gend').onclick=()=>{sel=null;mode=null;doAct({t:'end'})};
  if($('gflare'))$('gflare').onclick=()=>askSure('Use Flare Peaks?','You lose 1 Health to gain 1 Resource this turn.',()=>doAct({t:'flare'}));
  if($('gagain'))$('gagain').onclick=setupScreen;
@@ -1403,6 +1404,7 @@ function hintText(a){switch(a.t){
  case 'move':return `Move ${nm(a.c)} to lane ${a.lane+1}.`;
  case 'sell':return `Sell ${nm(a.card)} for 1 Resource.`;
  case 'flare':return 'Use Flare Peaks: lose 1 Health to get 1 more Resource.';
+ case 'mull':return 'Nothing in your hand can be played. Try your mulligan for a new hand.';
  default:return 'Nothing great left this turn. End your turn.'}}
 function getHint(){const k=[S.phase,S.turnNo,S.log.length,S.ev.length,S.p[0].hand.length,S.p[0].res].join('|');
  if(hintC.k!==k){let a=null;try{a=G.hint(S)}catch(e){a=null}hintC={k,a}}return hintC.a}
@@ -1411,7 +1413,7 @@ function showHint(){if(!hintOpen||!hintsOn||rp||!S||busy||S.act!=0||S.phase!='ma
  if(a.card!=null)mark(q(`[data-hid="${a.card}"]`)||q(`[data-id="${a.card}"]`));
  if(a.c!=null)mark(q(`[data-id="${a.c}"]`));
  if(a.t=='attack'){const c=G.byId(S,a.c)[1];const t=c&&G.targetOf(S,0,c);mark(t?q(`[data-id="${t.id}"]`):q('.gface[data-face="1"]'))}
- if(a.t=='end')mark($('gend'));if(a.t=='flare')mark($('gflare'))}
+ if(a.t=='end')mark($('gend'));if(a.t=='flare')mark($('gflare'));if(a.t=='mull')mark($('gmull'))}
 // ---------------- the hint pigeon ----------------
 function layer(){let L=$('ghl');if(!L){L=document.createElement('div');L.id='ghl';document.querySelector('#gm .gwin').appendChild(L)}return L}
 function pigClear(){if(pig.timer){clearInterval(pig.timer);pig.timer=null}const L=$('ghl');if(L)L.innerHTML='';hintOpen=false}
