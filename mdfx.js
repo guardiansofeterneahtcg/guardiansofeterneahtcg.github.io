@@ -1,6 +1,6 @@
 // Master Duel style impact, drawn as light, then turned into pixel art in the continent colours
 window.MDFX=(function(){
-const TAU=Math.PI*2;let act=0;
+const TAU=Math.PI*2;let act=0,ends=[];
 function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 const PALS={
  fire:[[70,18,6],[200,52,14],[255,128,26],[255,200,70],[255,240,170],[255,255,255]],
@@ -38,11 +38,17 @@ function pixelize(L,D,out,pal,dk,w,h){const l=L.getImageData(0,0,w,h).data,d=D.g
   else if(k>th){o[i]=dk[0];o[i+1]=dk[1];o[i+2]=dk[2];o[i+3]=255}}
  out.putImageData(img,0,0)}
 function make(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function play(host,x,y,kind,opts){opts=opts||{};const P=opts.px||3,W=host.clientWidth,H=host.clientHeight,w=Math.ceil(W/P),h=Math.ceil(H/P);
+function play(host,x,y,kind,opts){opts=opts||{};const W=host.clientWidth,H=host.clientHeight;if(!W||!H)return null;const P=Math.max(opts.px||3,Math.ceil(Math.sqrt(W*H/260000))),w=Math.ceil(W/P),h=Math.ceil(H/P);
  const cv=make(w,h);cv.style.cssText=`position:absolute;left:0;top:0;width:${w*P}px;height:${h*P}px;image-rendering:pixelated;pointer-events:none;z-index:${opts.z||9060}`;host.appendChild(cv);
  const Lc=make(w,h),Dc=make(w,h),L=Lc.getContext('2d',{willReadFrequently:true}),D=Dc.getContext('2d',{willReadFrequently:true}),O=cv.getContext('2d');L.globalCompositeOperation='lighter';
  const Pw=opts.power==null?1:opts.power,pal=PALS[kind]||PALS.fire,dk=DARK[kind]||DARK.fire,t0=performance.now(),Dur=opts.final?4:(1.25+1.05*Pw),seed=(Math.random()*1e9)|0,S=(opts.scale||1)/P;
- act++;const step=()=>{const t=(performance.now()-t0)/1000;if(t>Dur){cv.remove();act--;return}L.clearRect(0,0,w,h);D.clearRect(0,0,w,h);(opts.final?fin:hit)(L,D,x/P,y/P,t,seed,S,w,h,Pw);pixelize(L,D,O,pal,dk,w,h);requestAnimationFrame(step)};requestAnimationFrame(step);return cv}
+ const end=t0+Dur*1000;ends.push(end);let done=false,last=0,tm=0;
+ const stop=()=>{if(done)return;done=true;clearTimeout(tm);clearTimeout(kill);cv.remove();const k=ends.indexOf(end);if(k>=0)ends.splice(k,1)};
+ const kill=setTimeout(stop,Dur*1000+1500);
+ const step=()=>{if(done)return;const now=performance.now();if(now-last<12)return;last=now;const t=(now-t0)/1000;if(t>Dur||!cv.isConnected){stop();return}
+  try{L.clearRect(0,0,w,h);D.clearRect(0,0,w,h);(opts.final?fin:hit)(L,D,x/P,y/P,t,seed,S,w,h,Pw);pixelize(L,D,O,pal,dk,w,h)}catch(e){stop();return}
+  requestAnimationFrame(step);clearTimeout(tm);tm=setTimeout(step,80)};
+ requestAnimationFrame(step);tm=setTimeout(step,80);return cv}
 // draw a single frame, for previews
-function frame(out,W,H,x,y,kind,t,opts){opts=opts||{};const P=opts.px||3,w=Math.ceil(W/P),h=Math.ceil(H/P);out.width=w;out.height=h;const Lc=make(w,h),Dc=make(w,h),L=Lc.getContext('2d',{willReadFrequently:true}),D=Dc.getContext('2d',{willReadFrequently:true});L.globalCompositeOperation='lighter';(opts.final?fin:hit)(L,D,x/P,y/P,t,opts.seed||7,(opts.scale||1)/P,w,h);pixelize(L,D,out.getContext('2d'),PALS[kind],DARK[kind],w,h)}
-return{play,frame,busy:()=>act>0}})();
+function frame(out,W,H,x,y,kind,t,opts){opts=opts||{};const P=opts.px||3,w=Math.ceil(W/P),h=Math.ceil(H/P);out.width=w;out.height=h;const Lc=make(w,h),Dc=make(w,h),L=Lc.getContext('2d',{willReadFrequently:true}),D=Dc.getContext('2d',{willReadFrequently:true});L.globalCompositeOperation='lighter';(opts.final?fin:hit)(L,D,x/P,y/P,t,opts.seed||7,(opts.scale||1)/P,w,h,opts.power==null?1:opts.power);pixelize(L,D,out.getContext('2d'),PALS[kind],DARK[kind],w,h)}
+return{play,frame,busy:()=>{const n=performance.now();for(let k=ends.length-1;k>=0;k--)if(ends[k]+400<n)ends.splice(k,1);return ends.length>0}}})();

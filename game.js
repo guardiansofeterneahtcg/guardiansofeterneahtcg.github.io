@@ -581,6 +581,8 @@ const css=`
 .gfloat.face{color:#ffd200;font-size:24px}.gfloat.ice{color:#bfe8ff;font-size:16px}
 @keyframes gfloat{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-38px);opacity:0}}
 .gover{position:absolute;inset:0;background:#000b;display:grid;place-items:center;z-index:9}
+.gask{position:absolute;inset:0;background:#0008;display:grid;place-items:center;z-index:9500}
+.gask .panel{padding:18px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;max-width:90%}
 .gover .panel{padding:18px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .gover h3{margin:0;font:700 28px Cinzel,serif}
 
@@ -933,11 +935,16 @@ function render(){if(!S)return;const me=S.p[0];
  if($('gdone'))$('gdone').onclick=()=>{sel=null;doAct({t:'setupDone'})};
  if($('gmull'))$('gmull').onclick=()=>{sel=null;dealSeen=new Set();doAct({t:'mull'})};
  if($('gend'))$('gend').onclick=()=>{sel=null;mode=null;doAct({t:'end'})};
- if($('gflare'))$('gflare').onclick=()=>doAct({t:'flare'});
+ if($('gflare'))$('gflare').onclick=()=>askSure('Use Flare Peaks?','You lose 1 Health to gain 1 Resource this turn.',()=>doAct({t:'flare'}));
  if($('gagain'))$('gagain').onclick=setupScreen;
  info();highlight();showHint();pigCheck();flushLog();
  if(S.phase=='over'){if(S._fin==null){if(S.ev.slice(-12).some(q=>q.k=='face'))S._fin=Date.now()+7000;else if(S.winner==0||S.winner==1){const li=1-S.winner;S._fin=Date.now()+7600;setTimeout(()=>{try{const el=document.querySelector(`#gm .gface[data-face="${li}"]`);if(!el)return;const W=document.querySelector('#gm .gwin'),bar=el.querySelector('.ghp')||el;if(W&&window.MDFX&&!calm()){const wr=W.getBoundingClientRect(),br=bar.getBoundingClientRect(),k=zoomK();MDFX.play(W,(br.left-wr.left)/k+br.width/k/2,li==1?(br.bottom-wr.top)/k+10:(br.top-wr.top)/k-10,zk(1-li)=='kr'?'water':'fire',{px:3,final:true,scale:1.2,power:1});overlay('gwhite',140,.6);shake(arenaEl(),20,900)}sfx('orbfin',.8,.8);finale(el,li)}catch(_){}},500)}else S._fin=0}if(Date.now()<S._fin){const SS=S;clearTimeout(window._finT);window._finT=setTimeout(()=>{if(S===SS&&S.phase=='over'&&!document.querySelector('#gm .gover'))overScreen()},S._fin-Date.now()+40)}else if(!document.querySelector('#gm .gover'))overScreen()}
  wire()}
+function askSure(title,txt,yes){const W=document.querySelector('#gm .gwin');if(!W||W.querySelector('.gask'))return;sfx('tab',.4);
+ const d=document.createElement('div');d.className='gask';d.innerHTML=`<div class="panel"><h3 class="rs">${esc(title)}</h3><p style="margin:0;color:#e8d8b8">${esc(txt)}</p><p style="margin:0;color:#ffd24a">Are you sure?</p><div style="display:flex;gap:8px"><button class="gbtn big" data-y>Yes</button><button class="gbtn big" data-n>No</button></div></div>`;W.appendChild(d);
+ const close=()=>{d.remove();document.removeEventListener('keydown',kb,true)},kb=e=>{if(e.key=='Escape'){e.stopPropagation();close()}else if(e.key=='Enter'){e.stopPropagation();e.preventDefault();close();yes()}};document.addEventListener('keydown',kb,true);
+ d.querySelector('[data-y]').onclick=()=>{close();yes()};d.querySelector('[data-n]').onclick=()=>{close();sfx('click')};d.onclick=e=>{if(e.target===d){close();sfx('click')}};
+ d.querySelector('.panel').animate([{transform:'scale(.85)',opacity:0},{transform:'scale(1.03)',opacity:1,offset:.6},{transform:'scale(1)'}],{duration:220,easing:'steps(6)'})}
 function overScreen(){const w=S.winner;const d=document.createElement('div');d.className='gover';
  d.innerHTML=`<div class="panel"><h3 class="rs">${w==0?'Victory!':w==1?'Defeated':'Draw'}</h3><p style="margin:0;color:#e8d8b8">${w==0?'Their Guardian has fallen.':w==1?'Your Guardian has fallen.':'Nobody wins this one.'}</p><div style="display:flex;gap:8px"><button class="gbtn big" id="gre">Rematch</button><button class="gbtn big" id="gset">Change deck or difficulty</button></div><button class="gbtn" id="grw">Watch the replay</button></div>`;
  $('gmain').appendChild(d);$('gre').onclick=start;$('gset').onclick=setupScreen;$('grw').onclick=()=>watch(rec);sfx(w==0?'magic':'close')}
@@ -1352,7 +1359,7 @@ function fx(n0){const box=$('gmain');if(!box||!fxLayer())return;
    setTimeout(()=>{an.pause();setTimeout(()=>an.play(),big?140:90);if(face)slash3(e.el);else slash({x:a.x+dx,y:a.y+dy+(dy>0?b.h*.25:-b.h*.25)},e.el,big);shake(arenaEl(),big?9:6,big?420:300)},off+hitAt);
    setTimeout(()=>{if(!A.getAnimations().length)A.style.zIndex=''},off+dur+200);impact=Math.max(impact,off+hitAt+15);return}
   if(e.k=='hit'){setTimeout(()=>{const el=spot(e.i,e.l,e.id);if(el){floatTxt(el,'−'+e.amt,'',k);hitSnd('hitU',.6);try{hitLight(el,e.amt>=150)}catch(_){}if(e.amt>0)markDmg();flash(el);shake(el,6,240);const c=ctr(el);burst(c.x,c.y,lastEl||'dust',12,e.amt>=150);if(e.amt>=200)overlay('gwhite',180,.35)}},impact);return}
-  if(e.k=='face'){setTimeout(()=>{const el=box.querySelector(`.gface[data-face="${e.i}"]`);if(el){hitSnd('hitG',.65);try{const fin=S.p[e.i].hp<=0;guardFx(el,e.i,e.amt,fin?9:lastSt,fin);if(fin)finale(el,e.i)}catch(_){}floatTxt(el,'−'+e.amt+' Health','face',k);try{cutDamage('−'+e.amt+' Health')}catch(_){}if(e.amt>0)markDmg();hpDrain(el,e.i,e.amt);shake(arenaEl(),6+e.amt*2,360);if(e.i==0)overlay('ghurt',520,.55);else overlay('gwhite',160,.25)}},e.hit?impact:0);return}
+  if(e.k=='face'){setTimeout(()=>{const el=box.querySelector(`.gface[data-face="${e.i}"]`);if(el){hitSnd('hitG',.65);try{const fin=S.p[e.i].hp<=0;try{guardFx(el,e.i,e.amt,fin?9:lastSt,fin)}catch(_){}if(fin)finale(el,e.i)}catch(_){}floatTxt(el,'−'+e.amt+' Health','face',k);try{cutDamage('−'+e.amt+' Health')}catch(_){}if(e.amt>0)markDmg();hpDrain(el,e.i,e.amt);shake(arenaEl(),6+e.amt*2,360);if(e.i==0)overlay('ghurt',520,.55);else overlay('gwhite',160,.25)}},e.hit?impact:0);return}
   if(e.k=='frost'||e.k=='freeze'){setTimeout(()=>{const el=box.querySelector(`[data-id="${e.id}"]`);if(el)floatTxt(el,e.k=='frost'?'Frosted':'Frozen','ice',k)},impact);return}
   if(e.k=='play'&&e.kind=='A'&&!calm()&&!rp){lastSt=3;lastAtkId=null;const tg=[];for(const q of S.ev.slice(n0+k+1)){if(q.k=='play'||q.k=='atk'||q.k=='place')break;let el=null;if(q.k=='hit')el=spot(q.i,q.l,q.id);else if(q.k=='face')el=box.querySelector(`.gface[data-face="${q.i}"]`);else if(q.k=='frost'||q.k=='freeze'||q.k=='die')el=box.querySelector(`[data-id="${q.id}"]`);if(el){const c=ctr(el);if(!tg.some(t=>Math.abs(t.x-c.x)<4&&Math.abs(t.y-c.y)<4))tg.push(c)}}
    const at=actionFx(e,tg);impact=Math.max(impact,at);return}
@@ -1375,10 +1382,10 @@ function fx(n0){const box=$('gmain');if(!box||!fxLayer())return;
   if(e.k=='build'){buildFx(spot(e.i,e.lane),e.i);return}
   if(e.k=='sell'){sfx('click');return}
  })}
-function fxBusy(){try{if(window.MDFX&&MDFX.busy())return true;const L=$('gfx');if(L&&L.children.length>2)return true;return document.getAnimations().some(an=>{const tm=an.effect&&an.effect.getTiming?an.effect.getTiming():null;return tm&&tm.iterations!==Infinity&&an.playState=='running'&&(an.effect.target&&an.effect.target.closest&&an.effect.target.closest('#gm'))})}catch(e){return false}}
+let fxWait=0;function fxBusy(){try{if(window.MDFX&&MDFX.busy())return true;const L=$('gfx');if(L&&L.children.length>2)return true;return document.getAnimations().some(an=>{const tm=an.effect&&an.effect.getTiming?an.effect.getTiming():null;return tm&&tm.iterations!==Infinity&&an.playState=='running'&&(an.effect.target&&an.effect.target.closest&&an.effect.target.closest('#gm'))})}catch(e){return false}}
 function aiLoop(){if(S&&S.online)return;busy=true;let n=0;const step=()=>{if(rp){busy=false;return}if(S&&S.need){busy=false;render();return}if(!S||S.phase!='main'||S.act!=1||!$('gm')){busy=false;if(S)render();return}
  if(cutBusy||Date.now()<cutHold){setTimeout(step,Math.max(120,cutHold-Date.now()));return}
- if(fxBusy()){setTimeout(step,150);return}
+ if(fxBusy()){if(!fxWait)fxWait=Date.now();if(Date.now()-fxWait<6000){setTimeout(step,150);return}}fxWait=0;
  const a=G.aiNext(S);const n0=S.ev.length;run(a);render();fx(n0);n++;
  if(S.phase=='main'&&S.act==1&&n<40){const nx=(()=>{try{return G.aiNext(structuredClone(S))}catch(e){return null}})();const combo=a.t=='attack'&&nx&&nx.t=='attack';setTimeout(step,combo?550:(a.t=='end'?600:1000))}else{busy=false;render()}};
  setTimeout(step,700)}
