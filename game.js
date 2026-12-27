@@ -852,7 +852,7 @@ function info(){const box=$('ginfo');if(!box)return;
  let h=`<h4>${esc(G.short(c.name))}</h4><div class="sub">${esc(d.cont)} ${esc(d.type)}${d.role?' · '+d.role:''} · ${G.cost(S,0,c)}★${stats?' · '+stats:''}</div>${d.abil?`<b>${esc(d.abil)}:</b> `:''}${esc(d.text||'No ability.')}`;
  if(sel.kind=='board'&&side==1){const t=null;h+=`<div class="gtip">Enemy creature.</div>`}
  const bt=[];
- if(sel.kind=='hand'&&S.phase=='main'&&S.act==0){
+ if(sel.kind=='hand'&&S.phase=='main'&&S.act==0&&!sel.menu){
   if(A.length&&A.every(a=>a.lane==null&&a.tgt==null&&!a.ring))A.forEach((a,k)=>bt.push(`<button class="gbtn" data-a="${k}">Play${a.label?': '+esc(a.label):''}</button>`));
   else if(A.length)h+=`<div class="gtip">Pick a glowing spot to play it.</div>`;
   else h+=`<div class="gtip">${G.cost(S,0,c)>S.p[0].res?'Not enough Resources.':S.p[0].plays>=2?'You already played 2 cards this turn.':'Nothing to use it on right now.'}</div>`;
@@ -862,16 +862,16 @@ function info(){const box=$('ginfo');if(!box)return;
   else h+=`<div class="gtip">${S.p[0].attacked?'You already attacked this turn.':S.first==0&&S.p[0].T==1?'No attacks on your first turn.':G.frozen(S,0,c)?'Frozen: it can\x27t attack this turn.':c.name=='Sleeping Spark'&&!c.woke?'It can\x27t attack until it\x27s been attacked.':''}</div>`;
   if(L.some(a=>a.t=='move'&&a.c==c.id))bt.push(`<button class="gbtn" id="gmove">${mode=='move'?'Cancel move':'Move'}</button>`);
   if(L.some(a=>a.t=='sell'&&a.card==c.id))bt.push(`<button class="gbtn" data-sell="board">Sell for 1${c.role=='Attacker'&&c.stars>=3?' (−1 Health)':''}</button>`)}
- if(sel.menu){h+=`<div class="gtip">Choose:</div>`;sel.menu.forEach((a,k)=>bt.push(`<button class="gbtn" data-m="${k}">${esc(a.label||'Play')}</button>`))}
+ if(sel.menu){h+=`<div class="gtip">Choose one:</div>`;sel.menu.forEach((a,k)=>bt.push(`<button class="gbtn" data-m="${k}">${esc(a.label||'Play')}</button>`))}
  const tipRe=/<div class="gtip">[\s\S]*?<\/div>/g;const tips=(h.match(tipRe)||[]).filter(t=>!/>\s*<\/div>$/.test(t)&&!/Enemy creature/.test(t));
  box.innerHTML=h.replace(tipRe,'');
  const old=document.querySelector('.gpop');if(old)old.remove();
  let pop=box;
- if(bt.length||tips.length){const gm=$('gmain'),el=gm.querySelector(sel.kind=='hand'?`[data-hid="${c.id}"]`:`[data-id="${c.id}"]`);
+ if(bt.length||tips.length){const gm=$('gmain'),el=sel.at?gm.querySelector(`.glane[data-side="${sel.at[0]}"][data-lane="${sel.at[1]}"]`):gm.querySelector(sel.kind=='hand'?`[data-hid="${c.id}"]`:`[data-id="${c.id}"]`);
   if(el){pop=document.createElement('div');pop.className='gpop';
    pop.innerHTML=`<div class="gph"><b>${esc(G.short(c.name))}</b><button class="gpx" aria-label="Close">✕</button></div>${tips.join('')}${bt.join('')}`;gm.appendChild(pop);
    const er=el.getBoundingClientRect(),mr=gm.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
-   let x=er.left-mr.left+gm.scrollLeft+er.width/2-pw/2,y=sel.kind=='hand'?er.top-mr.top+gm.scrollTop-ph-6:er.top-mr.top+gm.scrollTop+Math.max(4,(er.height-ph)/2);
+   let x=er.left-mr.left+gm.scrollLeft+er.width/2-pw/2,y=sel.kind=='hand'&&!sel.at?er.top-mr.top+gm.scrollTop-ph-6:er.top-mr.top+gm.scrollTop+Math.max(4,(er.height-ph)/2);
    x=Math.max(4,Math.min(x,gm.scrollWidth-pw-4));y=Math.max(gm.scrollTop+4,y);pop.style.left=x+'px';pop.style.top=y+'px';
    pop.querySelector('.gpx').onclick=()=>{sel=null;mode=null;render()}}
   else box.innerHTML+=(tips.join(''))+(bt.length?`<div class="bt">${bt.join('')}</div>`:'')}
@@ -889,7 +889,7 @@ function wire(){const m=$('gmain');if(rp)return;
   if(cEl){const id=+cEl.dataset.id;hits=A.filter(a=>a.tgt==id||(side==0&&a.lane==l&&S.p[0].lanes[l]&&S.p[0].lanes[l].id==id&&a.tgt==null))}
   else if(side==0)hits=A.filter(a=>(a.t=='setup'||a.t=='move'||a.t=='play'||a.t=='build')&&a.lane==l);
   if(hits.length==1){sel=null;mode=null;doAct(hits[0]);return}
-  if(hits.length>1){sel=Object.assign({},sel,{menu:hits});sfx('tab');render();return}
+  if(hits.length>1){sel=Object.assign({},sel,{menu:hits,at:[side,l]});sfx('tab');render();return}
   if(cEl){const id=+cEl.dataset.id;mode=null;sel=sel&&sel.id==id?null:{kind:'board',id};sfx('tab');render()}});
  m.querySelectorAll('.gslot[data-slot]').forEach(e=>e.onclick=()=>{const A=actsFor().filter(a=>a.ring&&e.dataset.side=='1'&&e.dataset.slot=='ring');if(A.length){sel=null;doAct(A[0])}})}
 // ---------------- running actions ----------------
