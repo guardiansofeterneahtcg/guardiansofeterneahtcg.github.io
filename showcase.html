@@ -12,8 +12,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b120b;font-family:Ge
 #lamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 45%,#ffd59a22,#0000 70%)}
 #tbl{position:absolute;left:50%;bottom:-20vh;height:122vh;width:auto;transform:translateX(-50%);transform-origin:50% 40%;image-rendering:pixelated;filter:drop-shadow(0 20px 30px #000c);transition:transform 1s cubic-bezier(.3,.9,.3,1)}
 body.point #tbl{transform:translateX(-50%) translateY(4vh) scale(1.45)}
-#stage{transition:transform .9s cubic-bezier(.3,.9,.3,1)}
-body.zoom #stage{transform:translateY(22px) scale(1.34)}
+#stage,#stage2{transition:transform .9s cubic-bezier(.3,.9,.3,1)}
+body.zoom #stage,body.zoom #stage2{transform:translateY(22px) scale(1.34)}
 body.zoom.point #tbl{transform:translateX(-50%) translateY(75vh) scale(1.2)}
 body.zoom .hand{display:none!important}
 #ptr{position:fixed;left:0;top:0;width:0;height:0;z-index:5;display:none;pointer-events:none}
@@ -23,7 +23,9 @@ body.point #ptr{display:block}
 #tableX{position:absolute;left:50%;top:58%;width:min(95vh,1000px);height:min(95vh,1000px);transform:translate(-50%,-50%) rotateX(58deg) rotateZ(var(--rz,0deg));transform-style:preserve-3d;transition:transform 1.2s ease}
 #map{position:absolute;inset:0;background:#e9d7ae url(showmap.jpg) center/100% 100%;background-blend-mode:multiply;border:14px solid #6b4423;box-shadow:0 0 0 3px #2a1a0c,0 40px 80px #000c;outline:2px solid #c9a66b55;outline-offset:-22px}
 #map:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0000 55%,#3a220e66 100%)}
-#stage{position:absolute;left:50%;top:50%;width:330px;height:476px;margin:-250px 0 0 -165px;transform-style:preserve-3d;pointer-events:none}
+#stage2{z-index:4!important}
+#holder2{position:absolute;inset:0;transform-style:preserve-3d}
+#stage,#stage2{position:absolute;z-index:3;left:50%;top:50%;width:330px;height:476px;margin:-250px 0 0 -165px;transform-style:preserve-3d;pointer-events:none}
 #holder{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .15s linear}
 #card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .4s;pointer-events:auto;cursor:pointer}
 #card.out{transform:translateY(120vh) rotateZ(-14deg);opacity:0}
@@ -61,25 +63,61 @@ body.clean #ui,body.clean #help{opacity:0;pointer-events:none}
 #res li.on,#res li:hover{background:#c9a66b33}
 #help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-size:13px;color:#e8d5aacc;background:#0007;padding:6px 12px;z-index:10;transition:opacity .3s;white-space:nowrap}
 #help b{color:#ffd27a}
+#placed{position:absolute;inset:0;pointer-events:none;z-index:2}
+.pc{position:absolute;height:19vh;width:13.2vh;pointer-events:auto;cursor:grab;touch-action:none;box-shadow:6px 8px 0 #0008,0 0 0 2px #000;background:#111}
+.pc.drag{cursor:grabbing;z-index:3}
+.pc .pf,.pc .pb{position:absolute;inset:0;overflow:hidden}
+.pc .pf img.full{width:100%;height:100%;display:block}
+.pc .pf .bc{transform:scale(.4);transform-origin:0 0;width:250%;height:250%}
+.pc .pb{background:#111 url(dbimg/back.png) center/cover}
+#intro{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center}
+body.intro #intro{display:flex;animation:introBg 3.4s forwards}
+#intro b{font:bold clamp(28px,5vw,56px) Georgia,serif;color:#ffd27a;letter-spacing:3px;text-shadow:0 4px 0 #000,4px 4px 0 #000;opacity:0;animation:introSign 3.4s forwards}
+#intro i{font:italic clamp(14px,2vw,22px) Georgia,serif;color:#e8d5aa;text-shadow:0 3px 0 #000;opacity:0;animation:introSign 3.4s .15s forwards}
+@keyframes introBg{0%{background:#000}22%{background:#000c}45%{background:#0000}100%{background:#0000}}
+@keyframes introSign{0%{opacity:0}18%{opacity:1}58%{opacity:1}78%{opacity:0}100%{opacity:0}}
+body.intro #scene{animation:camIn 3.4s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes camIn{0%{transform:scale(2.6) translateY(30vh)}32%{transform:scale(2.6) translateY(30vh)}100%{transform:none}}
+body.intro #lamp{animation:lampOn 3.4s steps(8) forwards}
+@keyframes lampOn{0%{opacity:0}30%{opacity:.4}38%{opacity:.1}46%{opacity:.8}54%{opacity:.5}62%{opacity:1}100%{opacity:1}}
+body.intro #ui,body.intro #help{opacity:0;pointer-events:none}
+body.intro .hand{visibility:hidden}
+#mat{position:fixed;left:50%;top:50%;width:min(96vw,148vh);height:86vh;transform:translate(-50%,-47%);z-index:1;display:none;pointer-events:none}
+body.board #mat{display:block}
+body.board #tbl,body.board #lamp{opacity:.35}
+body.board #stage,body.board #stage2{transform:translate(min(38vw,62vh),26vh) scale(.5)}
+body.board .pc:not(.onboard),body:not(.board) .pc.onboard{display:none}
+#mat .side{position:absolute;left:0;right:0;height:48%;background:#7a4c28 url(wood.png) 0 0/45px 468px repeat;image-rendering:pixelated;border:6px solid #3a2414;box-shadow:inset 0 0 0 3px #1e120a,6px 6px 0 #0008}
+#mat .them{top:0}#mat .you{bottom:0}
+#mat .lbl{position:absolute;font:bold 1.8vh Georgia,serif;color:#f3e6c8;text-shadow:0 2px 0 #000;letter-spacing:1px}
+#mat .slot{position:absolute;border:3px dashed #f3e6c866;display:flex;align-items:center;justify-content:center;text-align:center;font:1.5vh Georgia,serif;color:#f3e6c8aa;text-shadow:0 2px 0 #000}
+#mat .lane{border-color:#ffd27a88}
+#mat .land{position:absolute;background:#0003 center 38%/cover no-repeat;image-rendering:pixelated;border:4px solid #1e120a;box-shadow:inset 0 0 0 2px #c9a66b55;display:none}
+#mat .land.on{display:block}
+#mat .gd{position:absolute;pointer-events:auto;cursor:pointer;user-select:none;background:#2a1a0c;border:4px solid #c9a66b;color:#ffd27a;font:bold 3.6vh Georgia,serif;text-align:center;line-height:1;padding:.8vh 1.2vh;box-shadow:4px 4px 0 #000}
+#mat .gd small{display:block;font-size:1.3vh;color:#e8d5aa;margin-top:.4vh}
 </style>
 </head>
 <body class="showhand">
 <div id="scene">
  <div id="lamp"></div>
  <img id="tbl" src="tbl/f00.png" alt="">
+ <div id="mat"></div>
+ <div id="placed"></div>
  <div id="ptr"><img id="pstick" src="stick.png" alt=""><img id="phand" src="hand_point.png" alt=""></div>
  <div id="stage"><div id="holder">
     <div id="card" class="out"><div class="face"><div id="face" style="position:absolute;inset:0"></div><div class="shine"></div></div><div class="back"><div class="shine"></div></div></div>
-  <img id="handFront" class="hand" src="hand.png" alt="">
+  <img id="handFront" class="hand" src="hand_og.png" alt="">
  </div></div>
 </div>
+<div id="intro"><b>Katie Gator's Workshop</b><i>Guardians of Eternea</i></div>
 <div id="ui"><input id="q" placeholder="Search a card, or type hand" autocomplete="off" spellcheck="false"><ul id="res"></ul></div>
-<div id="help"><b>Enter</b> pick · <b>← →</b> next card · <b>Space</b> flip · <b>R</b> turn table · <b>P</b> pointer stick · <b>Z</b> close-up · <b>H</b> hide this for recording</div>
+<div id="help"><b>Enter</b> pick · <b>← →</b> next card · <b>Space</b> flip · <b>R</b> turn table · <b>P</b> pointer stick · <b>Z</b> close-up · <b>Click the table</b> put the card down · <b>Click a card</b> pick it up · <b>Drag</b> move it · <b>Right-click</b> flip it · <b>Scroll</b> rotate it · <b>B</b> game board · <b>C</b> clear table · <b>O</b> opening · <b>H</b> hide this</div>
 <script src="cards.js"></script>
 <script>
-const C=(window.CARDS||[]).slice(),$=id=>document.getElementById(id);
+const C=(window.CARDS||[]).filter(c=>c.img),$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-let cur=-1,sel=0,list=[];
+let cur=-1,last=0,sel=0,list=[];
 // card faces
 const ICON={Creature:'⚔',Action:'✦',Ring:'◯',Perma:'▣',Landscape:'⛰',Attachment:'✚'};
 function face(c){if(c.img)return `<img class="full" src="dbimg/${esc(c.img)}.png" alt="${esc(c.n)}">`;
@@ -91,7 +129,7 @@ function face(c){if(c.img)return `<img class="full" src="dbimg/${esc(c.img)}.png
 let slide=1,anim=null;
 function tween(from,to,ms,ease,done){const t0=performance.now();anim=t=>{let k=Math.min(1,(t-t0)/ms);slide=from+(to-from)*ease(k);if(k>=1){anim=null;done&&done()}}}
 const easeIn=k=>k*k*k,easeOut=k=>1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);
-function show(i){if(i<0)i=C.length-1;if(i>=C.length)i=0;const card=$('card');const go=()=>{cur=i;card.classList.remove('flip');$('face').innerHTML=face(C[i]);slide=1;tween(1,0,850,easeOut)};
+function show(i){if(i<0)i=C.length-1;if(i>=C.length)i=0;const card=$('card');const go=()=>{cur=i;last=i;card.classList.remove('flip');$('face').innerHTML=face(C[i]);slide=1;tween(1,0,850,easeOut)};
  card.classList.remove('out');if(cur<0){go();return}tween(slide,1,450,easeIn,go)}
 // search
 function search(){const q=$('q').value.trim().toLowerCase();list=[];
@@ -114,8 +152,8 @@ function turn(){if(turning)return;turning=9;const step=()=>{frame=(frame+1)%36;$
 let zoom=false;
 function toggleZoom(){zoom=!zoom;document.body.classList.toggle('zoom',zoom);if(zoom){if(!pointing){pointing=true;stickIn=0;sizeHand();document.body.classList.add('point')}tween(slide,0,500,easeOut)}else{pointing=false;document.body.classList.remove('point')}}
 function togglePoint(){if(zoom){toggleZoom();return}pointing=!pointing;sizeHand();document.body.classList.toggle('point',pointing);if(pointing){tween(slide,1,450,easeIn)}else{tween(slide,0,700,easeOut)}}
-addEventListener('keydown',e=>{if(e.target==$('q'))return;const k=e.key.toLowerCase();
- if(k=='h')document.body.classList.toggle('clean');else if(k=='arrowright')show(cur+1);else if(k=='arrowleft')show(cur-1);
+addEventListener('keydown',e=>{if(e.target==$('q'))return;const k=e.key.toLowerCase();if(document.body.classList.contains('intro')&&k!='o'&&k!='h')return;
+ if(k=='h')document.body.classList.toggle('clean');else if(k=='arrowright')show((cur<0?last:cur)+1);else if(k=='arrowleft')show((cur<0?last:cur)-1);else if(k=='c')clearTable();else if(k=='b')toggleBoard();else if(k=='o')opening();else if(k=='t')place(mxp,myp);
  else if(k==' '){$('card').classList.toggle('flip');e.preventDefault()}else if(k=='r')turn();else if(k=='p')togglePoint();else if(k=='z')toggleZoom();
  else if(k=='/'||k=='f'){$('q').focus();e.preventDefault()}});
 $('card').onclick=()=>$('card').classList.toggle('flip');
@@ -127,7 +165,57 @@ let mx=0,my=0,mxp=innerWidth/2,myp=innerHeight/2;addEventListener('mousemove',e=
  if(pointing){const e=1-Math.pow(1-stickIn,3),ax=-700,ay=innerHeight+120,L=580,tx=ax+(mxp-ax)*e,ty=ay+(myp-ay)*e,an=Math.atan2(myp-ay,mxp-ax),O=-12*(window.HS||HS),k=window.PS||1,gx=tx-k*(L*Math.cos(an)-O*Math.sin(an)),gy=ty-k*(L*Math.sin(an)+O*Math.cos(an));
   $('ptr').style.transform=`translate(${gx}px,${gy+Math.sin(s*2)*2}px) rotate(${an*180/Math.PI}deg) scale(${k})`}
  document.querySelectorAll('.shine').forEach(e=>e.style.setProperty('--sx',(50-mx*120)+'%'));requestAnimationFrame(loop)})(0);
-show(0);
+
+// ---- table: put cards down, pick them up ----
+const holding=()=>cur>=0&&!$('card').classList.contains('out')&&slide<.5;
+function pcHTML(i,f){return f?'<div class="pb"></div>':`<div class="pf">${face(C[i])}</div>`}
+function place(x,y){if(!holding()||document.body.classList.contains('intro'))return;const card=$('card'),r=card.getBoundingClientRect(),f=card.classList.contains('flip');
+ const pc=document.createElement('div');pc.className='pc'+(boardOn?' onboard':'');pc.dataset.i=cur;pc.dataset.f=f?1:0;pc.innerHTML=pcHTML(cur,f);$('placed').appendChild(pc);
+ const s=slotAt(x,y);let w=pc.offsetWidth,h=pc.offsetHeight,rot=(Math.random()*16-8).toFixed(1);pc.style.left=(x-w/2)+'px';pc.style.top=(y-h/2)+'px';pc.dataset.r=rot;
+ if(s){snap(pc,s);rot=pc.dataset.r;w=s.w;const mr=$('mat').getBoundingClientRect();x=mr.left+s.cx;y=mr.top+s.cy}
+ const sx=r.left+r.width/2-x,sy=r.top+r.height/2-y,sc=r.width/w;
+ pc.animate([{transform:`translate(${sx}px,${sy}px) scale(${sc}) rotate(-6deg)`},{transform:`translate(0,-30px) scale(1.15) rotate(${rot}deg)`,offset:.7},{transform:`rotate(${rot}deg)`}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});
+ pc.style.transform=`rotate(${rot}deg)`;
+ card.style.transition='none';card.classList.add('out');card.offsetWidth;card.style.transition='';cur=-1;slide=1}
+function pickUp(pc){const i=+pc.dataset.i,f=pc.dataset.f=='1',r=pc.getBoundingClientRect();
+ const ps=pc._slot;if(ps){ps.card=null;pc._slot=null;refreshLand()}if(holding())place(r.left+r.width/2,r.top+r.height/2);
+ pc.style.pointerEvents='none';pc.animate([{transform:`rotate(${pc.dataset.r}deg)`,opacity:1},{transform:'translateY(-40px) scale(1.3)',opacity:0}],{duration:260,easing:'ease-in'}).onfinish=()=>pc.remove();
+ cur=-1;show(i);if(f)$('card').classList.add('flip')}
+function clearTable(){if(boardOn){SL.forEach(s=>s.card=null);document.querySelectorAll('#mat .gd').forEach(g=>{g.dataset.hp=18;g.firstChild.textContent=18})}[...$('placed').children].filter(pc=>pc.classList.contains('onboard')==boardOn).forEach((pc,k)=>{pc.animate([{opacity:1},{transform:'translateY(60vh) rotate(20deg)',opacity:0}],{duration:400,delay:k*40,easing:'ease-in',fill:'forwards'}).onfinish=()=>pc.remove()})}
+let drag=null;
+$('placed').addEventListener('pointerdown',e=>{const pc=e.target.closest('.pc');if(!pc||e.button!=0)return;e.preventDefault();pc.setPointerCapture(e.pointerId);drag={pc,x:e.clientX,y:e.clientY,l:parseFloat(pc.style.left),t:parseFloat(pc.style.top),moved:false}});
+$('placed').addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5){drag.moved=true;drag.pc.classList.add('drag')}if(drag.moved){drag.pc.style.left=(drag.l+dx)+'px';drag.pc.style.top=(drag.t+dy)+'px'}});
+$('placed').addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;d.pc.classList.remove('drag');if(!d.moved)pickUp(d.pc);else{const r=d.pc.getBoundingClientRect(),s=slotAt(r.left+r.width/2,r.top+r.height/2,d.pc);if(s)snap(d.pc,s);else if(d.pc._slot){d.pc._slot.card=null;d.pc._slot=null;refreshLand()}$('placed').appendChild(d.pc)}});
+$('placed').addEventListener('contextmenu',e=>{const pc=e.target.closest('.pc');if(!pc)return;e.preventDefault();const f=pc.dataset.f=='1'?0:1;pc.dataset.f=f;pc.innerHTML=pcHTML(+pc.dataset.i,f);if(pc._slot)snap(pc,pc._slot);pc.animate([{transform:`rotate(${pc.dataset.r}deg) scaleX(0)`},{transform:`rotate(${pc.dataset.r}deg) scaleX(1)`}],{duration:180})});
+$('placed').addEventListener('wheel',e=>{const pc=e.target.closest('.pc');if(!pc)return;e.preventDefault();const r=(+pc.dataset.r||0)+(e.deltaY>0?90:-90);pc.dataset.r=r;pc.style.transition='transform .2s steps(4)';pc.style.transform=`rotate(${r}deg)`;setTimeout(()=>pc.style.transition='',220)},{passive:false});
+$('scene').addEventListener('click',e=>{if(e.target.closest('#card')||e.target.closest('.pc')||e.target.closest('.gd'))return;place(e.clientX,e.clientY)});
+
+// ---- game board: both sides, cards snap into place ----
+const SL=[];let boardOn=false;
+function buildMat(){const m=$('mat');m.innerHTML='';SL.length=0;const W=m.clientWidth,H=m.clientHeight,ch=H*.19,cw=ch*.695,sh=H*.14,sw=sh*.695;
+ ['them','you'].forEach(sd=>{const d=document.createElement('div');d.className='side '+sd;m.appendChild(d)});
+ const add=(sd,kind,label,cx,cy,w,h)=>{const e=document.createElement('div');e.className='slot'+(kind=='lane'?' lane':'');e.style.cssText=`left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px`;e.textContent=label;m.appendChild(e);SL.push({sd,kind,cx,cy,w,h,el:e})};
+ const lx=[W*.5-cw*1.25,W*.5,W*.5+cw*1.25];
+ [['them',H*.335,H*.095],['you',H*.665,H*.905]].forEach(([sd,ly,ry])=>{lx.forEach((x,k)=>add(sd,'lane','Lane '+(k+1),x,ly,cw,ch));
+  [['Ring',lx[0]],['Landscape',lx[1]],['Perma',lx[2]]].forEach(([n,x])=>add(sd,'slot',n,x,ry,sw,sh));
+  const g=document.createElement('div');g.className='gd';g.dataset.hp=18;g.innerHTML=`<span>18</span><small>${sd=='them'?'THEIR':'YOUR'} GUARDIAN</small>`;g.style.right=(W*.06)+'px';g.style.top=(sd=='them'?H*.29:H*.62)+'px';
+  g.onclick=()=>{g.dataset.hp=Math.max(0,+g.dataset.hp-1);g.firstChild.textContent=g.dataset.hp;g.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:180,easing:'steps(3)'})};
+  g.oncontextmenu=e=>{e.preventDefault();g.dataset.hp=Math.min(99,+g.dataset.hp+1);g.firstChild.textContent=g.dataset.hp};m.appendChild(g)});
+ const t=document.createElement('div');t.className='lbl';t.textContent='THEM';t.style.cssText='left:1.5vh;top:1vh';m.appendChild(t);
+ const y=document.createElement('div');y.className='lbl';y.textContent='YOU';y.style.cssText='left:1.5vh;bottom:1vh';m.appendChild(y)}
+function slotAt(x,y,skip){if(!boardOn)return null;const r=$('mat').getBoundingClientRect();let best=null,bd=1e9;
+ SL.forEach(s=>{const sx=r.left+s.cx,sy=r.top+s.cy,d=Math.hypot(sx-x,sy-y);if(d<Math.max(s.w,s.h)*.9&&d<bd&&!s.card||(s.card===skip&&d<bd&&d<Math.max(s.w,s.h)*.9)){bd=d;best=s}});return best}
+function snap(pc,s){const r=$('mat').getBoundingClientRect();if(pc._slot)pc._slot.card=null;pc._slot=s;s.card=pc;const w=s.w,h=s.h;
+ pc.style.width=w+'px';pc.style.height=h+'px';pc.style.left=(r.left+s.cx-w/2)+'px';pc.style.top=(r.top+s.cy-h/2)+'px';pc.dataset.r=s.sd=='them'?180:0;pc.style.transform=`rotate(${pc.dataset.r}deg)`;
+ refreshLand();const sc=h/(window.innerHeight*.19);const f=pc.querySelector('.pf .bc');if(f)f.style.transform=`scale(${.4*sc})`}
+function refreshLand(){document.querySelectorAll('#mat .land').forEach(ld=>{const s=SL.find(x=>x.sd==ld.dataset.sd&&x.el.textContent=='Landscape');const c=s&&s.card?C[+s.card.dataset.i]:null;const u=c?(c.img?`dbimg/${c.img}.png`:c.art?`dbcut/${c.art}.png`:''):'';ld.classList.toggle('on',!!u);ld.style.backgroundImage=u?`url(${u})`:''})}
+let matSize='';function showMat(){const m=$('mat'),sz=m.clientWidth+'x'+m.clientHeight;if(sz==matSize&&SL.length)return;matSize=sz;const keep=SL.map(s=>[s.sd,s.el.textContent,s.card]);const hp=[...m.querySelectorAll('.gd')].map(g=>g.dataset.hp);buildMat();m.querySelectorAll('.gd').forEach((g,k)=>{if(hp[k]!=null){g.dataset.hp=hp[k];g.firstChild.textContent=hp[k]}});keep.forEach(([sd,l,c])=>{if(!c||!c.isConnected)return;c._slot=null;const s=SL.find(x=>x.sd==sd&&x.el.textContent==l);if(s)snap(c,s)})}
+function toggleBoard(){boardOn=!boardOn;document.body.classList.toggle('board',boardOn);if(boardOn)showMat()}
+addEventListener('resize',()=>{if(boardOn)showMat()});
+// ---- opening: the camera comes into the workshop ----
+let opT=0;function opening(){if(boardOn)toggleBoard();clearTimeout(opT);const b=document.body;b.classList.remove('intro');void b.offsetWidth;const card=$('card');card.style.transition='none';card.classList.add('out');card.offsetWidth;card.style.transition='';cur=-1;slide=1;b.classList.add('intro');
+ opT=setTimeout(()=>{b.classList.remove('intro');show(last)},3400)}
+opening();
 </script>
 </body>
 </html>
