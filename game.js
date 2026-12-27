@@ -6,13 +6,13 @@ const G={};
 const KIND={Creature:'C',Action:'A',Ring:'R',Perma:'P',Attachment:'T',Landscape:'L'};
 const SPARKS=['Sparky','Sleeping Spark','Evolved Spark'];
 function tagsFor(n){const t=[];if(/Trox/.test(n))t.push('trox');if(/Phoenix/.test(n))t.push('phoenix');if(SPARKS.includes(n))t.push('spark');
- if(/Sentinel/.test(n))t.push('sentinel');if(/^Pale /.test(n)||n=='Queen of the Pale')t.push('pale');if(/^Snowfolk/.test(n))t.push('snow');return t}
+ if(/Sentinel/.test(n))t.push('sentinel');if(/^Pale /.test(n)||n=='Queen of the Pale')t.push('pale');if(/^Rimefolk/.test(n))t.push('snow');return t}
 let DEF={};
 function defs(){if(Object.keys(DEF).length)return DEF;(window.CARDS||[]).forEach(c=>{DEF[c.n]={name:c.n,kind:KIND[c.t]||'A',cont:c.c,stars:c.s||0,role:c.r||'',pw:c.p==null?(c.t=='Creature'?50:0):c.p,vg:c.v||0,
  tags:tagsFor(c.n),text:c.d||'',abil:c.a||'',img:c.img||'',art:c.art||'',type:c.t}});return DEF}
 const DECKS={
  Ignar:{land:'Flare Peaks',land2:'Ashen Caldera',list:[['Trox-Baby',2],['Phoenix-Baby',2],['Cinder',2],['Trap-Trap',2],['Frusk-Spirit',2],['Sparky',2],['Fruladin',2],['Rhoneus',2],['Forcy',2],['Trox-Teen',2],['Tunk - Sentinel',2],['Rotan',1],['Katunk - Sentinel',1],['Phoenix - Teen',1],['Sun Ring',1],['Ring Of Fury',2],['Flaming Bullet',2],['Boiling Blood',1],['Inferni Talisman',2],['Village 1/3',1],['Sparky Spark Spark',1],['Sleeping Spark',2],['Bellowdrake - Smith',1],['Baby Drake',2],['Meteor',1],['The Sky Is Falling',1],['Trox Beetle',2],['Evolved Spark',1],['Sparkified',1],['Ashling',1],['Hearthfire',1],['Firestorm',1],['Magma Golem',1],['Cinder Drake',1],['Ashfall Colossus',1]]},
- Kronesis:{land:'Frostfang Peaks',land2:'Rimehorn Heights',list:[['Icyscrub',2],['Pale Shrimp',2],['Pale Jellyfish',2],['Pale Unicuda',2],['Pale Mimic',2],['Snowfolk Scout',2],['Frocrabula',2],['Snowfolk Iceguard',2],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',2],['Kronch Chomp',2],['Rimehorn Ram',1],['Pale Kraken',2],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',2],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',2],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1],['Frostbite',1],['Snowfolk Lamplighter',1],['Pale Eel',1],['Snowfolk Hunter',1],['Glacier Tortoise',1],['Abyss Leviathan',1]]}
+ Kronesis:{land:'Frostfang Peaks',land2:'Rimehorn Heights',list:[['Icyscrub',2],['Pale Shrimp',2],['Pale Jellyfish',2],['Pale Unicuda',2],['Pale Mimic',2],['Rimefolk Scout',2],['Frocrabula',2],['Rimefolk Protector',2],['Rimewall - Sentinel',1],['Unicuda',2],['Abyssal Angler',1],['Frost Narwhal',2],['Kronch Chomp',2],['Rimehorn Ram',1],['Pale Kraken',2],['Queen of the Pale',1],['Mermada',1],['Frosthold Warden',2],['Permafrost - Sentinel',1],['Megathero - Teen',1],['Ice Shard',2],['Thaw',1],['Shatter',1],['Riptide',1],['Cold Snap',1],['Blizzard',1],['Ring of Rime',2],['Pearl Bracelet',1],['Village 1/3',1],['Meteor',1],['The Sky Is Falling',1],['Frostbite',1],['Rimefolk Lamplighter',1],['Pale Eel',1],['Rimefolk Hunter',1],['Glacier Tortoise',1],['Abyss Leviathan',1]]}
 };
 const short=n=>n.replace(' - Sentinel','').replace(' - Teen','-Teen').replace(' - Smith','').replace(' 1/3','').replace('The Sky Is Falling','Sky Is Falling');
 G.short=short;
@@ -63,7 +63,7 @@ function pow(S,i,c,t,att){const pl=S.p[i],o=S.p[opp(i)],L=laneOf(S,i,c);let p=c.
  if(c.name=='Forcy'&&L>=0&&!o.lanes[L])p+=150;
  if(c.name=='Rimehorn Ram'&&att&&(L==0||L==2))p+=100;
  if(c.hfT===pl.T&&S.act==i)p+=50;
- if(c.name=='Snowfolk Hunter'&&att&&t&&frosted(S,opp(i),t))p+=100;
+ if(c.name=='Rimefolk Hunter'&&att&&t&&frosted(S,opp(i),t))p+=100;
  if(c.name=='Tunk - Sentinel'&&att&&t&&t.role=='Attacker')p+=100;
  if(pl.ring){const r=pl.ring.name;
   if(r=='Ring Of Fury'&&c.stars<=2&&c.cont=='Ignar'&&c.basePw<=150)p+=50;
@@ -80,7 +80,7 @@ function pow(S,i,c,t,att){const pl=S.p[i],o=S.p[opp(i)],L=laneOf(S,i,c);let p=c.
  if(frosted(S,i,c))p-=50;
  return Math.max(0,p)}
 function maxV(S,i,c){const pl=S.p[i];let v=c.vg+(c.bvg||0);const L=laneOf(S,i,c);
- if(c.tags.includes('snow')){[L-1,L+1].forEach(j=>{if(j>=0&&j<3&&pl.lanes[j]&&pl.lanes[j].name=='Snowfolk Iceguard')v+=50});if(onField(S,i,'Frosthold Warden'))v+=50}
+ if(c.tags.includes('snow')){[L-1,L+1].forEach(j=>{if(j>=0&&j<3&&pl.lanes[j]&&pl.lanes[j].name=='Rimefolk Protector')v+=50});if(onField(S,i,'Frosthold Warden'))v+=50}
  if(bellowFor(S,i,c))v+=50;
  if(c.tags.includes('pale')&&pl.lanes.some(x=>x&&x.id!=c.id&&has(x,'Pale Kraken')))v+=50;
  if(pl.perma&&pl.perma.name=='Sparkified'&&pl.perma.tgt==c.id&&pl.perma.wasSpark)v+=50;
@@ -171,7 +171,7 @@ G.legal=function(S){const i=S.act,pl=S.p[i],o=S.p[opp(i)],A=[];if(S.need)return 
  if(pl.plays<2)pl.hand.forEach(c=>{if(cost(S,i,c)>pl.res)return;const P=x=>A.push(Object.assign({t:'play',card:c.id},x));const n=c.name;
   if(c.kind=='C'){
    if(n=='Trox-Teen')pl.lanes.forEach((x,l)=>{if(x&&x.name=='Trox-Baby')P({lane:l,label:'Evolve Trox-Baby'})});
-   empt.forEach(l=>{if(n=='Snowfolk Scout'&&theirs.some(x=>!noIce(x))){theirs.filter(x=>!noIce(x)).forEach(t=>P({lane:l,tgt:t.id,label:'Frost '+short(t.name)}))}
+   empt.forEach(l=>{if(n=='Rimefolk Scout'&&theirs.some(x=>!noIce(x))){theirs.filter(x=>!noIce(x)).forEach(t=>P({lane:l,tgt:t.id,label:'Frost '+short(t.name)}))}
     else if(n=='Bellowdrake - Smith'){P({lane:l,choice:'sentinel',label:'Boost Sentinels'});P({lane:l,choice:'spark',label:'Boost Sparks'})}
     else if(n=='Pale Mimic'&&mine.some(x=>x.tags.includes('pale'))){mine.filter(x=>x.tags.includes('pale')).forEach(t=>P({lane:l,tgt:t.id,label:'Copy '+short(t.name)}))}
     else P({lane:l})});return}
@@ -230,9 +230,9 @@ G.apply=function(S,a){const i=S.act,pl=S.p[i],o=S.p[opp(i)],oi=opp(i),who=i==0?'
   if(n=='Icyscrub'){draw(S,pl,1);log(S,'Burrow: draw a card.','b')}
   if(n=='Ashfall Colossus'){log(S,'Eruption hits every other creature for 50, yours too.','y');o.lanes.slice().forEach(t=>{if(t)hurt(S,oi,t,50,{})});pl.lanes.slice().forEach(t=>{if(t&&t.id!=c.id)hurt(S,i,t,50,{})})}
   if(n=='Ashling'&&pl.lanes.some(x=>x&&x.id!=c.id&&x.tags.includes('spark'))){c.bpw+=50;log(S,'Kindled: Ashling gets +50 Power.','y')}
-  if(n=='Snowfolk Lamplighter'&&pl.lanes.some(x=>x&&x.id!=c.id&&x.tags.includes('snow'))){draw(S,pl,1);log(S,'Light the Way: draw a card.','b')}
+  if(n=='Rimefolk Lamplighter'&&pl.lanes.some(x=>x&&x.id!=c.id&&x.tags.includes('snow'))){draw(S,pl,1);log(S,'Light the Way: draw a card.','b')}
   if(n=='Pale Shrimp'){pl.shrimpT=pl.T;log(S,'Flicker: other Pale creatures get +50 Power this turn.','b')}
-  if(n=='Snowfolk Scout'&&T){log(S,'Spotter:','b');frost(S,oi,T)}
+  if(n=='Rimefolk Scout'&&T){log(S,'Spotter:','b');frost(S,oi,T)}
   if(n=='Bellowdrake - Smith'){c.choice=a.choice||'spark';log(S,'Spark Brighter: '+(c.choice=='spark'?'Sparks':'Sentinels')+' get +50 Power and +50 Vigor.','y')}
   if(n=='Pale Mimic'&&T){c.copy=T.copy||T.name;log(S,'Copycat: Mimic copies '+short(T.name)+'.','b')}
   if(n=='Frost Narwhal'){const ts=o.lanes.filter(x=>x&&frosted(S,oi,x));if(ts.length){log(S,'Ice Breaker hits every Frosted enemy for 50.','b');ts.forEach(t=>hurt(S,oi,t,50,{}))}}
@@ -644,7 +644,7 @@ function randDeck(){const D=G.defs(),R=a=>a[Math.floor(Math.random()*a.length)];
  for(let i=0;i<200&&n()<40;i++)add(R(ot.length?ot:P),1);
  for(let i=0;i<300&&n()<40;i++)add(R(P),1);
  G.DECKS['Random deck']={land:land.name,list:Object.entries(L),name:'Random '+land.cont+' deck'};return 'Random deck'}
-const META={Ignar:[["Trox-Baby",2],["Phoenix-Baby",2],["Cinder",2],["Trap-Trap",1],["Frusk-Spirit",1],["Sparky",2],["Fruladin",2],["Rhoneus",2],["Forcy",1],["Trox-Teen",2],["Tunk - Sentinel",2],["Rotan",2],["Katunk - Sentinel",1],["Phoenix - Teen",1],["Sun Ring",1],["Ring Of Fury",2],["Boiling Blood",1],["Village 1/3",1],["Sparky Spark Spark",2],["Sleeping Spark",1],["Bellowdrake - Smith",1],["Baby Drake",1],["Meteor",1],["The Sky Is Falling",1],["Trox Beetle",2],["Evolved Spark",1],["Sparkified",2]],Kronesis:[["Pale Shrimp",2],["Pale Jellyfish",2],["Pale Unicuda",2],["Pale Mimic",1],["Snowfolk Scout",2],["Frocrabula",2],["Snowfolk Iceguard",1],["Rimewall - Sentinel",2],["Unicuda",2],["Abyssal Angler",2],["Frost Narwhal",1],["Kronch Chomp",1],["Pale Kraken",1],["Mermada",1],["Frosthold Warden",1],["Permafrost - Sentinel",1],["Megathero - Teen",1],["Ice Shard",2],["Thaw",2],["Riptide",1],["Cold Snap",2],["Blizzard",1],["Ring of Rime",2],["Village 1/3",1],["Meteor",2],["The Sky Is Falling",1],["Queen of the Pale",1]]};
+const META={Ignar:[["Trox-Baby",2],["Phoenix-Baby",2],["Cinder",2],["Trap-Trap",1],["Frusk-Spirit",1],["Sparky",2],["Fruladin",2],["Rhoneus",2],["Forcy",1],["Trox-Teen",2],["Tunk - Sentinel",2],["Rotan",2],["Katunk - Sentinel",1],["Phoenix - Teen",1],["Sun Ring",1],["Ring Of Fury",2],["Boiling Blood",1],["Village 1/3",1],["Sparky Spark Spark",2],["Sleeping Spark",1],["Bellowdrake - Smith",1],["Baby Drake",1],["Meteor",1],["The Sky Is Falling",1],["Trox Beetle",2],["Evolved Spark",1],["Sparkified",2]],Kronesis:[["Pale Shrimp",2],["Pale Jellyfish",2],["Pale Unicuda",2],["Pale Mimic",1],["Rimefolk Scout",2],["Frocrabula",2],["Rimefolk Protector",1],["Rimewall - Sentinel",2],["Unicuda",2],["Abyssal Angler",2],["Frost Narwhal",1],["Kronch Chomp",1],["Pale Kraken",1],["Mermada",1],["Frosthold Warden",1],["Permafrost - Sentinel",1],["Megathero - Teen",1],["Ice Shard",2],["Thaw",2],["Riptide",1],["Cold Snap",2],["Blizzard",1],["Ring of Rime",2],["Village 1/3",1],["Meteor",2],["The Sky Is Falling",1],["Queen of the Pale",1]]};
 function metaDeck(){const c=Math.random()<.5?'Ignar':'Kronesis';G.DECKS['Meta deck']={land:G.DECKS[c].land,list:META[c].map(x=>x.slice()),name:c+' meta deck'};return 'Meta deck'}
 function botDeck(){let t=opts.them;if(!t)t=opts.diff=='easy'?'rstart':opts.diff=='normal'?'rdeck':'meta';if(t=='rstart')return Math.random()<.5?'Ignar':'Kronesis';if(t=='rdeck')return randDeck();if(t=='meta')return metaDeck();return t}
 function autoThem(){const k=opts.you;const c=STARTER[k]?k:dkCont(myDecks().find(x=>dkKey(x)==k)||{land:'Flare Peaks'});return c=='Ignar'?'Kronesis':'Ignar'}
@@ -902,14 +902,14 @@ const ECOL={fire:['#fff1a8','#ffb02a','#ff6a1a','#c42a0a'],spark:['#fffde0','#ff
 const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 let lastRects={},handRects={};const _render0=render;render=function(){const pr={},ph={};document.querySelectorAll('#gmain [data-id]').forEach(e=>{pr[e.dataset.id]=e.getBoundingClientRect()});document.querySelectorAll('#ghand [data-hid]').forEach(e=>{ph[e.dataset.hid]=e.getBoundingClientRect()});_render0();lastRects=pr;handRects=ph;try{arenaSplit()}catch(e){};try{dealIn()}catch(e){};try{applyStreak()}catch(e){}};
 
-const CUTS=new Set(['babydrake','beetle','bellowdrake','cinder','evolved','forcy','frocrabula','fruladin','frusk','icyscrub','katunk','kraken','kronch','mermada','mimic','paleuni','phoenix','phoenixbaby','queen','rhoneus','rimehornram','rotan','shrimp','sleeping','sparky','talisman','traptrap','troxbaby','troxteen','tunk','unicuda']);
+const CUTS=new Set(['rimeprot','leviathan','babydrake','beetle','bellowdrake','cinder','evolved','forcy','frocrabula','fruladin','frusk','icyscrub','katunk','kraken','kronch','mermada','mimic','paleuni','phoenix','phoenixbaby','queen','rhoneus','rimehornram','rotan','shrimp','sleeping','sparky','talisman','traptrap','troxbaby','troxteen','tunk','unicuda']);
 let cutBusy=false,cutDmg=null,cutSlam=false;
 let cutSeen=new Set(),cutHold=0;function cutMode(){return store.get('goe-cuts','all')}
 function sfxLat(){try{return window.SFXLAT?window.SFXLAT():0}catch(e){return 0}}
 function cutIn(nm,mode){if(calm()||cutBusy)return;const cm=cutMode();if(cm=='off')return;if(cm=='first'){const kk=nm+'|'+mode;if(cutSeen.has(kk))return;cutSeen.add(kk)}const cd=(window.CARDS||[]).find(c=>c.n==nm);if(!cd)return;const A=$('garena');if(!A)return;
  cutBusy=true;cutDmg=null;cutSlam=false;let C=document.getElementById('gcut');if(!C){C=document.createElement('div');C.id='gcut';document.body.appendChild(C)}C.style.pointerEvents='auto';C.style.cursor='default';
  const kr=cd.c=='Kronesis',hi=kr?'#bfe6ff':'#ffb03a',bg=kr?'linear-gradient(90deg,#06122e 0 18%,#123a78 18% 34%,#2f6bb8 34% 66%,#123a78 66% 82%,#06122e 82%)':'linear-gradient(90deg,#3a0e04 0 18%,#7a2008 18% 34%,#c2410c 34% 66%,#7a2008 66% 82%,#3a0e04 82%)';
- const hasCut=!!cd.img&&CUTS.has(cd.img),noArt=!cd.img,src=noArt?(ICON[cd.t]?ICON[cd.t](cd.t=='Creature'?cd.r:cd.c):'ox/ic_sword.png'):hasCut?'dbcut/'+cd.img+'.png':'img/'+cd.img+'.jpg';
+ const artOnly=!cd.img&&!!cd.art,hasCut=artOnly||(!!cd.img&&CUTS.has(cd.img)),noArt=!cd.img&&!cd.art,src=artOnly?'dbcut/'+cd.art+'.png':noArt?(ICON[cd.t]?ICON[cd.t](cd.t=='Creature'?cd.r:cd.c):'ox/ic_sword.png'):hasCut?'dbcut/'+cd.img+'.png':'img/'+cd.img+'.jpg';
  C.innerHTML=`<div class="dim"></div><div class="band" style="background:${bg}"><div class="lines"></div></div><img class="art ${noArt?'icon':hasCut?'':'card'}" src="${src}" alt=""><div class="nm">${esc(nm)}</div><div class="st">${`<img src="res/${kr?'water':'fire'}_l.png" alt="">`.repeat(cd.s||0)}</div><div class="dmg"></div><div class="bar t"></div><div class="bar b"></div><div class="fl"></div>`;
  const r=A.getBoundingClientRect();Object.assign(C.style,{display:'block',left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px'});C.style.setProperty('--hi',hi);
  const q=k=>C.querySelector(k),F={fill:'forwards'},L=q('.lines');

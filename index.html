@@ -441,9 +441,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261228m"></script>
-<script src="news.js?v=20261228m"></script>
-<script src="game.js?v=20261228m"></script>
+<script src="cards.js?v=20261228o"></script>
+<script src="news.js?v=20261228o"></script>
+<script src="game.js?v=20261228o"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -464,16 +464,16 @@ const P=[
 <p>Only one soul in all of Eternea is truly <b>pure of heart</b>. Only they can use the Stone of Souls without losing themselves.</p>
 <p>With it, they could end the war between the underworld, the spirit realm and the world of the living.</p>
 <p>No one knows who it is. They might not know it either.</p>`},
+{k:'world',t:'The world',ic:'wmap',w:'ig',tip:'Ignar hits hard. Kronesis slows you down with Frost and Freeze.',h:`<h2>${I('wmap')}The world</h2>
+<div class="wmap"><img class="px emap" src="map_px.png" alt="Map of Eternea. Click a land to read about it."></div><p style="font-size:15px;margin:2px 0 8px">Click any land on the map to read its story. Every deck comes from a continent of Eternea. Ignar and Kronesis have fought over land for centuries, and the <b>Night of Steam</b> turned it into hatred.</p>
+<button class="cont" data-w="ig"><div class="sp"><img class="px" src="spr/troxbaby.png" alt=""><img class="px" src="spr/rotan.png" alt=""><img class="px" src="spr/tunk.png" alt=""></div><b>Ignar</b> · fire.</button>
+<button class="cont" data-w="kr"><div class="sp"><img class="px" src="spr/icecrab.png" alt=""><img class="px" src="spr/kronch.png" alt=""><img class="px" src="spr/mimic.png" alt=""></div><b>Kronesis</b> · ice and sea.</button>`},
 {k:'goal',t:'The goal',ic:'heart',w:'ig',tip:'Creatures have Vigor. Only Guardians have Health.',h:`<h2>${I('heart')}The goal</h2>
 <div class="big"><img class="px" src="ic/heart.png" alt=""><div><b>18</b><span>Health for each Guardian</span></div></div>
 <p>Each player has a <b>Guardian</b> with <b>18 Health</b>. Your creatures fight in up to three lanes that you build. Bring the other Guardian down to <b>0</b> and you win.</p>
 <div class="note">Creatures don't have Health. They have <b>Vigor</b>, the damage they can take before they're destroyed.</div>
 <p class="sm">2 players · ages 14+ · about 30 to 90 minutes</p>
 <span class="margin hand" style="transform:rotate(-3deg)">Vigor is NOT Health. I mix them up too lol</span>`},
-{k:'world',t:'The world',ic:'wmap',w:'ig',tip:'Ignar hits hard. Kronesis slows you down with Frost and Freeze.',h:`<h2>${I('wmap')}The world</h2>
-<div class="wmap"><img class="px emap" src="map_px.png" alt="Map of Eternea. Click a land to read about it."></div><p style="font-size:15px;margin:2px 0 8px">Click any land on the map to read its story. Every deck comes from a continent of Eternea. Ignar and Kronesis have fought over land for centuries, and the <b>Night of Steam</b> turned it into hatred.</p>
-<button class="cont" data-w="ig"><div class="sp"><img class="px" src="spr/troxbaby.png" alt=""><img class="px" src="spr/rotan.png" alt=""><img class="px" src="spr/tunk.png" alt=""></div><b>Ignar</b> · fire.</button>
-<button class="cont" data-w="kr"><div class="sp"><img class="px" src="spr/icecrab.png" alt=""><img class="px" src="spr/kronch.png" alt=""><img class="px" src="spr/mimic.png" alt=""></div><b>Kronesis</b> · ice and sea.</button>`},
 {k:'reading',t:'Reading a card',ic:'card',w:'ig',tip:'Each cost icon on a card is 1 Resource.',h:`<h2>${I('card')}Reading a card</h2>
 <div class="anat"><div class="pin"><img src="img/rotan.jpg" alt="Rotan card">${[[103,5],[-3,11.5],[-3,40],[-3,76],[103,76],[103,85],[-3,94],[103,94]].map(([l,t],i)=>l<0?`<span class="arw r" style="top:${t}%"><b>${i+1}</b><img src="ic/arw_r.png" alt=""></span>`:l>100?`<span class="arw l" style="top:${t}%"><img src="ic/arw_l.png" alt=""><b>${i+1}</b></span>`:`<span class="arw dl" style="left:${l+3}%;top:${t+2}%"><img src="ic/arw_dl.png" alt=""><b>${i+1}</b></span>`).join('')}</div>
 <ol class="legend"><li><b>Name</b></li><li>Attacker or Defender</li><li>Art</li><li><b>Power</b>: damage it deals</li><li><b>Vigor</b>: damage it can take</li><li><b>Ability</b></li><li><b>Cost</b>: 1 icon = 1 Resource</li><li>Continent and number</li></ol></div>
@@ -554,8 +554,8 @@ lb.onclick=()=>lb.classList.remove('on');
 
 /* ---------- clickable world map ---------- */
 const LORE={
- 10:{n:'Ignar',img:'lore/ig6.jpg',w:'ig',t:['Land of fire, ash and lava. Home of the Trox, the Phoenixes, the Sparks and the Sentinels.','Its god is <b>Angnar</b>, a giant of cooling lava with fire in the cracks of his skin.','On the <b>Night of Steam</b>, an eruption hit the edge of the ice and a whole Snowfolk city fell into the sea. Kronesis has never forgiven it.']},
- 18:{n:'Kronesis',img:'lore/kr4.jpg',w:'kr',t:['A frozen continent split in two by a thick sheet of ice.','Above the ice are the snow cities of <b>Frosthold</b>, where the Snowfolk keep their lamps lit through an endless winter while the Sentinels guard the walls. Below is <b>the Deep</b>, a dark sea of glowing fish, giant crabs and hungry hunters, where Mermada rules the reef.','Its god is <b>Ondrith</b>, the Tide Mother. Her creatures began in the Deep, and some evolved onto the ice.']},
+ 10:{n:'Ignar',img:'lore/ig6.jpg',w:'ig',t:['Land of fire, ash and lava. Home of the Trox, the Phoenixes, the Sparks and the Sentinels.','Its god is <b>Angnar</b>, a giant of cooling lava with fire in the cracks of his skin.','On the <b>Night of Steam</b>, an eruption hit the edge of the ice and a whole Rimefolk city fell into the sea. Kronesis has never forgiven it.']},
+ 18:{n:'Kronesis',img:'lore/kr4.jpg',w:'kr',t:['A frozen continent split in two by a thick sheet of ice.','Above the ice are the snow cities of <b>Frosthold</b>, where the Rimefolk keep their lamps lit through an endless winter while the Sentinels guard the walls. Below is <b>the Deep</b>, a dark sea of glowing fish, giant crabs and hungry hunters, where Mermada rules the reef.','Its god is <b>Ondrith</b>, the Tide Mother. Her creatures began in the Deep, and some evolved onto the ice.']},
  38:{ref:18},
  1:{n:'Sylvara',img:'lore/r1.jpg',t:['Rolling forests and wide green grassland.','Uncharted. Its story has not been told yet.']},
  2:{n:'Uncharted isle',img:'lore/r2.jpg',t:['A small wooded island in the far north-west.']},
@@ -589,7 +589,7 @@ const db=$('db'),dbb=$('dbbody'),C=window.CARDS||[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const typeIcon=c=>c.t=='Creature'?(c.r=='Defender'?'shield':'sword'):c.t=='Ring'?'gem':c.t=='Action'?(c.c=='Kronesis'?'ice':'flame'):c.t=='Perma'?'chest':c.t=='Attachment'?'lock':'coins';
 let F={tab:'All',q:'',type:'',sort:'no'};
-const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Snowfolk Scout": "Uncommon", "Frocrabula": "Common", "Snowfolk Iceguard": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Queen of the Pale": "Common", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Peaks": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
+const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Rimefolk Scout": "Uncommon", "Frocrabula": "Common", "Rimefolk Protector": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Queen of the Pale": "Common", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Peaks": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
 const srch=c=>{const m=/GOE1-(\d{3})/.exec(c.no||'');const r=m&&RARN[m[1]];return (c.n+' '+(c.a||'')+' '+(c.d||'')+' '+(c.f||'')+' '+(c.no||'')+' '+(r?r+' '+(c.no||'')+'-'+r+' '+RARW[r]:'')+' '+(RARK[c.n]||'')).toLowerCase()};
 const order=C.map((c,i)=>i);
 const list=()=>{let r=C.map((c,i)=>({c,i})).filter(({c})=>(F.tab=='All'||c.c==F.tab)&&(!F.type||c.t==F.type)&&(!F.q||srch(c).includes(F.q)));
