@@ -678,7 +678,15 @@ function ask(msg,yes,cb){const w=document.querySelector('#gm .gwin');const old=$
  const d=document.createElement('div');d.id='gask';d.className='gask';
  d.innerHTML=`<div class="panel"><p>${esc(msg)}</p><div><button class="gbtn big" id="gaskn">Cancel</button><button class="gbtn big" id="gasky">${esc(yes)}</button></div></div>`;
  w.appendChild(d);sfx('open',.4);$('gaskn').onclick=()=>{d.remove();sfx('close',.4)};$('gasky').onclick=()=>{d.remove();cb()};$('gasky').focus()}
-function open(){build();$('gm').classList.add('on');$('gm').setAttribute('aria-hidden','false');if(!S)setupScreen();else render()}
+const WARN={
+ title:`Before you play WARNING`,
+ text:`This area was generated using AI as I told the guy I commissioned that I wanted NO AI and yet this dumbass used AI but instead of deleting this area I am slowly revamping it back to the organicness like the main area sigh....`
+};
+function open(){build();$('gm').classList.add('on');$('gm').setAttribute('aria-hidden','false');if(!S)setupScreen();else render();
+ let seen=false;try{seen=sessionStorage.getItem('goeWarn')=='1'}catch(e){}if(seen||$('gm').querySelector('.gwarn'))return;
+ const d=document.createElement('div');d.className='gwarn';d.style.cssText='position:absolute;inset:0;background:#000c;display:grid;place-items:center;z-index:9600';
+ d.innerHTML=`<div class="panel" style="padding:18px 24px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;max-width:min(520px,90%)"><h3 class="rs">${esc(WARN.title)}</h3><p style="margin:0;color:#e8d8b8;white-space:pre-line">${esc(WARN.text)}</p><div style="display:flex;gap:8px"><button class="gbtn big" data-ok>Continue</button><button class="gbtn big" data-back>Back</button></div></div>`;
+ $('gm').appendChild(d);d.querySelector('[data-ok]').onclick=()=>{try{sessionStorage.setItem('goeWarn','1')}catch(e){}d.remove();sfx('click')};d.querySelector('[data-back]').onclick=()=>{d.remove();close()}}
 function close(){if(S&&S.online){netClose();S=null}pigClear();rpStop();$('gm').classList.remove('on');$('gm').setAttribute('aria-hidden','true')}
 window.openMatch=open;
 // ---------------- setup screen ----------------
