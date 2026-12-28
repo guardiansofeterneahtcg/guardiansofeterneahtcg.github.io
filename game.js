@@ -375,6 +375,7 @@ const css=`
 .gopt.on{background:linear-gradient(#ffcf6a22,#00000040),url(wood3.png) 0 0/192px 96px #6a4a28!important;outline:2px solid var(--yel)}
 .gopt.gnewdk{background:linear-gradient(#00000060,#00000090),url(wood3.png) 0 0/192px 96px #3a2a1a!important}.gopt:disabled{opacity:.5;cursor:default}
 .gnewdk{border-style:dashed}
+.gorg{display:flex;align-items:center;gap:6px;margin:0 10px;font:700 13px 'RuneScape UF',Cinzel,serif;color:#ffd24a;text-shadow:1px 1px 0 #000;white-space:nowrap}.gorgb{width:300px;height:30px;image-rendering:pixelated;border:2px solid #000;box-shadow:0 0 0 1px #5a4a32;background:#1a120a}.gorgn{color:#9fe070}@media(max-width:640px){.gorgl{display:none}.gorgb{width:150px;height:15px}}
 .gask{position:absolute;inset:0;z-index:40;background:#000a;display:grid;place-items:center}.gask .panel{padding:16px 22px;max-width:360px;text-align:center;color:#f0e0c0;font:16px "Alegreya Sans",sans-serif}.gask p{margin:0 0 12px}.gask .panel>div{display:flex;gap:8px;justify-content:center}
 .gsel{background:#1c1610;border:2px solid var(--edge);color:#f0e0c0;font:14px "Alegreya Sans",sans-serif;padding:4px 6px}
 .gdb{flex:1;display:flex;min-height:0}
@@ -665,10 +666,21 @@ const css=`
 }
 .ghelms{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.ghelm{width:44px;height:44px;padding:2px;background:#2a2219;border:1px solid #000;cursor:pointer}.ghelm img{width:36px;height:36px;image-rendering:pixelated}.ghelm.on{outline:2px solid var(--yel)}
 `;
+const ORG=30;
+function orgDraw(){const cv=$('gorgc');if(!cv)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.imageSmoothingEnabled=false;
+ const D=G.defs(),src=[];for(const n in D){const d=D[n];if(d.type!='Creature')continue;const f=d.art?d.art:(d.img&&CUTS.has(d.img)?d.img:null);if(f&&!src.includes('dbcut/'+f+'.png'))src.push('dbcut/'+f+'.png')}
+ for(let k=src.length-1;k>0;k--){const j=(k*7919)%(k+1);[src[k],src[j]]=[src[j],src[k]]}
+ const ims=src.map(u=>{const im=new Image();im.src=u;return im});let left=ims.length;
+ const paint=()=>{x.clearRect(0,0,W,H);x.fillStyle='#1a120a';x.fillRect(0,0,W,H);const n=ims.length,step=W/Math.max(1,n-1);
+  ims.forEach((im,k)=>{if(!im.naturalWidth)return;const h=H*(k%2?1.15:1.35),w=h*im.naturalWidth/im.naturalHeight;x.drawImage(im,Math.round(k*step-w/2),Math.round(H-h+(k%3)),Math.round(w),Math.round(h))});
+  const fx=Math.round(W*ORG/100),dat=x.getImageData(0,0,W,H),a=dat.data;
+  for(let y=0;y<H;y++)for(let q=0;q<W;q++){const o=(y*W+q)*4;if(q>=fx){const g=(a[o]*.3+a[o+1]*.59+a[o+2]*.11)*.35+12;a[o]=g;a[o+1]=g*.95;a[o+2]=g*.85}else if(!a[o+3]){a[o]=26;a[o+1]=18;a[o+2]=10}a[o+3]=255}
+  x.putImageData(dat,0,0);x.fillStyle='#ffd24a';x.fillRect(fx,0,1,H);x.fillStyle='#0008';x.fillRect(fx+1,0,1,H)};
+ ims.forEach(im=>{im.onload=im.onerror=()=>{if(--left<=0)paint()}});paint()}
 function build(){if($('gm'))return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const d=document.createElement('div');d.id='gm';d.setAttribute('aria-hidden','true');
- d.innerHTML=`<div class="panel win gwin" role="dialog" aria-label="Play a Match"><div class="wtop"><img class="px" src="ox/ic_sword.png" alt="" style="width:40px;height:40px"><h2 class="rs" id="gtitle">Play a Match</h2><button class="gbtn" id="gnew" style="display:none">New match</button><button class="x" id="gx" aria-label="Close">✕</button></div><div class="gbody" id="gbody"></div></div>`;
- document.body.appendChild(d);
+ d.innerHTML=`<div class="panel win gwin" role="dialog" aria-label="Play a Match"><div class="wtop"><img class="px" src="ox/ic_sword.png" alt="" style="width:40px;height:40px"><h2 class="rs" id="gtitle">Play a Match</h2><div class="gorg" title="How much of this area has been reworked by hand"><span class="gorgl">Organic</span><canvas class="gorgb" id="gorgc" width="300" height="30"></canvas><span class="gorgn">${ORG}%</span></div><button class="gbtn" id="gnew" style="display:none">New match</button><button class="x" id="gx" aria-label="Close">✕</button></div><div class="gbody" id="gbody"></div></div>`;
+ document.body.appendChild(d);try{orgDraw()}catch(e){}
  const live=()=>S&&!rp&&S.phase!='over'&&S.phase!=null;const tryClose=()=>{if(live())ask('Leave this match? You will lose your progress.','Leave match',close);else close()};$('gx').onclick=tryClose;addEventListener('beforeunload',e=>{if(d.classList.contains('on')&&live()){e.preventDefault();e.returnValue=''}});$('gnew').onclick=()=>{if(!S||rp||S.phase=='over')setupScreen();else ask('Leave this match and start a new one?','Leave match',setupScreen)};
  
  addEventListener('keydown',e=>{if(e.key=='Escape'&&d.classList.contains('on')&&!$('gask'))tryClose();
