@@ -723,7 +723,7 @@ const render=()=>{const [l,r]=pagesOf(spreadOf(cur));place(sL,mob?null:l);place(
 const lastIdx=()=>mob?N-1:N-1;
 const visible=()=>{const [l,r]=pagesOf(spreadOf(cur));return mob?cur:(r??l)};
 const after=()=>{const i=mob?cur:pagesOf(spreadOf(cur))[1]??0;const p=P[mob?cur:Math.max(0,(pagesOf(spreadOf(cur))[0]??0))];
- const shown=mob?[cur]:pagesOf(spreadOf(cur)).filter(x=>x!=null);
+ const shown=mob?[cur]:pagesOf(spreadOf(cur)).filter(x=>x!=null&&x<N);
  const main=P[shown[shown.length>1?0:0]];
  $('prev').disabled=cur==0;$('next').disabled=mob?cur>=N-1:spreadOf(cur)>=spreadOf(N-1);
  $('pno').textContent=cur==0?'Cover':shown.map(x=>x).join(' - ');

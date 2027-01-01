@@ -28,9 +28,9 @@ function mkPlayer(S,deckName,name){const D=defs(),dk=DECKS[deckName],deck=[];if(
   plays:0,sold:false,moved:false,attacked:false,flare:false,ff:false,kindle:false,firstC:false,rotan:-1,shrimpT:-1}}
 G.newGame=function(o){const S={lc:!!o.lc,nocatch:!!o.nocatch,reshuf:!!o.reshuf,sd:o.sd||0,chartL:!!o.chartL,big:o.big,hits:!!o.hits,lk2:o.lk2||0,ovf:!!o.ovf,gl:!!o.gl,lk:o.lk||3,lhp:o.lhp||300,mode:o.mode||'',rg:o.rg||3,seed:(o.seed>>>0)||((Math.random()*4e9)>>>0),uid:0,p:[],log:[],ev:[],phase:'setup',diff:o.diff||'normal',turnNo:0,winner:null};
  const you=o.you||'Ignar',them=o.them||(you=='Ignar'?'Kronesis':'Ignar');
- S.p=[mkPlayer(S,you,'You'),mkPlayer(S,them,'Opponent')];if(o.diff=='expert'){S.boss=1;S.p[1].hp=S.p[1].mhp=23}
+ S.p=[mkPlayer(S,you,'You'),mkPlayer(S,them,'Opponent')];if(o.diff=='expert'||o.diff=='extreme'){S.boss=1;S.p[1].hp=S.p[1].mhp=o.diff=='extreme'?26:23}
  S.p.forEach(P=>P.lh=[S.lhp,S.lhp,S.lhp]);S.first=rnd(S)<.5?0:1;S.act=0;if(S.mode=='build'&&o.sv=='two'){const q=S.p[1-S.first];q.open=2;q.lo[0]=true}S.sv=o.sv||'none';
- S.p.forEach(pl=>draw(S,pl,7,true));
+ S.p.forEach(pl=>draw(S,pl,7,true));if(o.diff=='extreme')draw(S,S.p[1],1,true);
  // computer places its free 1-star creatures right away
  S.twoSetup=!!o.online;const ai=S.p[1];if(!o.online&&!o.nosetup)ai.hand.filter(c=>c.kind=='C'&&c.stars==1).sort((a,b)=>(b.pw+b.vg)-(a.pw+a.vg)).slice(0,3).forEach(c=>{const l=ai.lanes.findIndex((x,j)=>!x&&isOpen(S,1,j));if(l>=0){ai.hand.splice(ai.hand.indexOf(c),1);place(S,1,c,l)}});
  log(S,(S.first==0?'You go first':'Your opponent goes first')+'. The first player can\x27t attack on their first turn.','g');
@@ -329,7 +329,7 @@ function evalS(S,me,hard){const o=opp(me),P=S.p[me],O=S.p[o];
  return v}
 
 function rollTurn(s,who,lim,pol){let n=0;while(s.winner==null&&s.phase!='over'&&s.act==who&&n++<lim){const d=s.diff;s.diff=pol||'hard';const a=G.aiNext(s);s.diff=d;G.apply(s,a)}}
-G.aiNext=function(S){const i=S.act,A=G.legal(S).filter(a=>a.t!='mull'),hard=S.diff=='hard'||S.diff=='expert'||S.diff=='expert1',expert=S.diff=='expert'||S.diff=='expert1',x2=0;
+G.aiNext=function(S){const i=S.act,A=G.legal(S).filter(a=>a.t!='mull'),hard=S.diff=='hard'||S.diff=='expert'||S.diff=='expert1'||S.diff=='extreme',expert=S.diff=='expert'||S.diff=='expert1'||S.diff=='extreme',XT=S.diff=='extreme',x2=0;
  if(S.mode=='build'){const rz=A.filter(a=>a.raze);if(rz.length){const pl=S.p[i],o=S.p[opp(i)];if((S.razeMode!='rare'&&o.open>=pl.open)||rnd(S)<(S.razeP||.4))return rz[0]}}
  if(S.mode=='build'&&A.some(a=>a.t=='build')){const pl=S.p[i],o=S.p[opp(i)],full=[0,1,2].every(l=>!isOpen(S,i,l)||pl.lanes[l]),hasC=pl.hand.some(c=>c.kind=='C'&&cost(S,i,c)<=pl.res-laneCost(S,i));if(o.open>pl.open||(full&&(hasC||pl.res>=5))||(pl.T>=3&&rnd(S)<.35))return{t:'build'}}
  if(S.phase!='main')return{t:'end'};
@@ -347,8 +347,8 @@ G.aiNext=function(S){const i=S.act,A=G.legal(S).filter(a=>a.t!='mull'),hard=S.di
   if(a.t=='move')v-=.5;
   if(S.diff=='normal')v+=(rnd(S)-.5)*6;
   sc.push([v,a]);if(v>bv){bv=v;best=a}});
- if(expert&&sc.length){sc.sort((x,y)=>y[0]-x[0]);const C=sc.slice(0,5).map(x=>x[1]).concat([{t:'end'}]);let eb=null,ev2=-1e9;
-  C.forEach(a=>{let tot=0;for(let r=0;r<2;r++){const s=clone(S);s.seed=(s.seed+r*104729+7)>>>0;G.apply(s,a);if(a.t!='end')rollTurn(s,i,14);if(S.xo)rollTurn(s,opp(i),14);tot+=evalS(s,i,true)}const v=tot/2;if(v>ev2){ev2=v;eb=a}});
+ if(expert&&sc.length){sc.sort((x,y)=>y[0]-x[0]);const C=sc.slice(0,XT?7:5).map(x=>x[1]).concat([{t:'end'}]);let eb=null,ev2=-1e9;
+  C.forEach(a=>{let tot=0;const RN=XT?3:2;for(let r=0;r<RN;r++){const s=clone(S);s.seed=(s.seed+r*104729+7)>>>0;G.apply(s,a);if(a.t!='end')rollTurn(s,i,14);if(S.xo)rollTurn(s,opp(i),14);tot+=evalS(s,i,true)}const v=tot/RN;if(v>ev2){ev2=v;eb=a}});
   return eb||{t:'end'}}
  return(best&&bv>(hard?.4:1.2))?best:{t:'end'}};
 // hint for the player whose turn it is: what a Hard opponent would do in their shoes (never changes S)
@@ -809,7 +809,7 @@ function setupScreen(){pigClear();rpStop();rp=null;S=null;sel=null;mode=null;$('
  <button class="gopt gnewdk" id="gbuild"><img src="ox/ic_chest.png" alt="">Build a deck<small>Make your own from any cards.</small></button></div>
  ${cur?`<div class="gtog"><button class="gbtn" id="gedit">Edit ${esc(cur.name)}</button><button class="gbtn" id="gdelc">Delete ${esc(cur.name)}</button></div>`:''}
  <h3 class="rs">Choose your opponent</h3>
- <div class="gpick">${dif('easy','Easy','Plays almost at random. Uses a starter deck.')}${dif('normal','Normal','Makes solid plays. Builds its own deck.')}${dif('hard','Hard','Thinks ahead. Uses a meta deck.')}${dif('expert','Expert','Plans its whole turn with a meta deck. Starts with 23 Health and gets +1 Resource a turn.')}</div>
+ <div class="gpick">${dif('easy','Easy','Plays almost at random. Uses a starter deck.')}${dif('normal','Normal','Makes solid plays. Builds its own deck.')}${dif('hard','Hard','Thinks ahead. Uses a meta deck.')}${dif('expert','Expert','Plans its whole turn with a meta deck. Starts with 23 Health and gets +1 Resource a turn.')}${dif('extreme','Extreme','Checks more plays than Expert. Meta deck, 26 Health, an extra card and +1 Resource a turn.')}</div>
  <div class="gtog">Their deck:<select id="gthem" class="gsel">${them.map(([k,t])=>`<option value="${esc(k)}" ${(opts.them||'')==k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  <div class="gtog"><img src="ox/pigeon1.png" alt="" style="width:48px;height:48px;image-rendering:pixelated" title="Mermus">Hints from Mermus the pigeon:<button class="gbtn ${hintsOn?'on':''}" data-hint="1">On</button><button class="gbtn ${hintsOn?'':'on'}" data-hint="0">Off</button></div>
  <div class="gtog">Big card cut-ins:${[['all','Always'],['first','First time only'],['off','Off']].map(([k,t])=>`<button class="gbtn ${cutMode()==k?'on':''}" data-cutm="${k}">${t}</button>`).join('')}</div>
