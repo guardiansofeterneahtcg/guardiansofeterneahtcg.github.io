@@ -1,0 +1,8 @@
+Game sounds: cut and layered from real recordings, all CC0 (public domain).
+Kenney (kenney.nl): bookFlip2, bookFlip3, bookOpen, bookPlace2, card-place-1, card-place-2, card-place-3, card-shuffle, card-slide-1, card-slide-2, card-slide-3, cloth1, cloth2, cloth4, handleSmallLeather, handleSmallLeather2, impactGlass_light_001, impactGlass_light_002, impactGlass_light_004, impactPlank_medium_000, impactPlank_medium_001, impactPlank_medium_002, impactPunch_heavy_000, impactPunch_heavy_001, impactPunch_heavy_002, impactPunch_medium_002, impactPunch_medium_003, impactPunch_medium_004, impactWood_medium_000, impactWood_medium_001, impactWood_medium_002, metalLatch
+OpenGameArt.org contributors: campfire-2, campfire-3, dishes-2, dishes-3, dishes-4, ground_slam-1, ground_slam-3, ground_slam-4, ground_slam-5, hiss-1, hiss-2, ice-1, ice-3, ice-4, page_turn-1, page_turn-2, page_turn-3, page_turn-4, twig_snap-1, twig_snap-2, whoosh-2, whoosh-4, wood_chop-2, wood_chop-4, wood_chop-5
+Versilian Community Sample Library: harp, psaltery, hand chimes, bell tree, wind chimes, anvil, frame drum, timpani, bass drum, gong, tubular bells, woodblock
+
+Music
+Instruments: Versilian Community Sample Library and VSCO 2 Community Edition (CC0), recordings of real instruments.
+Melodies: old public domain tunes from Aird's Airs (1780s to 1801) and O'Neill's Music of Ireland (1903). Gymnopedie No. 1 by Erik Satie (1888), score from Mutopia (CC0).
