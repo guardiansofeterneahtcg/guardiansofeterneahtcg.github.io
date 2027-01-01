@@ -448,7 +448,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <script>
 {
 const $=id=>document.getElementById(id);
-const LOREPG=['cover','contents','legend','hollowed','pure','world'];const I=n=>`<img class="px" src="ic/${n}.png" alt="">`;
+const LOREPG=['cover','contents','legend','betrayal','gunmar','hollowed','pure','guardians','world'];const I=n=>`<img class="px" src="ic/${n}.png" alt="">`;
 const P=[
 {k:'cover',t:'Cover',ic:'book',w:'ig',tip:'Click Next or press the right arrow key to open the book.',cls:'cover',h:`<div class="bt"><small>the</small>Book of Eternea</div><img class="lg" src="logo.png" alt="Guardians of Eternea" style="width:258px"><div class="ht" style="font-size:20px">Lore &amp; How to Play</div><div class="go">▶ Turn the page</div>`},
 {k:'contents',t:'Contents',ic:'scroll',w:'ig',tip:'Click a chapter here or in the Chapters panel to jump to it.',h:`<h2>${I('scroll')}Contents</h2><ul class="toc" id="toc"></ul>`},
@@ -457,11 +457,11 @@ const P=[
 <p style="margin-top:12px">When good people died, their souls needed a place to rest. So all the gods made the <b>Stone of Souls</b> together. The strength of every soul inside it gathers in the Stone, so whoever uses it holds the power of all of them.</p>
 <p>That power is why the gods hid the Stone, and why they guarded the way to it with the <b>Book of Eternea</b>.</p>
 <div class="note" style="text-align:center;font-style:italic">You are holding the Book of Eternea.</div><i class="stain" style="right:26px;bottom:46px"></i>`},
-{k:'betrayal',t:'The betrayal',ic:'skull',w:'ig',tip:'Gunmar turned on the gods because of what they did to his brother.',h:`<h2>${I('skull')}The betrayal</h2>
+{k:'betrayal',t:'The betrayal',ic:'betrayal',w:'ig',tip:'Gunmar turned on the gods because of what they did to his brother.',h:`<h2>${I('betrayal')}The betrayal</h2>
 <p><b>Cerberus</b> was once the gatekeeper between the living and the dead. He began keeping souls that should have passed on, to build an army of the dead. So the other gods cast him down into the underworld and sealed the gate.</p>
 <p>His brother <b>Gunmar</b>, god of death, never forgave them. With Cerberus sealed away, he can never see his brother again. Out of anger, he turned on the gods and joined Cerberus, and the demon <b>Ruinox</b> led their army to war.</p>
 <p>Cerberus is still sealed in the underworld, but he holds the Stone, and he knows how to use it far better than Gunmar ever could. He wants every soul of the dead under his rule, and the gate open for good. Each soul inside the Stone makes his army stronger.</p>`},
-{k:'gunmar',t:'Who is Gunmar?',ic:'skull',w:'ig',tip:'Every land wants Gunmar dead.',h:`<h2>${I('skull')}Who is Gunmar?</h2>
+{k:'gunmar',t:'Who is Gunmar?',ic:'gunmar',w:'ig',tip:'Every land wants Gunmar dead.',h:`<h2>${I('gunmar')}Who is Gunmar?</h2>
 <p>Gunmar is the god of death. He used to lead the souls of the dead to their rest, and the good ones to the Stone of Souls. Since he betrayed the gods, he sends them to Cerberus instead.</p>
 <p>The two brothers are not in the same place. Cerberus is sealed away in the underworld. Gunmar is not. He lives here in the living realm, hidden deep underground.</p>
 <p>That makes him the one enemy every land shares. Every continent wants Gunmar dead, but none of them can reach him. He keeps a huge army of slaves around him, more than any one land could fight through alone.</p>
@@ -475,7 +475,7 @@ const P=[
 <p>Since Gunmar turned, he sends the souls of the dead to Cerberus instead of to their rest, so fewer souls ever find peace. The underworld, the spirit realm and the world of the living have been at war ever since.</p>
 <p>Only one soul in all of Eternea is truly <b>pure of heart</b>, and only they can use the Stone of Souls without losing themselves. With it, they could end the war between the three realms.</p>
 <p>No one knows who it is. They might not know it either.</p>`},
-{k:'guardians',t:'The Guardians',ic:'helm',w:'ig',tip:'You are a Guardian, chosen to defend your land.',h:`<h2>${I('helm')}Why there are Guardians</h2>
+{k:'guardians',t:'The Guardians',ic:'guardians',w:'ig',tip:'You are a Guardian, chosen to defend your land.',h:`<h2>${I('guardians')}Why there are Guardians</h2>
 <p>With the Hollowed gone, no one was left to keep the peace between the lands. Ignar and Kronesis fought over land for centuries. The ice of Kronesis creeps toward Ignar's coast and cools its lava, and Ignar's eruptions melt the homes of Kronesis and boil its reef.</p>
 <p>Then came the <b>Night of Steam</b>. An eruption hit the edge of the ice, and a whole Rimefolk city fell into the sea. Neither side has forgiven the other since.</p>
 <p>After that night, each land began choosing <b>Guardians</b> to defend its people. You are one of them, and your creatures fight for your land.</p>`},
