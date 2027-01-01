@@ -5,8 +5,9 @@ function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return
 const PALS={
  fire:[[70,18,6],[200,52,14],[255,128,26],[255,200,70],[255,240,170],[255,255,255]],
  water:[[8,26,74],[30,90,190],[74,160,232],[150,215,255],[220,246,255],[255,255,255]],
+ gold:[[84,40,6],[190,110,16],[240,176,40],[255,214,90],[255,242,176],[255,255,255]],
  blood:[[60,4,6],[160,14,12],[232,40,30],[255,110,90],[255,200,190],[255,255,255]]};
-const DARK={fire:[34,8,4],water:[4,14,40],blood:[30,2,6]};
+const DARK={gold:[40,20,4],fire:[34,8,4],water:[4,14,40],blood:[30,2,6]};
 const B8=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
 function glow(c,x,y,r,a,stops){const g=c.createRadialGradient(x,y,0,x,y,r);stops.forEach(([o,k])=>g.addColorStop(o,`rgba(255,255,255,${k*a})`));c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
 function streak(c,x,y,a,r0,L,w,alpha){const ax=Math.cos(a),ay=Math.sin(a),nx=-ay,ny=ax,bx=x+ax*r0,by=y+ay*r0,ex=x+ax*(r0+L),ey=y+ay*(r0+L);const g=c.createLinearGradient(bx,by,ex,ey);g.addColorStop(0,`rgba(255,255,255,${alpha})`);g.addColorStop(.3,`rgba(255,255,255,${alpha*.6})`);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(bx+nx*w,by+ny*w);c.lineTo(ex,ey);c.lineTo(bx-nx*w,by-ny*w);c.closePath();c.fill()}
@@ -38,17 +39,20 @@ function pixelize(L,D,out,pal,dk,w,h){const l=L.getImageData(0,0,w,h).data,d=D.g
   else if(k>th){o[i]=dk[0];o[i+1]=dk[1];o[i+2]=dk[2];o[i+3]=255}}
  out.putImageData(img,0,0)}
 function make(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function play(host,x,y,kind,opts){opts=opts||{};const W=host.clientWidth,H=host.clientHeight;if(!W||!H)return null;const P=Math.max(opts.px||3,Math.ceil(Math.sqrt(W*H/260000))),w=Math.ceil(W/P),h=Math.ceil(H/P);
+function play(host,x,y,kind,opts){opts=opts||{};const W=host.clientWidth,H=host.clientHeight;if(!W||!H)return null;const P=4,w=Math.ceil(W/P),h=Math.ceil(H/P);
  const cv=make(w,h);cv.style.cssText=`position:absolute;left:0;top:0;width:${w*P}px;height:${h*P}px;image-rendering:pixelated;pointer-events:none;z-index:${opts.z||9060}`;host.appendChild(cv);
  const Lc=make(w,h),Dc=make(w,h),L=Lc.getContext('2d',{willReadFrequently:true}),D=Dc.getContext('2d',{willReadFrequently:true}),O=cv.getContext('2d');L.globalCompositeOperation='lighter';
- const Pw=opts.power==null?1:opts.power,pal=PALS[kind]||PALS.fire,dk=DARK[kind]||DARK.fire,t0=performance.now(),Dur=opts.final?4:(1.25+1.05*Pw),seed=(Math.random()*1e9)|0,S=(opts.scale||1)/P;
+ const Pw=opts.power==null?1:opts.power,pal=PALS[kind]||PALS.fire,dk=DARK[kind]||DARK.fire,t0=performance.now(),Dur=opts.dur||(opts.final?4:(1.25+1.05*Pw)),seed=(Math.random()*1e9)|0,S=(opts.scale||1)/P;
  const end=t0+Dur*1000;ends.push(end);let done=false,last=0,tm=0;
  const stop=()=>{if(done)return;done=true;clearTimeout(tm);clearTimeout(kill);cv.remove();const k=ends.indexOf(end);if(k>=0)ends.splice(k,1)};
  const kill=setTimeout(stop,Dur*1000+1500);
- const step=()=>{if(done)return;const now=performance.now();if(now-last<12)return;last=now;const t=(now-t0)/1000;if(t>Dur||!cv.isConnected){stop();return}
-  try{L.clearRect(0,0,w,h);D.clearRect(0,0,w,h);(opts.final?fin:hit)(L,D,x/P,y/P,t,seed,S,w,h,Pw);pixelize(L,D,O,pal,dk,w,h)}catch(e){stop();return}
-  requestAnimationFrame(step);clearTimeout(tm);tm=setTimeout(step,80)};
- requestAnimationFrame(step);tm=setTimeout(step,80);return cv}
+ let rq=0;const next=()=>{cancelAnimationFrame(rq);clearTimeout(tm);rq=requestAnimationFrame(step);tm=setTimeout(step,80)};
+ const step=()=>{if(done)return;const now=performance.now();if(now-last<15){next();return}last=now;const t=(now-t0)/1000;if(t>Dur||!cv.isConnected){stop();return}
+  try{L.clearRect(0,0,w,h);D.clearRect(0,0,w,h);(opts.draw||(opts.final?fin:hit))(L,D,x/P,y/P,t,seed,S,w,h,Pw);pixelize(L,D,O,pal,dk,w,h)}catch(e){stop();return}
+  next()};
+ next();return cv}
+function shockwave(L,D,x,y,t,seed,S,W,H){const u=Math.min(1,t/1.1),e=1-Math.pow(1-u,2.4),a=Math.max(0,1-Math.pow(u,2.2)),r=e*S;ring(L,x,y,r,Math.max(2,9*(1-u)),a);if(u>.12)ring(L,x,y,r*.72,Math.max(1.5,5*(1-u)),a*.7);const R=rnd(seed);for(let i=0;i<22;i++){const an=i/22*TAU+R()*.15,l=(.12+R()*.2)*S;streak(L,x,y,an,r*1.02,l*(1-u),1.6,a*.8)}}
+function shock(host,x,y,col,R){return play(host,x,y,{gold:'gold',red:'blood',blue:'water'}[col]||'gold',{draw:shockwave,dur:1.1,scale:R,z:9160})}
 // draw a single frame, for previews
-function frame(out,W,H,x,y,kind,t,opts){opts=opts||{};const P=opts.px||3,w=Math.ceil(W/P),h=Math.ceil(H/P);out.width=w;out.height=h;const Lc=make(w,h),Dc=make(w,h),L=Lc.getContext('2d',{willReadFrequently:true}),D=Dc.getContext('2d',{willReadFrequently:true});L.globalCompositeOperation='lighter';(opts.final?fin:hit)(L,D,x/P,y/P,t,opts.seed||7,(opts.scale||1)/P,w,h,opts.power==null?1:opts.power);pixelize(L,D,out.getContext('2d'),PALS[kind],DARK[kind],w,h)}
-return{play,frame,busy:()=>{const n=performance.now();for(let k=ends.length-1;k>=0;k--)if(ends[k]+400<n)ends.splice(k,1);return ends.length>0}}})();
+function frame(out,W,H,x,y,kind,t,opts){opts=opts||{};const P=opts.px||4,w=Math.ceil(W/P),h=Math.ceil(H/P);out.width=w;out.height=h;const Lc=make(w,h),Dc=make(w,h),L=Lc.getContext('2d',{willReadFrequently:true}),D=Dc.getContext('2d',{willReadFrequently:true});L.globalCompositeOperation='lighter';(opts.final?fin:hit)(L,D,x/P,y/P,t,opts.seed||7,(opts.scale||1)/P,w,h,opts.power==null?1:opts.power);pixelize(L,D,out.getContext('2d'),PALS[kind],DARK[kind],w,h)}
+return{play,shock,frame,busy:()=>{const n=performance.now();for(let k=ends.length-1;k>=0;k--)if(ends[k]+400<n)ends.splice(k,1);return ends.length>0}}})();

@@ -56,7 +56,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .top img{height:58px;width:auto;filter:drop-shadow(1px 2px 0 #000)}
 .top .sub{font:800 21px Cinzel,Georgia,serif;letter-spacing:.03em}
 .top .cust{margin-left:14px;position:relative;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;background:#2f281f;border:2px solid var(--edge);box-shadow:inset 1px 1px 0 var(--hi);color:#ffb000;font:inherit;cursor:pointer;text-shadow:1px 1px 0 #000}
-.top .cust:hover{background:#3d3428}.top .cust img{height:40px!important;width:40px!important;image-rendering:pixelated;filter:drop-shadow(1px 2px 0 #000)}
+.top .cust:hover{background:#3d3428}.top .cust img{height:40px!important;width:40px!important;image-rendering:pixelated;filter:none}
 .top .cust .rdot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e0201a;border:2px solid #000;display:none}.top .cust .rdot.on{display:block}
 .top .meta{margin-left:auto;font-size:14px;color:#d9c9a8;text-shadow:1px 1px 0 #000;text-align:right}
 @media(max-width:560px){.top img{height:40px}.top .meta{display:none}.top .cust span{display:none}}
@@ -245,7 +245,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .reskey{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;padding:7px 10px;border:1px dashed #8a6a3c;background:#fff3;font-size:14px}.reskey img.orb{width:40px!important;height:40px!important;vertical-align:-14px}
 /* page content */
 .pg h2{font:700 23px/1.1 Cinzel,Georgia,serif;letter-spacing:.01em;margin:0 0 12px;color:#5a1d0c;display:flex;align-items:center;gap:8px}
-.pg h2 img{width:40px;height:40px;image-rendering:auto}
+.pg h2 img{width:40px;height:40px;image-rendering:pixelated}
 .pg p{margin:0 0 10px}
 .pg b{color:#5a1d0c}
 .pg ul,.pg ol{margin:0 0 10px;padding-left:20px}.pg li{margin:3px 0}
@@ -284,7 +284,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .pin{position:relative;margin:0 16px}
 /* 3D arrows pointing at each part of the card, with the number on the tail */
 .arw{position:absolute;display:flex;align-items:center;pointer-events:none;z-index:2}
-.arw img{height:18px!important;width:auto!important;max-width:none!important;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #0006)}
+.arw img{height:18px!important;width:auto!important;max-width:none!important;image-rendering:pixelated}
 .arw b{min-width:17px;height:17px;background:#ff981f;color:#000;border:2px solid #000;font:700 11px/13px Cinzel,Georgia,serif;text-align:center;box-sizing:border-box;position:relative;z-index:1}
 .arw.r{right:96%;transform:translateY(-50%)}.arw.r b{margin-right:-3px}
 .arw.l{left:96%;transform:translateY(-50%)}.arw.l b{margin-left:-3px}
@@ -304,7 +304,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .kinds div:hover img{transform:translateY(-4px) rotate(-2deg)}
 .kinds b{display:block;margin-top:5px;font-size:15px}
 .kinds span{display:block;font-size:12.5px;line-height:1.25;color:var(--soft)}
-.bd{display:grid;grid-template-columns:48px repeat(3,44px);gap:5px;justify-content:center;align-items:center;margin:2px 0 10px}
+@media(max-width:760px){.margin.hand.side{position:static;width:auto;text-align:left}}.bd{display:grid;grid-template-columns:48px repeat(3,44px);gap:5px;justify-content:center;align-items:center;margin:2px 0 10px}
 .sl{aspect-ratio:685/989;border:2px solid #6b4a2c;border-radius:3px;display:grid;place-items:center;font-size:11px;text-align:center;color:var(--soft);background:#ffffff40}
 .sl.b{border-style:dashed}
 .gu{aspect-ratio:685/989;background:#2a1a0e;border-radius:3px;display:grid;place-items:center;font-size:10.5px;color:#f3dfb0;text-align:center}
@@ -419,7 +419,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .stagebox{background:radial-gradient(ellipse at 50% 60%,#5a4632,#1a140e 75%);border:2px solid var(--edge);min-height:340px;display:grid;place-items:center;position:relative;overflow:hidden}
 .stagebox .shadow{position:absolute;bottom:34px;width:55%;height:22px;border-radius:50%;background:#0008;filter:blur(4px)}
 .stagebox img.art{image-rendering:pixelated;max-width:86%;max-height:280px;position:relative;filter:drop-shadow(0 10px 8px #000a);animation:idle 3s steps(36) infinite}
-@keyframes idle{50%{transform:translateY(-8px)}}
+.stagebox img.art.flat{filter:none}@keyframes idle{50%{transform:translateY(-8px)}}
 .stagebox img.cardimg{image-rendering:pixelated;max-height:320px;width:auto;box-shadow:0 8px 20px #000}
 .ph{font:700 26px/1.1 Cinzel,serif;color:var(--or);text-shadow:2px 2px 0 #000;margin:0}
 .sub2{color:#cdb79a;margin:4px 0 12px;font-size:15px}
@@ -441,97 +441,127 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261231q"></script>
+<script src="cards.js?v=20261245e"></script>
 <script src="news.js?v=20261231q"></script>
-<script src="mdfx.js?v=3"></script>
-<script src="game.js?v=20261231s"></script>
+<script src="mdfx.js?v=4"></script><script src="pxfx.js?v=1"></script>
+<script src="game.js?v=20261245e"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const LOREPG=['cover','contents','legend','hollowed','pure','world'];const I=n=>`<img class="px" src="ic/${n}.png" alt="">`;
 const P=[
-{k:'cover',t:'Cover',ic:'book',w:'ig',tip:'Click Next or press the right arrow key to open the book.',cls:'cover',h:`<div class="bt"><small>the</small>Book of Eternea</div><img class="lg" src="logo.png" alt="Guardians of Eternea" style="width:258px"><div class="ht" style="font-size:20px">Lore &amp; How to Play</div><div class="row">${['soul','helm','heart','sword','gem','ice'].map(I).join('')}</div><div class="go">▶ Turn the page</div>`},
+{k:'cover',t:'Cover',ic:'book',w:'ig',tip:'Click Next or press the right arrow key to open the book.',cls:'cover',h:`<div class="bt"><small>the</small>Book of Eternea</div><img class="lg" src="logo.png" alt="Guardians of Eternea" style="width:258px"><div class="ht" style="font-size:20px">Lore &amp; How to Play</div><div class="go">▶ Turn the page</div>`},
 {k:'contents',t:'Contents',ic:'scroll',w:'ig',tip:'Click a chapter here or in the Chapters panel to jump to it.',h:`<h2>${I('scroll')}Contents</h2><ul class="toc" id="toc"></ul>`},
 {k:'legend',t:'The legend',ic:'tome',w:'ig',tip:'This book guards the way to the Stone of Souls.',h:`<h2>${I('tome')}The legend</h2>
-<div style="display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:start"><p style="margin:0">The gods gave the world free will and emotions. Together they made the <b>Stone of Souls</b>, a resting place for the souls of the good, hid it, and guarded the way to it with the <b>Book of Eternea</b>.</p><img class="px" src="ic/soul.png" alt="" style="width:92px;height:92px"></div>
-<p style="margin-top:12px">Then <b>Gunmar</b>, god of death, betrayed the others. He joined his brother <b>Cerberus</b>, the cast-out god of the underworld, and the demon <b>Ruinox</b> led their army to war. Nine elemental <b>Hollowed</b> warriors protected the stone until all of them fell, and Cerberus took the stone and its power over death.</p>
+<div style="display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:start"><p style="margin:0">Long ago, the gods gave the world free will and emotions. Every creature grew from the god of its land.</p><img class="px" src="ic/soul.png?v=2" alt="" style="width:92px;height:92px"></div>
+<p style="margin-top:12px">When good people died, their souls needed a place to rest. So all the gods made the <b>Stone of Souls</b> together. The strength of every soul inside it gathers in the Stone, so whoever uses it holds the power of all of them.</p>
+<p>That power is why the gods hid the Stone, and why they guarded the way to it with the <b>Book of Eternea</b>.</p>
 <div class="note" style="text-align:center;font-style:italic">You are holding the Book of Eternea.</div><i class="stain" style="right:26px;bottom:46px"></i>`},
+{k:'betrayal',t:'The betrayal',ic:'skull',w:'ig',tip:'Gunmar turned on the gods because of what they did to his brother.',h:`<h2>${I('skull')}The betrayal</h2>
+<p><b>Cerberus</b> was once the gatekeeper between the living and the dead. He began keeping souls that should have passed on, to build an army of the dead. So the other gods cast him down into the underworld and sealed the gate.</p>
+<p>His brother <b>Gunmar</b>, god of death, never forgave them. With Cerberus sealed away, he can never see his brother again. Out of anger, he turned on the gods and joined Cerberus, and the demon <b>Ruinox</b> led their army to war.</p>
+<p>Cerberus is still sealed in the underworld, but he holds the Stone, and he knows how to use it far better than Gunmar ever could. He wants every soul of the dead under his rule, and the gate open for good. Each soul inside the Stone makes his army stronger.</p>`},
+{k:'gunmar',t:'Who is Gunmar?',ic:'skull',w:'ig',tip:'Every land wants Gunmar dead.',h:`<h2>${I('skull')}Who is Gunmar?</h2>
+<p>Gunmar is the god of death. He used to lead the souls of the dead to their rest, and the good ones to the Stone of Souls. Since he betrayed the gods, he sends them to Cerberus instead.</p>
+<p>The two brothers are not in the same place. Cerberus is sealed away in the underworld. Gunmar is not. He lives here in the living realm, hidden deep underground.</p>
+<p>That makes him the one enemy every land shares. Every continent wants Gunmar dead, but none of them can reach him. He keeps a huge army of slaves around him, more than any one land could fight through alone.</p>
+<p>The lands could beat him together, but they will not work together. Ignar and Kronesis have hated each other since the Night of Steam, and each would rather watch the other fall first.</p>`},
 {k:'hollowed',t:'The Hollowed',ic:'helm',w:'ig',tip:'There were nine Hollowed, one for each element.',h:`<h2>${I('helm')}The Hollowed</h2>
-<div style="display:flex;justify-content:center;gap:6px;margin:4px 0 14px">${['yin','yang','fire','earth','nature','metal','lightning','organism','water'].map(e=>`<img class="px" src="ic/helm_${e}.png" alt="${e} Hollowed" title="${e[0].toUpperCase()+e.slice(1)}">`).join('')}</div>
-<p>The Hollowed are warriors who choose to be stripped of all emotion to better the world.</p>
-<p>Using the <b>Stone of Souls</b> grants them the power of the gods, but at the risk of losing their own soul.</p>
-<p>When the nine fell, their souls were pulled into the stone. Cerberus holds them still.</p>`},
+<div style="display:flex;justify-content:center;gap:6px;margin:4px 0 14px">${['yin','yang','fire','earth','nature','metal','lightning','organism','water'].map(e=>`<img class="px" src="ic/helm_${e}.png?v=2" alt="${e} Hollowed" title="${e[0].toUpperCase()+e.slice(1)}">`).join('')}</div>
+<p>The Hollowed were nine warriors, one for each element. Each chose to be stripped of all emotion to better the world, and together they guarded the Stone of Souls.</p>
+<p>The Stone gave them the power of the gods. But anyone who uses it and is not pure of heart risks losing their own soul.</p>
+<p>When Cerberus's army came, all nine fell. Their souls were pulled into the Stone, and Cerberus holds them still.</p>`},
 {k:'pure',t:'The pure of heart',ic:'spirit',w:'ig',tip:'Only one soul can use the Stone of Souls safely.',h:`<h2>${I('spirit')}The pure of heart</h2>
-<p>Only one soul in all of Eternea is truly <b>pure of heart</b>. Only they can use the Stone of Souls without losing themselves.</p>
-<p>With it, they could end the war between the underworld, the spirit realm and the world of the living.</p>
+<p>Since Gunmar turned, he sends the souls of the dead to Cerberus instead of to their rest, so fewer souls ever find peace. The underworld, the spirit realm and the world of the living have been at war ever since.</p>
+<p>Only one soul in all of Eternea is truly <b>pure of heart</b>, and only they can use the Stone of Souls without losing themselves. With it, they could end the war between the three realms.</p>
 <p>No one knows who it is. They might not know it either.</p>`},
+{k:'guardians',t:'The Guardians',ic:'helm',w:'ig',tip:'You are a Guardian, chosen to defend your land.',h:`<h2>${I('helm')}Why there are Guardians</h2>
+<p>With the Hollowed gone, no one was left to keep the peace between the lands. Ignar and Kronesis fought over land for centuries. The ice of Kronesis creeps toward Ignar's coast and cools its lava, and Ignar's eruptions melt the homes of Kronesis and boil its reef.</p>
+<p>Then came the <b>Night of Steam</b>. An eruption hit the edge of the ice, and a whole Rimefolk city fell into the sea. Neither side has forgiven the other since.</p>
+<p>After that night, each land began choosing <b>Guardians</b> to defend its people. You are one of them, and your creatures fight for your land.</p>`},
 {k:'world',t:'The world',ic:'wmap',w:'ig',tip:'Ignar hits hard. Kronesis slows you down with Frost and Freeze.',h:`<h2>${I('wmap')}The world</h2>
-<div class="wmap"><img class="px emap" src="map_px.png" alt="Map of Eternea. Click a land to read about it."></div><p style="font-size:15px;margin:2px 0 8px">Click any land on the map to read its story. Every deck comes from a continent of Eternea. Ignar and Kronesis have fought over land for centuries, and the <b>Night of Steam</b> turned it into hatred.</p>
+<div class="wmap"><img class="px emap" src="map_px.png" alt="Map of Eternea. Click a land to read about it."></div><p style="font-size:15px;margin:2px 0 8px">Click any land on the map to read its story. Every deck comes from a continent of Eternea, and its creatures grew from that land's god.</p>
 <button class="cont" data-w="ig"><div class="sp"><img class="px" src="spr/troxbaby.png" alt=""><img class="px" src="spr/rotan.png" alt=""><img class="px" src="spr/tunk.png" alt=""></div><b>Ignar</b> · fire.</button>
 <button class="cont" data-w="kr"><div class="sp"><img class="px" src="spr/icecrab.png" alt=""><img class="px" src="spr/kronch.png" alt=""><img class="px" src="spr/mimic.png" alt=""></div><b>Kronesis</b> · ice and sea.</button>`},
 {k:'goal',t:'The goal',ic:'heart',w:'ig',tip:'Creatures have Vigor. Only Guardians have Health.',h:`<h2>${I('heart')}The goal</h2>
 <div class="big"><img class="px" src="ic/heart.png" alt=""><div><b>18</b><span>Health for each Guardian</span></div></div>
-<p>Each player has a <b>Guardian</b> with <b>18 Health</b>. Your creatures fight in up to three lanes that you build. Bring the other Guardian down to <b>0</b> and you win.</p>
-<div class="note">Creatures don't have Health. They have <b>Vigor</b>, the damage they can take before they're destroyed.</div>
+<p>You and your opponent each have a <b>Guardian</b>. Get their Guardian from 18 Health down to <b>0</b> and you win.</p>
+<p>You do that by playing creatures and attacking with them.</p>
+<div class="note"><b>Health</b> is only for Guardians. Creatures have <b>Vigor</b>, which is how much damage they can take.</div>
 <p class="sm">2 players · ages 14+ · about 30 to 90 minutes</p>
 <span class="margin hand" style="transform:rotate(-3deg)">Vigor is NOT Health. I mix them up too lol</span>`},
+{k:'quick',t:'The quick version',ic:'can',w:'ig',tip:'Read this page and you can already play.',h:`<h2>${I('can')}The quick version</h2>
+<ul class="steps" style="font-size:15px">${[['card','Every turn you <b>draw 1 card</b> and <b>get 3 Resources</b>.'],['gem','Resources pay for cards. You can play <b>2 cards</b> a turn.'],['tower','Creatures stand in <b>lanes</b>. You start with 1 lane and can build 2 more.'],['sword','<b>1 creature</b> can attack each turn. It hits whatever is <b>straight across</b> from it.'],['skull','Nothing across from it? It hits their <b>Guardian</b>.'],['heart','First Guardian to reach <b>0 Health</b> loses.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
+<div class="note">That's enough to start playing. The next pages explain each part.</div>`},
 {k:'reading',t:'Reading a card',ic:'card',w:'ig',tip:'Each cost icon on a card is 1 Resource.',h:`<h2>${I('card')}Reading a card</h2>
 <div class="anat"><div class="pin"><img src="img/rotan.jpg" alt="Rotan card">${[[103,5],[-3,11.5],[-3,40],[-3,76],[103,76],[103,85],[-3,94],[103,94]].map(([l,t],i)=>l<0?`<span class="arw r" style="top:${t}%"><b>${i+1}</b><img src="ic/arw_r.png" alt=""></span>`:l>100?`<span class="arw l" style="top:${t}%"><img src="ic/arw_l.png" alt=""><b>${i+1}</b></span>`:`<span class="arw dl" style="left:${l+3}%;top:${t+2}%"><img src="ic/arw_dl.png" alt=""><b>${i+1}</b></span>`).join('')}</div>
 <ol class="legend"><li><b>Name</b></li><li>Attacker or Defender</li><li>Art</li><li><b>Power</b>: damage it deals</li><li><b>Vigor</b>: damage it can take</li><li><b>Ability</b></li><li><b>Cost</b>: 1 icon = 1 Resource</li><li>Continent and number</li></ol></div>
 <p style="margin-top:12px">Rotan hits for <b>350</b>, can take <b>200</b>, and costs <b>5</b> Resources.</p>
 <div class="reskey"><b>Resource icons:</b><span><img class="orb" src="res/fire_l.png" alt=""> Ignar</span><span><img class="orb" src="res/water_l.png" alt=""> Kronesis</span><span><img class="orb" src="res/share_l.png" alt=""> Universal (any deck)</span></div>
 <span class="margin hand" style="transform:rotate(2deg)">the number at the bottom helps you find a card in the database :)</span>`},
-{k:'kinds',t:'Kinds of cards',ic:'chest',w:'ig',tip:'SHARE cards can go in any deck.',h:`<h2>${I('chest')}Kinds of cards</h2><div class="kinds">${[['troxteen','Creature','Goes in a lane. Attackers attack, Defenders guard.'],['bullet','Action','Use it once, then discard it.'],['sunring','Ring','Back row, left side.'],['talisman','Attachment','Goes on your creature, leaves when it does.'],['village','Perma','Back row, right side.'],['flare','Landscape','Back row, middle.']].map(([f,n,d])=>`<div><img src="img/${f}.jpg" alt="${n}"><b>${n}</b><span>${d}</span></div>`).join('')}</div>
+{k:'kinds',t:'Kinds of cards',ic:'chest',w:'ig',tip:'SHARE cards can go in any deck.',h:`<h2>${I('chest')}Kinds of cards</h2><div class="kinds">${[['troxteen','Creature','Stands in a lane and fights for you.'],['bullet','Action','Happens once, then you discard it.'],['sunring','Ring','Stays out and helps you. 1 at a time.'],['talisman','Attachment','Goes on one of your creatures.'],['village','Perma Action','Stays out all game. 1 at a time.'],['flare','Landscape','Your home. Starts on the board.']].map(([f,n,d])=>`<div><img src="img/${f}.jpg?v=4" alt="${n}"><b>${n}</b><span>${d}</span></div>`).join('')}</div>
 <p class="sm" style="margin-top:10px"><b>SHARE</b> cards have silver icons and can go in any deck.</p>`},
-{k:'board',t:'The board',ic:'tower',w:'ig',tip:'Permas can\x27t be destroyed. Only you can swap yours out.',h:`<h2>${I('tower')}The board</h2>
-<div class="bd"><div class="who">THEM</div><span></span><div class="sl b">Ring</div><div class="sl b">Land-<br>scape</div><div class="sl b">Perma</div>
-<div class="gu">Guardian<br>18</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
+{k:'board',t:'The board',ic:'tower',w:'ig',tip:'Perma Actions can\x27t be destroyed. Only you can swap yours out.',h:`<h2>${I('tower')}The board</h2>
+<div class="bd"><div class="gu">Guardian<br>18</div><div class="sl b">Ring</div><div class="sl b">Perma</div><div class="who" style="grid-column:auto">THEM</div>
+<div class="sl b">Land-<br>scape</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
 <span></span><div class="mid">↕ attacks go straight across ↕</div>
-<div class="gu">Guardian<br>18</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
-<span></span><div class="sl b">Ring</div><div class="sl b">Land-<br>scape</div><div class="sl b">Perma</div><div class="who">YOU</div></div>
-<ul style="font-size:15px"><li><b>Up to 3 lanes</b>, one creature in each. You start with only the <b>middle lane</b>.</li><li>Only <b>1 Ring</b> and <b>1 Perma</b> out at once. A new one replaces the old.</li><li>Permas <b>can't be destroyed</b>.</li></ul>
+<div class="sl b">Land-<br>scape</div><div class="sl">Lane</div><div class="sl">Lane</div><div class="sl">Lane</div>
+<div class="gu">Guardian<br>18</div><div class="sl b">Ring</div><div class="sl b">Perma</div><div class="who" style="grid-column:auto">YOU</div></div>
+<ul style="font-size:15px"><li><b>Front row:</b> up to 3 lanes, 1 creature in each. You start with only the <b>middle</b> one.</li><li><b>Left side:</b> your Landscape. It stays there all game.</li><li><b>Back row:</b> 1 Ring and 1 Perma Action.</li><li>A new Ring or Perma Action replaces your old one.</li></ul>
 <span class="margin hand side" style="transform:rotate(4deg)">the middle lane matters most, trust me</span>`},
-{k:'lanes',t:'Building lanes',ic:'build',w:'ig',tip:'A 300+ Power hit breaks an empty lane in one go.',h:`<h2>${I('build')}Building lanes</h2>
-<p style="font-size:15px">You start with only your <b>middle lane</b>. Once a turn you can build another one, on whichever side you want.</p>
-<ul style="font-size:15px"><li>2nd lane: <b>2 Resources</b>. 3rd lane: <b>3 Resources</b>.</li><li>Creatures can only go in lanes you've built. If you face a lane they haven't built, you hit their Guardian.</li></ul>
-<p style="font-size:15px;margin-bottom:4px">If their lane is <b>built but empty</b>, you can attack the lane instead of their Guardian. Lanes take damage by the Guardian chart:</p>
+{k:'setup',t:'Setting up',ic:'dice',w:'ig',tip:'If you go first, you can\x27t attack on your first turn.',h:`<h2>${I('dice')}Setting up</h2><ul class="steps" style="font-size:15px">${[['map','Put your <b>Landscape</b> on the left side of your board.'],['card','Shuffle your deck and draw <b>7 cards</b>.'],['tower','You both start with <b>18 Health</b>, <b>0 Resources</b> and an empty <b>middle lane</b>.'],['dice','Roll dice. Highest goes first, but <b>can\x27t attack</b> on their first turn.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
+<div class="note"><b>Bad hand? Mulligan.</b> Shuffle your whole hand into your deck and draw the same number of cards. You get <b>1 per match</b>, on any of your turns.</div>
+<p style="font-size:15px">Your Landscape has a <b>START</b> effect that happens once at the beginning, and a <b>PASSIVE</b> you can use all game. When your Landscape glows, <b>click it</b> to use it.</p>`},
+{k:'turn',t:'Your turn',ic:'hourglass',w:'ig',tip:'Selling doesn\x27t count as one of your 2 cards.',h:`<h2>${I('hourglass')}Your turn</h2>
+<p style="font-size:15px;margin-bottom:4px"><b>First, always:</b> draw 1 card and get 3 Resources. Leftover Resources stay with you, up to 9.</p>
+<p style="font-size:15px;margin-bottom:2px"><b>Then do any of these, in any order:</b></p>
+<ul class="steps" style="font-size:15px">${[['card','<b>Play</b> up to 2 cards.'],['build','<b>Build</b> 1 lane.'],['lane','<b>Move</b> 1 creature to an empty lane you\x27ve built.'],['sword','<b>Attack</b> with 1 creature. It can attack the same turn you play it.'],['coin','<b>Sell</b> 1 card from your hand or lanes for 1 Resource.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
+<p style="font-size:15px;margin-bottom:6px"><b>Then end your turn.</b> "End of turn" cards happen now.</p>
+<div class="note">Careful: selling a 3★ or bigger <b>Attacker</b> from a lane costs your Guardian 1 Health.</div>`},
+{k:'lanes',t:'Building lanes',ic:'build',w:'ig',tip:'You can build on the left or the right, whichever you want.',h:`<h2>${I('build')}Building lanes</h2>
+<p style="font-size:15px">More lanes means more creatures. You can build <b>1 lane a turn</b>, on the left or the right.</p>
+<div class="ldc" style="grid-template-columns:1fr 1fr"><div>Your 2nd lane<b>2</b>Resources</div><div>Your 3rd lane<b>3</b>Resources</div></div>
+<p style="font-size:15px"><b>Lanes can break.</b> If your lane is built but has no creature in it, the enemy can attack the lane.</p>
 <div class="ldc"><div>Under 150 Power<b>1</b></div><div>150+ Power<b>2</b></div><div>300+ Power<b>3</b></div></div>
-<p style="font-size:15px;margin-top:8px">Put a token on the lane for each point. At <b>3</b> the lane breaks, goes back to not built, and that Guardian loses <b>3 Health</b>. You always keep at least 1 lane.</p>
+<p style="font-size:15px">Those hits add up. At <b>3</b> the lane breaks, you have to build it again, and your Guardian loses <b>3 Health</b>.</p>
+<p style="font-size:15px">Your last lane can't be broken.</p>
 <span class="margin hand" style="transform:rotate(-3deg)">build your 2nd lane early!!</span>`},
-{k:'setup',t:'Setting up',ic:'dice',w:'ig',tip:'If you go first, you can\x27t attack on turn 1.',h:`<h2>${I('dice')}Setting up</h2><ul class="steps">${[['map','Put your <b>Landscape</b> in the middle of your back row.'],['card','Shuffle. Both players draw <b>7</b>.'],['dice','Roll dice. Highest goes first, but <b>can\x27t attack</b> on their first turn.'],['sword','You start with only your <b>middle lane</b>. Put a <b>1★ creature</b> from your hand into it for free.'],['map','Use your Landscape\x27s <b>Start</b> ability.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>`},
-{k:'turn',t:'Your turn',ic:'hourglass',w:'ig',tip:'Selling doesn\x27t count as one of your 2 cards.',h:`<h2>${I('hourglass')}Your turn</h2><ul class="steps" style="font-size:15px">${[['card','<b>Draw</b> 1.'],['gem','<b>Gain 3 Resources.</b> They carry over, up to 9.'],['chest','<b>Play</b> up to 2 cards of any type.'],['tower','<b>Build</b> 1 lane. The 2nd lane costs 2 Resources, the 3rd costs 3.'],['map','<b>Move</b> 1 creature to an empty lane.'],['sword','<b>Attack</b> with 1 creature. Actions don\x27t use it up.'],['hourglass','<b>End</b>: end-of-turn effects happen.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
-<div class="note" style="display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center">${I('coin')}<span><b>Selling:</b> once a turn, discard a card from your hand or board for 1 Resource. Selling a 3★+ Attacker from the board costs 1 Health.</span></div>`},
-{k:'attacking',t:'Attacking',ic:'sword',w:'ig',tip:'Damage stays on a creature until it\x27s healed.',h:`<h2>${I('sword')}Attacking</h2>
-<p style="font-size:15px">Hit the creature <b>straight across</b> for its <b>Power</b>. Damage stays until healed. At <b>0 Vigor</b> it's destroyed. It doesn't hit back, and extra damage is wasted.</p>
+{k:'attacking',t:'Attacking',ic:'sword',w:'ig',tip:'Damage stays on a creature from turn to turn.',h:`<h2>${I('sword')}Attacking</h2>
+<p style="font-size:15px">Your creature hits the creature <b>straight across</b> from it. The damage is its <b>Power</b>.</p>
+<ul style="font-size:15px"><li>When damage reaches its <b>Vigor</b>, it's destroyed.</li><li>If it survives, the damage <b>stays on it</b>.</li><li>It <b>doesn't hit back</b>.</li></ul>
 <div class="fight"><div class="c" id="a1"><img src="img/troxteen.jpg" alt="Trox-Teen"></div><span class="ar">→</span><div class="c" id="d1"><img src="img/fruladin.jpg" alt="Fruladin"><span class="dmg" id="n1">−300</span></div></div>
 <p class="cap" id="c1">Trox-Teen (300 Power) attacks Fruladin (220 Vigor).</p><button class="btn" id="b1">Attack!</button>
 <span class="margin hand" style="transform:rotate(-3deg)">damage sticks, so chip away at the big guys</span>`},
-{k:'empty-lane',t:'Empty lanes',ic:'lane',w:'ig',tip:'Defenders can hit the Guardian too if nothing is across.',h:`<h2>${I('lane')}Empty lanes</h2>
-<p style="font-size:15px">If <b>nothing is across</b>, your creature hits the enemy <b>Guardian</b> instead. Attackers and Defenders both can. If they built that lane, you can hit the <b>lane</b> instead.</p>
+{k:'empty-lane',t:'Nothing across?',ic:'lane',w:'ig',tip:'Defenders can hit the Guardian too if nothing is across.',h:`<h2>${I('lane')}Nothing across?</h2>
+<p style="font-size:15px">If no creature is across from yours, it can hit their <b>Guardian</b>. Attackers and Defenders can both do this.</p>
 <div class="fight"><div class="c" id="a2" style="width:100px"><img src="img/forcy.jpg" alt="Forcy"></div><span class="ar">→</span><div class="empty" style="width:90px">Empty<br>lane</div><div class="gh"><div class="gu" id="g2">Guardian<br><b id="h2" style="color:#ffd27a;font-size:18px">18</b></div><span class="dmg" id="n2" style="top:10%">−3</span></div></div>
 <p class="cap" id="c2">Forcy gets +150 when its lane across is empty, so it hits for 300.</p><button class="btn" id="b2">Attack!</button>
-<p class="sm" style="margin-top:10px;text-align:center">A creature can attack at most twice a turn, and only if a card lets it.</p>`},
+<div class="note" style="margin-top:10px"><b>Or hit the lane.</b> If they built that lane, you can pick the lane instead of the Guardian and try to break it. You can't do that to their last lane.</div>`},
 {k:'guardian',t:'Hurting the Guardian',ic:'skull',w:'ig',tip:'300 Power on the Guardian is 3 Health.',h:`<h2>${I('skull')}Hurting the Guardian</h2>
+<p style="font-size:15px;margin-bottom:6px">Guardians don't lose Health equal to the Power. Use this chart:</p>
 <div class="chart" id="chart"></div>
 <div class="calc"><label for="pw">A creature hits the Guardian for <output id="pwv">300</output> Power</label><input type="range" id="pw" min="10" max="700" step="10" value="300"><div>The Guardian loses <output id="hl">3</output> Health.</div></div>
-<ul style="font-size:14.5px;margin:0"><li>Lose <b>1 Health</b> when your 3★+ Attacker is destroyed. Sacrifices don't count.</li><li>Lose <b>3 Health</b> when one of your lanes breaks.</li><li>Empty deck? Lose <b>2 Health</b> instead of drawing.</li></ul>`},
-{k:'big',t:'Big creatures',ic:'orb',w:'ig',tip:'Sacrificing never costs you Health.',h:`<h2>${I('orb')}Big creatures</h2>
-<div class="tiers"><div class="tier"><i>5-6★</i><span>Just pay the Resources.</span></div><div class="tier"><i>7★</i><span>Also sacrifice a <b>4★ or bigger</b> creature.</span></div><div class="tier"><i>8★</i><span>Also sacrifice a <b>5★ or bigger</b> creature.</span></div><div class="tier"><i>9★</i><span>A action card plus creatures adding up to 9★.</span></div></div>
-<div class="note">Sacrificing never costs Health, but "when destroyed" abilities still go off.</div>
-<p style="font-size:15px"><b>Example:</b> to play a 7★, sacrifice Rotan (5★). Your Guardian loses nothing.</p><span class="margin">remember: sacrificing never costs Health!</span>`},
-{k:'can',t:'You can',ic:'can',w:'ig',tip:'Resources carry over from turn to turn, up to 9.',h:`<h2>${I('can')}You can</h2><ul class="cc y">${['Play any 2 cards a turn, like 2 creatures, 2 Actions, or 1 of each.','Save Resources for later turns, up to 9.','Sell 1 card a turn on top of your 2 cards.','Play Actions and still attack with a creature.','Hit the Guardian with a Defender if nothing is across from it.','Play a new Ring or Perma to swap out your old one.','Attack twice with one creature if a card lets it.'].map(x=>`<li>${x}</li>`).join('')}</ul>`},
-{k:'cant',t:"You can\x27t",ic:'cant',w:'ig',tip:'Frost doesn\x27t stack.',h:`<h2>${I('cant')}You can't</h2><ul class="cc n">${['Attack on your first turn if you went first.','Attack with more than 1 creature a turn, unless a card says so.','Attack more than twice with one creature in a turn.','Hit a creature that isn\x27t straight across.','Move into a lane with your own creature, unless a card says so.','Have more than 1 Ring or 1 Perma out.','Destroy a Perma.','Go over 9 Resources.','Sell more than once a turn.','Freeze a creature two turns in a row, or stack Frost.','Carry extra damage over. Hit a 100 Vigor creature for 300 and 200 is wasted.','Put more than 2 copies of a card in your deck.'].map(x=>`<li>${x}</li>`).join('')}</ul>`},
+<p style="font-size:14.5px;margin:0"><b>Your Guardian also loses:</b></p>
+<ul style="font-size:14.5px;margin:0"><li><b>1 Health</b> when your 3★ or bigger Attacker is destroyed.</li><li><b>3 Health</b> when one of your lanes breaks.</li><li><b>2 Health</b> when you have to draw but your deck is empty.</li></ul>`},
 {k:'example',t:'An example turn',ic:'scroll',w:'ig',tip:'Selling for 1 Resource can be what pays for your second card.',h:`<h2>${I('scroll')}An example turn</h2>
-<p class="sm" style="margin:-4px 0 8px">Ignar. You have 9 Health, they have 12. You saved 2 Resources. Trox-Teen is in your middle lane.</p>
+<p class="sm" style="margin:-4px 0 8px">You're Ignar and they have 12 Health. You saved 2 Resources. You built 2 lanes: Trox-Teen is in the middle one and the left one is empty.</p>
 <div class="hud"><div><b id="eR">2</b><span>Resources</span></div><div><b id="eC">0/2</b><span>Cards played</span></div><div><b id="eH">12</b><span>Their Health</span></div></div>
 <div class="ex"><img id="eI" src="img/back.jpg" alt=""><div class="txt" id="eT"></div></div>
 <div class="exn"><button class="btn" id="eP">◀</button><button class="btn" id="eN">Next step</button></div>`},
-{k:'keywords',t:'Keywords',ic:'ice',w:'kr',tip:'A creature can\x27t be Frozen two turns in a row.',h:`<h2>${I('ice')}Keywords</h2><div class="kw">${[['ice','<b>Frost:</b> 50 less Power until the end of its next turn. Doesn\x27t stack.'],['icecube','<b>Freeze:</b> can\x27t attack on its next turn. Can\x27t be Frozen two turns in a row.'],['shield','<b>Shield:</b> blocks the next hit completely, then breaks. Only one at a time.'],['skull','<b>Poison:</b> loses 50 Vigor at the start of its owner\x27s turn.'],['flame','<b>Sacrifice:</b> destroy one of your own creatures to pay for something.']].map(([i,t])=>`<div>${I(i)}<span>${t}</span></div>`).join('')}</div>
+{k:'cant',t:'Easy to forget',ic:'cant',w:'ig',tip:'Resources carry over from turn to turn, up to 9.',h:`<h2>${I('cant')}Easy to forget</h2>
+<p style="font-size:15px;margin-bottom:2px"><b>You can:</b></p><ul class="cc y">${['Play 2 creatures, 2 Actions, or 1 of each.','Play Actions and still attack.','Attack with a creature the turn you play it.','Hit the Guardian with a Defender.'].map(x=>`<li>${x}</li>`).join('')}</ul>
+<p style="font-size:15px;margin-bottom:2px"><b>You can't:</b></p><ul class="cc n">${['Put a creature in a lane you haven\x27t built.','Hit a creature that isn\x27t straight across, unless a card says so.','Attack more than once a turn, unless a card says so. Even then, 2 is the most.','Carry extra damage over. Hit a 100 Vigor creature for 300 and 200 is wasted.','Destroy a Perma Action.','Go over 9 Resources.'].map(x=>`<li>${x}</li>`).join('')}</ul>`},
+{k:'keywords',t:'Keywords',ic:'ice',w:'kr',tip:'A creature can\x27t be Frozen two turns in a row.',h:`<h2>${I('ice')}Keywords</h2><p style="font-size:15px;margin-bottom:4px">Words you'll see on cards, and what they mean.</p><div class="kw">${[['ice','<b>Frost:</b> 50 less Power until the end of its next turn. A creature can only have 1 Frost at a time.'],['icecube','<b>Freeze:</b> it can\x27t attack on its next turn. It can\x27t be Frozen 2 turns in a row.'],['flame','<b>Sacrifice:</b> destroy your own creature to pay for something. Your Guardian doesn\x27t lose Health for it.'],['sword','<b>Evolve:</b> play Trox-Teen on top of your Trox-Baby. It gets +50 Vigor.'],['map','<b>START and PASSIVE:</b> on Landscapes. START happens once, PASSIVE works all game.']].map(([i,t])=>`<div>${I(i)}<span>${t}</span></div>`).join('')}</div>
 <span class="margin hand" style="transform:rotate(-3deg)">if one of these confuses you, ask me on discord!</span>`},
-{k:'deck',t:'Making a deck',ic:'book',w:'ig',tip:'Max 2 copies of a card, or 1 if it\x27s half-banned.',h:`<h2>${I('book')}Making a deck</h2><ul class="steps">${[['card','<b>40 to 54</b> cards plus <b>1 Landscape</b>.'],['map','Cards come from your Landscape\x27s continent. SHARE cards go in anything, and some Rings let you use 2 continents.'],['chest','Up to <b>2 copies</b> of a card, or 1 if it\x27s half-banned.'],['dice','Use dice or counters for Health, Resources and damage.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
-<div class="note">Starter decks: <b style="color:#b3261e">Ignar</b> (fire, Flare Peaks) and <b style="color:#2a6fa8">Kronesis</b> (ice and sea, Frostfang Peaks).</div><i class="stain" style="left:30px;top:120px;transform:scale(.8)"></i>
+{k:'big',t:'Big creatures',ic:'orb',w:'ig',tip:'Sacrificing never costs you Health.',h:`<h2>${I('orb')}Big creatures</h2>
+<p style="font-size:15px">Creatures up to <b>6★</b> just cost Resources. That's every creature in the game right now, so you can skip this page for your first match.</p>
+<p style="font-size:15px;margin-bottom:6px">Bigger ones are for later sets. You pay their cost <b>and</b> sacrifice:</p>
+<div class="tiers"><div class="tier"><i>7★</i><span>A <b>4★ or bigger</b> creature.</span></div><div class="tier"><i>8★</i><span>A <b>5★ or bigger</b> creature.</span></div><div class="tier"><i>9★</i><span>A action card plus creatures adding up to 9★.</span></div></div>
+<div class="note">Sacrificed creatures still use their "when destroyed" abilities.</div><span class="margin">remember: sacrificing never costs Health!</span>`},
+{k:'deck',t:'Making a deck',ic:'book',w:'ig',tip:'Max 2 copies of a card, or 1 if the card says so.',h:`<h2>${I('book')}Making a deck</h2><ul class="steps">${[['card','Exactly <b>40 cards</b>, plus <b>1 Landscape</b>.'],['map','Pick a continent. Use its cards and any <b>SHARE</b> cards.'],['chest','Up to <b>2 copies</b> of each card. If a card says "Max 1 per deck", only 1.'],['dice','Playing in person? Use dice or counters for Health, Resources and damage.']].map(([i,t])=>`<li>${I(i)}<span>${t}</span></li>`).join('')}</ul>
+<div class="note">Starter decks: <b style="color:#b3261e">Ignar</b> (fire, Flare Peaks) and <b style="color:#2a6fa8">Kronesis</b> (ice and sea, Frostfang Spire). Try both free with <b>Play a Match</b>.</div><i class="stain" style="left:30px;top:120px;transform:scale(.8)"></i>
 <span class="margin hand" style="transform:rotate(2deg)">start with a starter deck, then swap cards in one at a time</span>`},
-{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:20px"><small>here ends</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div class="row">${['coin','heart','coin'].map(I).join('')}</div><div style="font-size:14px">made by Katie Gator</div><span class="margin hand" style="transform:rotate(-2deg);color:#ffd27a;text-align:center">thank you for playing my game :)</span>`}
+{k:'end',t:'The end',ic:'heart',w:'ig',tip:'Thanks for reading!',cls:'cover',h:`<div class="bt" style="font-size:20px"><small>here ends</small>the Book of Eternea</div><img class="lg" src="logo.png" alt="" style="width:220px"><div class="ht">Thank you for playing.<br>Have fun!</div><div style="font-size:14px">made by Katie Gator</div><span class="margin hand" style="transform:rotate(-2deg);color:#ffd27a;text-align:center">thank you for playing my game :)</span>`}
 ];
 const N=P.length;
 const ORB={Ignar:'fire',Kronesis:'water',Share:'share'};
@@ -545,10 +575,10 @@ const chapters=P.map((p,i)=>[p,i]).filter(([p,i])=>i>0&&i<N-1);
 $('toc').innerHTML=chapters.filter(([p])=>p.k!='contents').map(([p,i])=>`<li><button data-go="${i}">${I(p.ic)}${p.t}<i>${i}</i></button></li>`).join('');
 $('tabs').innerHTML=chapters.map(([p,i])=>`<button class="tab" data-go="${i}" data-t="${p.t}" data-sec="${LOREPG.includes(p.k)?'lore':'play'}" aria-label="${p.t}">${I(p.ic)}</button>`).join('');
 
-const gal=[["troxbaby","Trox-Baby"],["phoenixbaby","Phoenix-Baby"],["cinder","Cinder"],["traptrap","Trap-Trap"],["frusk","Frusk-Spirit"],["sparky","Sparky"],["fruladin","Fruladin"],["rhoneus","Rhoneus"],["forcy","Forcy"],["troxteen","Trox-Teen"],["tunk","Tunk-Sentinel"],["rotan","Rotan"],["katunk","Katunk-Sentinel"],["phoenix","Phoenix-Teen"],["sunring","Sun Ring"],["fury","Ring Of Fury"],["bullet","Flaming Bullet"],["flare","Flare Peaks"],["boiling","Boiling Blood"],["talisman","Inferni Talisman"],["village","Village"],["sss","Sparky Spark Spark"],["sleeping","Sleeping Spark"],["babydrake","Baby Drake"],["meteor","Meteor"],["sky","The Sky Is Falling"],["beetle","Trox Beetle"],["evolved","Evolved Spark"],["sparkified","Sparkified"]];
-document.querySelectorAll('.gal').forEach(g=>{const o=+g.dataset.g*12;g.innerHTML=gal.slice(o,o+12).map(([f,n])=>`<button data-f="${f}" aria-label="${n}"><img src="img/${f}.jpg" alt="${n}" loading="lazy"></button>`).join('')});
+const gal=[["troxbaby","Trox-Baby"],["phoenixbaby","Phoenix-Baby"],["cinder","Cinder"],["traptrap","Trap-Trap"],["frusk","Frusk-Spirit"],["sparky","Sparky"],["fruladin","Fruladin"],["rhoneus","Rhoneus"],["forcy","Forcy"],["troxteen","Trox-Teen"],["tunk","Tunk-Sentinel"],["rotan","Rotan"],["katunk","Katunk-Sentinel"],["phoenix","Phoenix-Teen"],["sunring","Sun Ring"],["fury","Ring Of Fury"],["bullet","Flaming Bullet"],["flare","Flare Peaks"],["caldera","Ashen Caldera"],["spire","Frostfang Spire"],["valley","Rimehorn Valley"],["boiling","Boiling Blood"],["talisman","Inferni Talisman"],["village","Village"],["sss","Sparky Spark Spark"],["sleeping","Sleeping Spark"],["babydrake","Baby Drake"],["meteor","Meteor"],["sky","The Sky Is Falling"],["beetle","Trox Beetle"],["evolved","Evolved Spark"],["sparkified","Sparkified"]];
+document.querySelectorAll('.gal').forEach(g=>{const o=+g.dataset.g*12;g.innerHTML=gal.slice(o,o+12).map(([f,n])=>`<button data-f="${f}" aria-label="${n}"><img src="img/${f}.jpg?v=4" alt="${n}" loading="lazy"></button>`).join('')});
 const lb=$('lb');
-document.addEventListener('click',e=>{const b=e.target.closest('.gal button');if(b){const i=(window.CARDS||[]).findIndex(c=>c.img==b.dataset.f);if(i>=0&&window.__openProfileByImg)window.__openProfileByImg(b.dataset.f);else{lb.querySelector('img').src=`img/${b.dataset.f}.jpg`;lb.classList.add('on')}}});
+document.addEventListener('click',e=>{const b=e.target.closest('.gal button');if(b){const i=(window.CARDS||[]).findIndex(c=>c.img==b.dataset.f);if(i>=0&&window.__openProfileByImg)window.__openProfileByImg(b.dataset.f);else{lb.querySelector('img').src=`img/${b.dataset.f}.jpg?v=4`;lb.classList.add('on')}}});
 lb.onclick=()=>lb.classList.remove('on');
 
 
@@ -590,7 +620,7 @@ const db=$('db'),dbb=$('dbbody'),C=window.CARDS||[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const typeIcon=c=>c.t=='Creature'?(c.r=='Defender'?'shield':'sword'):c.t=='Ring'?'gem':c.t=='Action'?(c.c=='Kronesis'?'ice':'flame'):c.t=='Perma'?'chest':c.t=='Attachment'?'lock':'coins';
 let F={tab:'All',q:'',type:'',sort:'no'};
-const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Rimefolk Scout": "Uncommon", "Frocrabula": "Common", "Rimefolk Protector": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Queen of the Pale": "Common", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Peaks": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
+const RARN={"001": "CR", "002": "CR", "003": "CR", "004": "CR", "005": "CR", "006": "CR", "007": "CR", "008": "RR", "009": "RR", "010": "RR", "011": "CR", "012": "RR", "013": "SR", "014": "SR", "015": "RR", "016": "CR", "017": "CR", "018": "CR", "019": "SR", "020": "CR", "021": "CR", "022": "CR", "023": "CR", "024": "RR", "025": "CR", "026": "RR", "027": "SR", "028": "CR", "029": "CR", "030": "RR"},RARK={"Icyscrub": "Common", "Pale Shrimp": "Common", "Pale Jellyfish": "Common", "Pale Unicuda": "Common", "Pale Mimic": "Common", "Rimefolk Scout": "Uncommon", "Frocrabula": "Common", "Rimefolk Protector": "Common", "Rimewall - Sentinel": "Uncommon", "Unicuda": "Common", "Abyssal Angler": "Common", "Frost Narwhal": "Common", "Kronch Chomp": "Common", "Pale Kraken": "Uncommon", "Queen of the Pale": "Common", "Mermada": "Uncommon", "Frosthold Warden": "Rare", "Permafrost - Sentinel": "Rare", "Megathero - Teen": "Rare", "Ice Shard": "Common", "Thaw": "Common", "Shatter": "Common", "Riptide": "Uncommon", "Cold Snap": "Uncommon", "Blizzard": "Rare", "Ring of Rime": "Common", "Pearl Bracelet": "Uncommon", "Frostfang Spire": "Common"},RARW={CR:'cr common rare',RR:'rr regular rare',SR:'sr super rare'};
 const srch=c=>{const m=/GOE1-(\d{3})/.exec(c.no||'');const r=m&&RARN[m[1]];return (c.n+' '+(c.a||'')+' '+(c.d||'')+' '+(c.f||'')+' '+(c.no||'')+' '+(r?r+' '+(c.no||'')+'-'+r+' '+RARW[r]:'')+' '+(RARK[c.n]||'')).toLowerCase()};
 const order=C.map((c,i)=>i);
 const list=()=>{let r=C.map((c,i)=>({c,i})).filter(({c})=>(F.tab=='All'||c.c==F.tab)&&(!F.type||c.t==F.type)&&(!F.q||srch(c).includes(F.q)));
@@ -605,7 +635,7 @@ const drawGrid=()=>{$('dbt').textContent='Card Database';
  $('dbq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();fillGrid()};$('dbtype').onchange=e=>{F.type=e.target.value;fillGrid()};$('dbsort').onchange=e=>{F.sort=e.target.value;fillGrid()};
  dbb.querySelectorAll('.dtab').forEach(b=>b.onclick=()=>{F.tab=b.dataset.tab;dbb.querySelectorAll('.dtab').forEach(x=>x.setAttribute('aria-pressed',x==b));fillGrid()})};
 const fillGrid=()=>{const r=list();$('dbcount').textContent=r.length+' cards';
- $('dbgrid').innerHTML=r.map(({c,i})=>`<div class="tile" data-ci="${i}" tabindex="0" role="button" aria-label="${esc(c.n)}"><div class="th">${c.img?`<img src="dbimg/${c.img}.png" alt="" loading="lazy">`:c.art?`<img src="dbcut/${c.art}.png" alt="" style="object-fit:contain;padding:6px">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="">`}</div><b>${esc(c.n)}</b>${c.s?`<i>${c.s}${orbImg(ORB[c.c])}</i>`:''}${c.st&&c.st!='Drawn'?`<span class="dr">${esc(c.st)}</span>`:''}</div>`).join('')||'<p style="color:#cdb79a">No cards match.</p>'};
+ $('dbgrid').innerHTML=r.map(({c,i})=>`<div class="tile" data-ci="${i}" tabindex="0" role="button" aria-label="${esc(c.n)}"><div class="th">${c.img?`<img src="dbwm/${c.img}.png?v=4" alt="" loading="lazy">`:c.art?`<img src="dbcut/${c.art}.png?v=4" alt="" style="object-fit:contain;padding:6px">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="">`}</div><b>${esc(c.n)}</b>${c.s?`<i>${c.s}${orbImg(ORB[c.c])}</i>`:''}${c.st&&c.st!='Drawn'?`<span class="dr">${esc(c.st)}</span>`:''}</div>`).join('')||'<p style="color:#cdb79a">No cards match.</p>'};
 const profile=i=>{const c=C[i];$('dbt').textContent=c.n;
  const stats=[];
  if(c.t=='Creature'){stats.push(['sword','Power',c.p??'???']);stats.push(['heart','Vigor',c.v])}
@@ -615,7 +645,7 @@ const profile=i=>{const c=C[i];$('dbt').textContent=c.n;
  stats.push(['chest','Type',c.t]);
  if(c.x)stats.push(['coins','Copies in starter',c.x]);
  dbb.innerHTML=`<div class="dbbar"><button class="dtab" id="pback">◀ Back to database</button><span class="dbcount">${esc(c.no||'No set number yet')}</span></div>
- <div class="prof"><div><div class="stagebox"><span class="shadow"></span>${c.art?`<img class="art" src="dbcut/${c.art}.png" alt="${esc(c.n)} art">`:c.img?`<img class="cardimg" src="dbimg/${c.img}.png" alt="${esc(c.n)} card">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="" style="width:144px;height:144px">`}</div>
+ <div class="prof"><div><div class="stagebox">${c.t=="Creature"&&c.art?'<span class="shadow"></span>':''}${c.art?`<img class="art${c.t=="Creature"?"":" flat"}" src="dbcut/${c.art}.png?v=4" alt="${esc(c.n)} art">`:c.img?`<img class="cardimg" src="dbwm/${c.img}.png?v=4" alt="${esc(c.n)} card">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="" style="width:144px;height:144px">`}</div>
  <div class="pbtns">${c.img?`<button class="btn" id="pcard">View card</button>`:''}<button class="btn" id="pprev">◀ Prev</button><button class="btn" id="pnext">Next ▶</button></div></div>
  <div><h3 class="ph">${esc(c.n)}${c.st&&c.st!='Drawn'?`<span class="badge">${esc(c.st)}</span>`:''}</h3>
  <p class="sub2">${esc(c.c=='Share'?'SHARE':c.c)} · ${esc(c.t)}${c.r?' · '+esc(c.r):''}${c.no?' · '+esc(c.no):''}</p>
@@ -625,7 +655,7 @@ const profile=i=>{const c=C[i];$('dbt').textContent=c.n;
  ${c.c=='Kronesis'&&c.st!='Drawn'?`<p class="sub2" style="margin-top:10px">Draft card from the Kronesis roadmap. Text and numbers may change.</p>`:''}
  </div></div>`;
  $('pback').onclick=drawGrid;
- if(c.img)$('pcard').onclick=()=>{lb.querySelector('img').src=`img/${c.img}.jpg`;lb.classList.add('on')};
+ if(c.img)$('pcard').onclick=()=>{lb.querySelector('img').src=`img/${c.img}.jpg?v=4`;lb.classList.add('on')};
  const r=list().map(o=>o.i),k=r.indexOf(i);
  $('pprev').onclick=()=>profile(r[(k-1+r.length)%r.length]);$('pnext').onclick=()=>profile(r[(k+1)%r.length]);
  say(`You examine <b>${esc(c.n)}</b>.`,'g')};
@@ -658,11 +688,11 @@ $('b2').onclick=()=>{const a=$('a2');if(busy)return;busy=1;
  setTimeout(()=>{$('c2').textContent='300 Power means the Guardian loses 3 Health. 18 → 15.';$('b2').textContent='Reset';$('n2').classList.remove('go');busy=0;say('The enemy Guardian loses <b>3 Health</b>.','t')},1250)};
 
 /* example turn */
-const ex=[["back","Start","You have 2 Resources saved and Trox-Teen in your middle lane.",2,0,12],["back","Draw","You draw 1. You're 3 Health behind, so you draw 1 more.",2,0,12],["back","Resources","2 saved + 3 new = 5.",5,0,12],["rotan","Play Rotan","Rotan (5★) goes into your empty left lane. That's all 5 Resources and your 1st card.",0,1,12],["back","Sell","You sell a card you don't need for 1 Resource. This doesn't count as a card played.",1,1,12],["bullet","Flaming Bullet","It hits an enemy creature with 50 Vigor left. It's destroyed, and their Guardian loses 1 Health. Your 2nd card.",0,2,11],["troxteen","Move","Trox-Teen moves to your empty right lane. Nothing is across from it.",0,2,11],["troxteen","Attack","Trox-Teen hits the Guardian for 300. The chart says that's 3 Health.",0,2,8],["sunring","End of turn","If you had Sun Ring out, it would deal 50 to every damaged enemy creature. They went from 12 to 8.",0,2,8]];
+const ex=[["back","Start","You have 2 Resources saved and Trox-Teen in your middle lane.",2,0,12],["back","Draw 1, get 3","You draw 1 card. 2 saved Resources + 3 new ones = 5.",5,0,12],["rotan","Play Rotan","Rotan (5★) goes into your empty left lane. That's all 5 Resources and your 1st card.",0,1,12],["back","Sell","You sell a card you don't need for 1 Resource. This doesn't count as a card played.",1,1,12],["bullet","Flaming Bullet","The creature across from Trox-Teen has 50 Vigor left. Flaming Bullet deals 50 and destroys it, and the card makes their Guardian lose 1 Health. That's your 2nd card.",0,2,11],["troxteen","Attack","Now nothing is across from Trox-Teen, so it hits the Guardian for 300 Power. The chart says that's 3 Health.",0,2,8],["back","End your turn","They went from 12 to 8, and you have a new Rotan ready to attack next turn.",0,2,8]];
 let ei=0;
 const bump=(el,v)=>{if(el.textContent!=v){el.textContent=v;el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),600)}};
 const showEx=()=>{const [f,t,d,r,c,h]=ex[ei];$('eI').classList.add('fade');$('eT').classList.add('fade');
- setTimeout(()=>{$('eI').src=`img/${f}.jpg`;$('eT').innerHTML=`<div class="n">STEP ${ei} OF ${ex.length-1}</div><h3>${t}</h3>${d}`;orbify($('eT'),'fire');$('eI').classList.remove('fade');$('eT').classList.remove('fade')},ei?220:0);
+ setTimeout(()=>{$('eI').src=`img/${f}.jpg?v=4`;$('eT').innerHTML=`<div class="n">STEP ${ei} OF ${ex.length-1}</div><h3>${t}</h3>${d}`;orbify($('eT'),'fire');$('eI').classList.remove('fade');$('eT').classList.remove('fade')},ei?220:0);
  bump($('eR'),r);bump($('eC'),c+'/2');bump($('eH'),h);$('eP').disabled=!ei;$('eN').textContent=ei==ex.length-1?'Start over':'Next step'};
 $('eN').onclick=()=>{ei=ei==ex.length-1?0:ei+1;showEx()};$('eP').onclick=()=>{if(ei){ei--;showEx()}};showEx();
 
@@ -732,14 +762,14 @@ $('next').onclick=()=>turn(1);$('prev').onclick=()=>turn(-1);
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key=='ArrowRight')turn(1);if(e.key=='ArrowLeft')turn(-1);if(e.key=='Escape')lb.classList.remove('on')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 
-// ---- sound effects (original, RuneScape-inspired UI sounds) ----
-const SFXN=['page','click','tab','pop','open','close','magic','crunch','crunch2','placeA','placeB','placeC','hitU','hitG','deal','shuffle','whoosh','orb','orbfin'];let sfxOn=true,sctx=null;const SB={};
+// ---- sound effects: real recordings (cards, books, wood, ice, fire, drums), several takes each. See sfx/credits.txt ----
+const SFXN=['page','click','tab','pop','open','close','magic','crunch','crunch2','placeA','placeB','placeC','hitU','hitG','deal','shuffle','whoosh','orb','orbfin','fire','ice','air','fly','dice','clash'];const TAKES={clash:2,page:3,click:3,tab:3,pop:3,deal:3,whoosh:2,crunch:3,crunch2:3,hitU:3,hitG:3,placeC:3,orb:3,fire:2,ice:3,air:2,fly:2,dice:2};let sfxOn=true,sctx=null;const SB={};
 try{sfxOn=localStorage.getItem('goe-sfx')!=='off'}catch(e){}
 const sfxInit=()=>{if(sctx)return;try{sctx=new(window.AudioContext||window.webkitAudioContext)();
- SFXN.forEach(n=>fetch('sfx/'+n+'.wav?v=8').then(r=>r.arrayBuffer()).then(b=>sctx.decodeAudioData(b)).then(d=>{SB[n]=d}).catch(()=>{}))}catch(e){sctx=null}};
+ SFXN.forEach(n=>{for(let k=1;k<=(TAKES[n]||1);k++)fetch('sfx/'+n+(k>1?'_'+k:'')+'.wav?v=14').then(r=>r.arrayBuffer()).then(b=>sctx.decodeAudioData(b)).then(d=>{(SB[n]=SB[n]||[]).push(d)}).catch(()=>{})})}catch(e){sctx=null}};
 const SFX=(n,v=.5,pm=1)=>{if(!sfxOn)return;sfxInit();
- if(sctx&&SB[n]){if(sctx.state=='suspended')sctx.resume();const s=sctx.createBufferSource(),g=sctx.createGain();g.gain.value=v*(.85+Math.random()*.2);s.buffer=SB[n];const lp=SFX.last||(SFX.last={});let r;do{r=(Math.random()*2-1)*(n=='page'?.04:.09)}while(lp[n]!=null&&Math.abs(r-lp[n])<.03);lp[n]=r;s.playbackRate.value=Math.pow(2,r)*pm;s.connect(g).connect(sctx.destination);s.start();return}
- try{const a=new Audio('sfx/'+n+'.wav?v=8');a.volume=v;try{a.preservesPitch=false;a.playbackRate=Math.pow(2,(Math.random()*2-1)*.08)}catch(e){};a.play().catch(()=>{})}catch(e){}};
+ if(sctx&&SB[n]){if(sctx.state=='suspended')sctx.resume();const s=sctx.createBufferSource(),g=sctx.createGain();g.gain.value=v*(.85+Math.random()*.2);const B=SB[n],bl=SFX.take||(SFX.take={});let bi=Math.floor(Math.random()*B.length);if(B.length>1&&bi===bl[n])bi=(bi+1)%B.length;bl[n]=bi;s.buffer=B[bi];const lp=SFX.last||(SFX.last={});let r;do{r=(Math.random()*2-1)*(n=='page'?.04:.06)}while(lp[n]!=null&&Math.abs(r-lp[n])<.03);lp[n]=r;s.playbackRate.value=Math.pow(2,r)*pm;s.connect(g).connect(sctx.destination);s.start();return {s,g}}
+ try{const a=new Audio('sfx/'+n+'.wav?v=14');a.volume=v;try{a.preservesPitch=false;a.playbackRate=Math.pow(2,(Math.random()*2-1)*.08)}catch(e){};a.play().catch(()=>{})}catch(e){}};
 document.addEventListener('pointerdown',sfxInit,{once:true,capture:true});
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#dbOpen,#gmOpen'))return SFX('open');
@@ -762,8 +792,8 @@ window.SFX=SFX;window.SFXLAT=()=>sctx?Math.min(250,Math.round(((sctx.outputLaten
 $('gmOpen').onclick=()=>{window.openMatch&&window.openMatch();say('You sit down to <b>play a match</b>.','g')};
 const sfxL=()=>{$('sfxT').textContent='Sound effects: '+(sfxOn?'On':'Off')};sfxL();
 $('sfxT').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('goe-sfx',sfxOn?'on':'off')}catch(e){}sfxL();if(sfxOn)SFX('tab')};
-const VOLS=[{n:'Volume 1',t:[['m_book3.mp3','The Book of Eternea','2:44'],['m_stones.mp3','Under the Old Stones','1:35'],['m_flare.mp3','Flare Peaks','1:46'],['m_frost.mp3','Frostfang Tide','1:04'],['m_hearth.mp3','The Village Hearth','0:55'],['m_gym5.mp3','Gymnopédie No. 1 (Satie)','3:29']]},
- {n:'Volume 2',t:[['v3_lantern.mp3','Lantern Market','1:35'],['v3_ashen.mp3','The Ashen Road','1:50'],['v3_cove.mp3','Frostwater Cove','1:26'],['v3_duel.mp3','Guardian Duel','1:21']]}];
+const VOLS=[{n:'Volume 1',t:[['s4_book.mp3','The Book of Eternea','1:54'],['s4_stones.mp3','Under the Old Stones','2:14'],['s4_flare.mp3','Flare Peaks','1:55'],['s4_frost.mp3','Frostfang Tide','1:47'],['s4_hearth.mp3','The Village Hearth','1:59'],['s4_gym.mp3','Gymnopédie No. 1 (Satie)','3:30']]},
+ {n:'Volume 2',t:[['s4_lantern.mp3','Lantern Market','2:16'],['s4_ashen.mp3','The Ashen Road','1:40'],['s4_cove.mp3','Frostwater Cove','1:53'],['s4_duel.mp3','Guardian Duel','1:46']]}];
 let vol=0;let TUNES=VOLS[0].t;
 let ti=0,on=false,actx=null,mcur=null,nxtTimer=null,pausedAt=0,pausedT=-1,loadTok=0;const VOL=.55,FADE=5;const BUF={},LOADING={};
 const ensure=()=>{if(!actx){try{sfxInit();actx=sctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){actx=null}}if(actx&&actx.state!='running')try{actx.resume()}catch(e){}return actx};
