@@ -441,10 +441,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261246f"></script>
+<script src="cards.js?v=20261247a"></script>
 <script src="news.js?v=20261231q"></script>
 <script src="mdfx.js?v=5"></script><script src="pxfx.js?v=1"></script>
-<script src="game.js?v=20261246f"></script>
+<script src="game.js?v=20261247a"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -499,7 +499,7 @@ const P=[
 <p style="margin-top:12px">Rotan hits for <b>350</b>, can take <b>200</b>, and costs <b>5</b> Resources.</p>
 <div class="reskey"><b>Resource icons:</b><span><img class="orb" src="res/fire_l.png" alt=""> Ignar</span><span><img class="orb" src="res/water_l.png" alt=""> Kronesis</span><span><img class="orb" src="res/share_l.png" alt=""> Universal (any deck)</span></div>
 <span class="margin hand" style="transform:rotate(2deg)">the number at the bottom helps you find a card in the database :)</span>`},
-{k:'kinds',t:'Kinds of cards',ic:'chest',w:'ig',tip:'SHARE cards can go in any deck.',h:`<h2>${I('chest')}Kinds of cards</h2><div class="kinds">${[['troxteen','Creature','Stands in a lane and fights for you.'],['bullet','Action','Happens once, then you discard it.'],['sunring','Ring','Stays out and helps you. 1 at a time.'],['talisman','Attachment','Goes on one of your creatures.'],['village','Perma Action','Stays out all game. 1 at a time.'],['flare','Landscape','Your home. Starts on the board.']].map(([f,n,d])=>`<div><img src="img/${f}.jpg?v=4" alt="${n}"><b>${n}</b><span>${d}</span></div>`).join('')}</div>
+{k:'kinds',t:'Kinds of cards',ic:'chest',w:'ig',tip:'SHARE cards can go in any deck.',h:`<h2>${I('chest')}Kinds of cards</h2><div class="kinds">${[['troxteen','Creature','Stands in a lane and fights for you.'],['bullet','Action','Happens once, then you discard it.'],['sunring','Ring','Stays out and helps you. 1 at a time.'],['talisman','Attachment','Goes on one of your creatures.'],['village','Perma Action','Stays out all game. 1 at a time.'],['flare','Landscape','Your home. Starts on the board.']].map(([f,n,d])=>`<div><img src="img/${f}.jpg?v=5" alt="${n}"><b>${n}</b><span>${d}</span></div>`).join('')}</div>
 <p class="sm" style="margin-top:10px"><b>SHARE</b> cards have silver icons and can go in any deck.</p>`},
 {k:'board',t:'The board',ic:'tower',w:'ig',tip:'Perma Actions can\x27t be destroyed. Only you can swap yours out.',h:`<h2>${I('tower')}The board</h2>
 <div class="bd"><div class="gu">Guardian<br>18</div><div class="sl b">Ring</div><div class="sl b">Perma</div><div class="who" style="grid-column:auto">THEM</div>
@@ -576,9 +576,9 @@ $('toc').innerHTML=chapters.filter(([p])=>p.k!='contents').map(([p,i])=>`<li><bu
 $('tabs').innerHTML=chapters.map(([p,i])=>`<button class="tab" data-go="${i}" data-t="${p.t}" data-sec="${LOREPG.includes(p.k)?'lore':'play'}" aria-label="${p.t}">${I(p.ic)}</button>`).join('');
 
 const gal=[["troxbaby","Trox-Baby"],["phoenixbaby","Phoenix-Baby"],["cinder","Cinder"],["traptrap","Trap-Trap"],["frusk","Frusk-Spirit"],["sparky","Sparky"],["fruladin","Fruladin"],["rhoneus","Rhoneus"],["forcy","Forcy"],["troxteen","Trox-Teen"],["tunk","Tunk-Sentinel"],["rotan","Rotan"],["katunk","Katunk-Sentinel"],["phoenix","Phoenix-Teen"],["sunring","Sun Ring"],["fury","Ring Of Fury"],["bullet","Flaming Bullet"],["flare","Flare Peaks"],["caldera","Ashen Caldera"],["spire","Frostfang Spire"],["valley","Rimehorn Valley"],["boiling","Boiling Blood"],["talisman","Inferni Talisman"],["village","Village"],["sss","Sparky Spark Spark"],["sleeping","Sleeping Spark"],["babydrake","Baby Drake"],["meteor","Meteor"],["sky","The Sky Is Falling"],["beetle","Trox Beetle"],["evolved","Evolved Spark"],["sparkified","Sparkified"]];
-document.querySelectorAll('.gal').forEach(g=>{const o=+g.dataset.g*12;g.innerHTML=gal.slice(o,o+12).map(([f,n])=>`<button data-f="${f}" aria-label="${n}"><img src="img/${f}.jpg?v=4" alt="${n}" loading="lazy"></button>`).join('')});
+document.querySelectorAll('.gal').forEach(g=>{const o=+g.dataset.g*12;g.innerHTML=gal.slice(o,o+12).map(([f,n])=>`<button data-f="${f}" aria-label="${n}"><img src="img/${f}.jpg?v=5" alt="${n}" loading="lazy"></button>`).join('')});
 const lb=$('lb');
-document.addEventListener('click',e=>{const b=e.target.closest('.gal button');if(b){const i=(window.CARDS||[]).findIndex(c=>c.img==b.dataset.f);if(i>=0&&window.__openProfileByImg)window.__openProfileByImg(b.dataset.f);else{lb.querySelector('img').src=`img/${b.dataset.f}.jpg?v=4`;lb.classList.add('on')}}});
+document.addEventListener('click',e=>{const b=e.target.closest('.gal button');if(b){const i=(window.CARDS||[]).findIndex(c=>c.img==b.dataset.f);if(i>=0&&window.__openProfileByImg)window.__openProfileByImg(b.dataset.f);else{lb.querySelector('img').src=`img/${b.dataset.f}.jpg?v=5`;lb.classList.add('on')}}});
 lb.onclick=()=>lb.classList.remove('on');
 
 
@@ -635,7 +635,7 @@ const drawGrid=()=>{$('dbt').textContent='Card Database';
  $('dbq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();fillGrid()};$('dbtype').onchange=e=>{F.type=e.target.value;fillGrid()};$('dbsort').onchange=e=>{F.sort=e.target.value;fillGrid()};
  dbb.querySelectorAll('.dtab').forEach(b=>b.onclick=()=>{F.tab=b.dataset.tab;dbb.querySelectorAll('.dtab').forEach(x=>x.setAttribute('aria-pressed',x==b));fillGrid()})};
 const fillGrid=()=>{const r=list();$('dbcount').textContent=r.length+' cards';
- $('dbgrid').innerHTML=r.map(({c,i})=>`<div class="tile" data-ci="${i}" tabindex="0" role="button" aria-label="${esc(c.n)}"><div class="th">${c.img?`<img src="dbwm/${c.img}.png?v=5" alt="" loading="lazy">`:c.art?`<img src="dbcut/${c.art}.png?v=5" alt="" style="object-fit:contain;padding:6px">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="">`}</div><b>${esc(c.n)}</b>${c.s?`<i>${c.s}${orbImg(ORB[c.c])}</i>`:''}${c.st&&c.st!='Drawn'?`<span class="dr">${esc(c.st)}</span>`:''}</div>`).join('')||'<p style="color:#cdb79a">No cards match.</p>'};
+ $('dbgrid').innerHTML=r.map(({c,i})=>`<div class="tile" data-ci="${i}" tabindex="0" role="button" aria-label="${esc(c.n)}"><div class="th">${c.img?`<img src="dbwm/${c.img}.png?v=6" alt="" loading="lazy">`:c.art?`<img src="dbcut/${c.art}.png?v=5" alt="" style="object-fit:contain;padding:6px">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="">`}</div><b>${esc(c.n)}</b>${c.s?`<i>${c.s}${orbImg(ORB[c.c])}</i>`:''}${c.st&&c.st!='Drawn'?`<span class="dr">${esc(c.st)}</span>`:''}</div>`).join('')||'<p style="color:#cdb79a">No cards match.</p>'};
 const profile=i=>{const c=C[i];$('dbt').textContent=c.n;
  const stats=[];
  if(c.t=='Creature'){stats.push(['sword','Power',c.p??'???']);stats.push(['heart','Vigor',c.v])}
@@ -645,7 +645,7 @@ const profile=i=>{const c=C[i];$('dbt').textContent=c.n;
  stats.push(['chest','Type',c.t]);
  if(c.x)stats.push(['coins','Copies in starter',c.x]);
  dbb.innerHTML=`<div class="dbbar"><button class="dtab" id="pback">◀ Back to database</button><span class="dbcount">${esc(c.no||'No set number yet')}</span></div>
- <div class="prof"><div><div class="stagebox">${c.t=="Creature"&&c.art?'<span class="shadow"></span>':''}${c.art?`<img class="art${c.t=="Creature"?"":" flat"}" src="dbcut/${c.art}.png?v=5" alt="${esc(c.n)} art">`:c.img?`<img class="cardimg" src="dbwm/${c.img}.png?v=5" alt="${esc(c.n)} card">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="" style="width:144px;height:144px">`}</div>
+ <div class="prof"><div><div class="stagebox">${c.t=="Creature"&&c.art?'<span class="shadow"></span>':''}${c.art?`<img class="art${c.t=="Creature"?"":" flat"}" src="dbcut/${c.art}.png?v=5" alt="${esc(c.n)} art">`:c.img?`<img class="cardimg" src="dbwm/${c.img}.png?v=6" alt="${esc(c.n)} card">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="" style="width:144px;height:144px">`}</div>
  <div class="pbtns">${c.img?`<button class="btn" id="pcard">View card</button>`:''}<button class="btn" id="pprev">◀ Prev</button><button class="btn" id="pnext">Next ▶</button></div></div>
  <div><h3 class="ph">${esc(c.n)}${c.st&&c.st!='Drawn'?`<span class="badge">${esc(c.st)}</span>`:''}</h3>
  <p class="sub2">${esc(c.c=='Share'?'SHARE':c.c)} · ${esc(c.t)}${c.r?' · '+esc(c.r):''}${c.no?' · '+esc(c.no):''}</p>
@@ -655,7 +655,7 @@ const profile=i=>{const c=C[i];$('dbt').textContent=c.n;
  ${c.c=='Kronesis'&&c.st!='Drawn'?`<p class="sub2" style="margin-top:10px">Draft card from the Kronesis roadmap. Text and numbers may change.</p>`:''}
  </div></div>`;
  $('pback').onclick=drawGrid;
- if(c.img)$('pcard').onclick=()=>{lb.querySelector('img').src=`img/${c.img}.jpg?v=4`;lb.classList.add('on')};
+ if(c.img)$('pcard').onclick=()=>{lb.querySelector('img').src=`img/${c.img}.jpg?v=5`;lb.classList.add('on')};
  const r=list().map(o=>o.i),k=r.indexOf(i);
  $('pprev').onclick=()=>profile(r[(k-1+r.length)%r.length]);$('pnext').onclick=()=>profile(r[(k+1)%r.length]);
  say(`You examine <b>${esc(c.n)}</b>.`,'g')};
@@ -692,7 +692,7 @@ const ex=[["back","Start","You have 2 Resources saved and Trox-Teen in your midd
 let ei=0;
 const bump=(el,v)=>{if(el.textContent!=v){el.textContent=v;el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),600)}};
 const showEx=()=>{const [f,t,d,r,c,h]=ex[ei];$('eI').classList.add('fade');$('eT').classList.add('fade');
- setTimeout(()=>{$('eI').src=`img/${f}.jpg?v=4`;$('eT').innerHTML=`<div class="n">STEP ${ei} OF ${ex.length-1}</div><h3>${t}</h3>${d}`;orbify($('eT'),'fire');$('eI').classList.remove('fade');$('eT').classList.remove('fade')},ei?220:0);
+ setTimeout(()=>{$('eI').src=`img/${f}.jpg?v=5`;$('eT').innerHTML=`<div class="n">STEP ${ei} OF ${ex.length-1}</div><h3>${t}</h3>${d}`;orbify($('eT'),'fire');$('eI').classList.remove('fade');$('eT').classList.remove('fade')},ei?220:0);
  bump($('eR'),r);bump($('eC'),c+'/2');bump($('eH'),h);$('eP').disabled=!ei;$('eN').textContent=ei==ex.length-1?'Start over':'Next step'};
 $('eN').onclick=()=>{ei=ei==ex.length-1?0:ei+1;showEx()};$('eP').onclick=()=>{if(ei){ei--;showEx()}};showEx();
 

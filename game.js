@@ -884,7 +884,7 @@ const def=c=>G.defs()[c.name]||{};
 const ICOB={'Wildfire':'hearth','Ashen Caldera':'caldera','Frostfang Spire':'peaks','Rimehorn Valley':'peaks','Frostbite':'snow','Blizzard':'snow','Cold Snap':'snow','Riptide':'wave','Ring of Rime':'ringrime','Moon Ring':'ringmoon','Pearl Bracelet':'bracelet','Rimefolk Lamplighter':'lantern','Rimefolk Hunter':'spear'};
 const icoOf=(n,t,sub)=>ICOB[n]?`ox/md_${ICOB[n]}.png`:(ICON[t]||ICON.Action)(sub);
 function cardFace(c,o){o=o||{};const d=def(c);let h='';
- if(d.img)h=`<img class="full" src="dbimg/${d.img}.png?v=4" alt="${esc(c.name)}">`;
+ if(d.img)h=`<img class="full" src="dbimg/${d.img}.png?v=5" alt="${esc(c.name)}">`;
  else{const art=d.art?`dbcut/${d.art}.png?v=4`:icoOf(c.name,d.type,d.role||d.cont);h=`<div class="gcf ${d.cont}"><b>${esc(G.short(c.name))}</b><img src="${art}" alt=""><i${(d.text||'').length>90?' class="lng"':''}>${esc(d.abil?d.abil+': ':'')}${orbT(d.text||'',ORB[d.cont])}</i></div>`}
  return h}
 function creatureEl(i,c,lane){const rl=rp||seen.log>=S.log.length?null:S.ev.slice(-14).find(e=>e.k=='roll'&&e.o&&e.id==c.id&&!rollDone.has(e)),p=rl?rl.o[0]:G.pow(S,i,c),v=rl?rl.o[1]:G.remV(S,i,c),mv=rl?rl.o[2]:G.maxV(S,i,c);const fx=[];

@@ -20,7 +20,7 @@ window.CARDS = [
 {n:"Ring Of Fury",no:"GOE1-016",c:"Ignar",t:"Ring",s:3,x:2,d:"Your 1-2★ Ignar creatures with 150 or less printed Power get +50 Power.",img:"fury"},
 {n:"Flaming Bullet",no:"GOE1-017",c:"Ignar",t:"Action",s:1,x:1,d:"Deal 50 to an enemy creature. If this destroys it, the enemy Guardian loses 1 Health.",img:"bullet"},
 {n:"Sprox",no:"GOE1-060",c:"Ignar",t:"Creature",r:"Attacker",s:1,p:50,v:50,x:1,a:"Spark Charge",d:"Trox and Spark type. Your other Sparks get +50 Power. When played, if you have 2 other Sparks out, you may play a Sproximus from your hand for free. (You can have up to 4 copies of Sprox in your deck.)",img:"sprox",art:"sprox"},
-{n:"Wildfire",no:"GOE1-064",c:"Share",t:"Action",s:5,x:1,d:"Destroy all enemy Rings and Permas. A Perma with stages goes down 1 stage instead. If it's at stage 1, it's destroyed.",img:"wildfire",st:"Draft"},
+{n:"Wildfire",no:"GOE1-064",c:"Share",t:"Action",s:5,x:1,d:"Destroy all enemy Rings and all enemy Permas at stage 1 or with no stages. Every other enemy Perma goes down 1 stage.",img:"wildfire",st:"Draft"},
 {n:"Firestorm",no:"GOE1-065",c:"Ignar",t:"Action",s:3,x:1,d:"Deal 100 to an enemy creature and 50 to the creatures next to it.",img:"firestorm",st:"Draft"},
 {n:"Sproximus",no:"GOE1-061",c:"Ignar",t:"Creature",r:"Attacker",s:4,p:300,v:200,x:1,a:"Overcharge",d:"Trox and Spark type. Each time you play a Spark after this, it gets +50/+50 (max +100/+100).",img:"sproximus",art:"sproximus"},
 {n:"Cinder Drake",no:"GOE1-062",c:"Ignar",t:"Creature",r:"Attacker",s:5,p:300,v:300,x:1,a:"Carnage",d:"Your other Drakes get +50 Power.",img:"cinderdrake",art:"cinderdrake"},
