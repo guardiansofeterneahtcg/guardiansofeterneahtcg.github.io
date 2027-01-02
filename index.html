@@ -441,10 +441,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></div>
 
 
-<script src="cards.js?v=20261245e"></script>
+<script src="cards.js?v=20261246f"></script>
 <script src="news.js?v=20261231q"></script>
-<script src="mdfx.js?v=4"></script><script src="pxfx.js?v=1"></script>
-<script src="game.js?v=20261245e"></script>
+<script src="mdfx.js?v=5"></script><script src="pxfx.js?v=1"></script>
+<script src="game.js?v=20261246f"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -635,7 +635,7 @@ const drawGrid=()=>{$('dbt').textContent='Card Database';
  $('dbq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();fillGrid()};$('dbtype').onchange=e=>{F.type=e.target.value;fillGrid()};$('dbsort').onchange=e=>{F.sort=e.target.value;fillGrid()};
  dbb.querySelectorAll('.dtab').forEach(b=>b.onclick=()=>{F.tab=b.dataset.tab;dbb.querySelectorAll('.dtab').forEach(x=>x.setAttribute('aria-pressed',x==b));fillGrid()})};
 const fillGrid=()=>{const r=list();$('dbcount').textContent=r.length+' cards';
- $('dbgrid').innerHTML=r.map(({c,i})=>`<div class="tile" data-ci="${i}" tabindex="0" role="button" aria-label="${esc(c.n)}"><div class="th">${c.img?`<img src="dbwm/${c.img}.png?v=4" alt="" loading="lazy">`:c.art?`<img src="dbcut/${c.art}.png?v=4" alt="" style="object-fit:contain;padding:6px">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="">`}</div><b>${esc(c.n)}</b>${c.s?`<i>${c.s}${orbImg(ORB[c.c])}</i>`:''}${c.st&&c.st!='Drawn'?`<span class="dr">${esc(c.st)}</span>`:''}</div>`).join('')||'<p style="color:#cdb79a">No cards match.</p>'};
+ $('dbgrid').innerHTML=r.map(({c,i})=>`<div class="tile" data-ci="${i}" tabindex="0" role="button" aria-label="${esc(c.n)}"><div class="th">${c.img?`<img src="dbwm/${c.img}.png?v=5" alt="" loading="lazy">`:c.art?`<img src="dbcut/${c.art}.png?v=5" alt="" style="object-fit:contain;padding:6px">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="">`}</div><b>${esc(c.n)}</b>${c.s?`<i>${c.s}${orbImg(ORB[c.c])}</i>`:''}${c.st&&c.st!='Drawn'?`<span class="dr">${esc(c.st)}</span>`:''}</div>`).join('')||'<p style="color:#cdb79a">No cards match.</p>'};
 const profile=i=>{const c=C[i];$('dbt').textContent=c.n;
  const stats=[];
  if(c.t=='Creature'){stats.push(['sword','Power',c.p??'???']);stats.push(['heart','Vigor',c.v])}
@@ -645,7 +645,7 @@ const profile=i=>{const c=C[i];$('dbt').textContent=c.n;
  stats.push(['chest','Type',c.t]);
  if(c.x)stats.push(['coins','Copies in starter',c.x]);
  dbb.innerHTML=`<div class="dbbar"><button class="dtab" id="pback">◀ Back to database</button><span class="dbcount">${esc(c.no||'No set number yet')}</span></div>
- <div class="prof"><div><div class="stagebox">${c.t=="Creature"&&c.art?'<span class="shadow"></span>':''}${c.art?`<img class="art${c.t=="Creature"?"":" flat"}" src="dbcut/${c.art}.png?v=4" alt="${esc(c.n)} art">`:c.img?`<img class="cardimg" src="dbwm/${c.img}.png?v=4" alt="${esc(c.n)} card">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="" style="width:144px;height:144px">`}</div>
+ <div class="prof"><div><div class="stagebox">${c.t=="Creature"&&c.art?'<span class="shadow"></span>':''}${c.art?`<img class="art${c.t=="Creature"?"":" flat"}" src="dbcut/${c.art}.png?v=5" alt="${esc(c.n)} art">`:c.img?`<img class="cardimg" src="dbwm/${c.img}.png?v=5" alt="${esc(c.n)} card">`:`<img class="px" src="ox/ic_${typeIcon(c)}.png" alt="" style="width:144px;height:144px">`}</div>
  <div class="pbtns">${c.img?`<button class="btn" id="pcard">View card</button>`:''}<button class="btn" id="pprev">◀ Prev</button><button class="btn" id="pnext">Next ▶</button></div></div>
  <div><h3 class="ph">${esc(c.n)}${c.st&&c.st!='Drawn'?`<span class="badge">${esc(c.st)}</span>`:''}</h3>
  <p class="sub2">${esc(c.c=='Share'?'SHARE':c.c)} · ${esc(c.t)}${c.r?' · '+esc(c.r):''}${c.no?' · '+esc(c.no):''}</p>
